@@ -1,3 +1,4 @@
+import Link from 'next/link';
 import type { Metadata } from 'next';
 import { FETCHED_AT, SOURCE } from '../../lib/data';
 
@@ -22,7 +23,7 @@ export default function About() {
       <div className="notice">
         <p>이 사이트는 의료기관을 추천하거나 순위를 매기지 않습니다. 목록은 가나다순이며, 후기, 평점, 가격, 시술 효과는 싣지 않습니다.</p>
         <p>의료기관으로부터 비용을 받고 노출하거나 예약을 연결하지 않습니다.</p>
-        <p>정보가 다르거나 바뀌었다면 해당 의료기관 또는 건강보험심사평가원에 확인해 주세요.</p>
+        <p>정보가 다르거나 바뀌었다면 <Link href="/correction">정정 요청</Link>으로 알려 주세요. 운영 방식은 <Link href="/policy">운영 원칙과 이해관계</Link>에 있습니다.</p>
       </div>
     </>
   );

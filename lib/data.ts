@@ -12,6 +12,8 @@ const data = raw as Dataset;
 
 export const SITE_URL = 'https://www.clinicnearmap.com';
 export const SITE_NAME = '근처 병원지도';
+/** 정정 요청 연락처  */
+export const CORRECTION_CONTACT = { label: 'marketing.brandpicker@gmail.com', href: 'mailto:marketing.brandpicker@gmail.com?subject=%5B%EA%B7%BC%EC%B2%98%20%EB%B3%91%EC%9B%90%EC%A7%80%EB%8F%84%5D%20%EC%A0%95%EC%A0%95%20%EC%9A%94%EC%B2%AD' };
 export const SOURCE = data.source;
 export const FETCHED_AT = data.fetchedAt; // YYYY-MM-DD
 export const ALL = data.items;

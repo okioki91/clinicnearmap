@@ -27,7 +27,7 @@ details { margin-top:16px; }
 summary { cursor:pointer; font-weight:600; }
 .notice { background:#fff; border:1px solid var(--line); border-radius:8px; padding:14px 16px; font-size:14px; color:var(--muted); }
 a.map { display:inline-flex; align-items:center; gap:2px; font-size:12px; padding:2px; border:1px solid #03a94d; color:#03a94d; border-radius:50%; text-decoration:none; margin-right:4px; white-space:nowrap; vertical-align:1px; }
-main p, main ul:not(.grid), .crumbs { max-width:780px; }
+main p, main ul:not(.grid), main ol, .crumbs { max-width:780px; }
 main p.lead { max-width:820px; }
 table { font-size:15px; }
 tbody tr:hover { background:#f7f9fc; }
