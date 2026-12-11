@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import { SOURCE, asOfKo, fmtDate, homeUrl, type Clinic } from '../lib/data';
+import { hoursOf } from '../lib/hours';
 
 /** 표에서는 시도·시군구와 괄호 속 동을 빼고 보여 준다 (원래 주소는 CSV와 스키마에 그대로) */
 export const shortAddr = (c: Clinic) =>
@@ -33,7 +34,7 @@ export function SourceNote() {
   );
 }
 
-export function ClinicTable({ list, caption, showType = false, showSggu = false, mapLinked = false }: { list: Clinic[]; caption: string; showType?: boolean; showSggu?: boolean; mapLinked?: boolean }) {
+export function ClinicTable({ list, caption, showType = false, showSggu = false, mapLinked = false, showHours = false }: { list: Clinic[]; caption: string; showType?: boolean; showSggu?: boolean; mapLinked?: boolean; showHours?: boolean }) {
   if (list.length === 0) return <p className="muted">{caption}: 해당 기관이 없습니다.</p>;
   return (
     <div className="table-wrap">
@@ -47,12 +48,13 @@ export function ClinicTable({ list, caption, showType = false, showSggu = false,
             <th scope="col">동</th>
             <th scope="col">주소</th>
             <th scope="col">전화</th>
+            {showHours && <th scope="col">진료시간</th>}
             <th scope="col">개설일</th>
           </tr>
         </thead>
         <tbody>
-          {list.map((c) => (
-            <tr key={c.id}>
+          {list.map((c) => { const h = showHours ? hoursOf(c.id) : null; return (
+            <tr key={c.id} data-row="" data-sat={h?.sat ? '' : undefined} data-sun={h?.sun ? '' : undefined} data-night={h?.night ? '' : undefined}>
               <td>{homeUrl(c.url) ? <a href={homeUrl(c.url)} rel="nofollow noopener" target="_blank">{c.name}</a> : c.name}</td>
               {showType && <td>{c.type}</td>}
               {showSggu && <td>{c.sggu}</td>}
@@ -66,9 +68,10 @@ export function ClinicTable({ list, caption, showType = false, showSggu = false,
                 ) : shortAddr(c)}
               </td>
               <td>{c.tel ? <a href={`tel:${c.tel}`}>{c.tel}</a> : ''}</td>
+              {showHours && <td className="hours" title={h?.lunch ? `점심시간 ${h.lunch}` : undefined}>{h ? h.text : <span className="muted">미등록</span>}</td>}
               <td>{fmtDate(c.opened)}</td>
             </tr>
-          ))}
+          ); })}
         </tbody>
       </table>
     </div>

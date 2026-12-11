@@ -43,3 +43,11 @@ td a[href^="tel:"] { color:var(--ink); text-decoration:none; font-variant-numeri
 .addr-btn:hover, .addr-btn:focus-visible { color:var(--accent); border-color:var(--accent); }
 
 @media (max-width:640px) { header.site .wrap { gap:14px; height:58px; } header.site .brand { font-size:22px; } header.site nav a { margin-right:10px; font-size:14px; } }
+
+.hf { display:flex; flex-wrap:wrap; gap:8px; margin:4px 0 14px; }
+.hf button { font:inherit; font-size:14px; padding:6px 14px; border:1px solid var(--line); border-radius:999px; background:#fff; color:var(--ink); cursor:pointer; }
+.hf button[aria-pressed="true"] { background:var(--ink); color:#fff; border-color:var(--ink); }
+.hf-scope[data-filter="sat"] tr[data-row]:not([data-sat]),
+.hf-scope[data-filter="sun"] tr[data-row]:not([data-sun]),
+.hf-scope[data-filter="night"] tr[data-row]:not([data-night]) { display:none; }
+td.hours { font-size:14px; color:var(--muted); }

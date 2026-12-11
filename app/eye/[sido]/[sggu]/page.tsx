@@ -4,6 +4,8 @@ import { notFound } from 'next/navigation';
 import { FETCHED_AT, SITE_URL, asOfKo, csvName, group, homeUrl, sgguPages, sgguPath, year } from '../../../../lib/data';
 import { ClinicTable, Crumbs, JsonLd, SourceNote } from '../../../../components/ui';
 import { pricesFor, won } from '../../../../lib/nonpay';
+import { HOURS_FETCHED_AT, hasHoursData, hoursOf } from '../../../../lib/hours';
+import HoursFilter from '../../../../components/HoursFilter';
 import KakaoMap from '../../../../components/KakaoMap';
 
 export const dynamicParams = false;
@@ -42,6 +44,9 @@ export default async function SgguPage({ params }: Props) {
   const path = sgguPath(sido, sggu);
   const url = `${SITE_URL}${path}`;
   const csv = `/data/${csvName(sido, sggu)}`;
+  const withHours = hasHoursData();
+  const hcount = { sat: 0, sun: 0, night: 0, reg: 0 };
+  if (withHours) for (const c of [...g.eye, ...g.hospital]) { const h = hoursOf(c.id); if (!h) continue; hcount.reg++; if (h.sat) hcount.sat++; if (h.sun) hcount.sun++; if (h.night) hcount.night++; }
 
   return (
     <>
@@ -59,10 +64,19 @@ export default async function SgguPage({ params }: Props) {
       />
 
       <h2>{sggu.name} 안과의원</h2>
-      <ClinicTable list={g.eye} caption={`${sggu.fullName} 안과의원`} mapLinked />
+      {withHours && (
+        <>
+          <p className="muted">
+            진료시간을 심평원에 등록한 곳은 안과의원과 병원급 {g.eye.length + g.hospital.length}곳 중 {hcount.reg}곳이며, 이 가운데 토요일 진료 {hcount.sat}곳, 일요일 진료 {hcount.sun}곳,
+            평일 19시 이후 진료 {hcount.night}곳입니다 ({HOURS_FETCHED_AT} 기준). 일요일 표시가 없으면 일요일 휴진이고, *는 요일마다 끝나는 시간이 다르다는 뜻입니다. 등록하지 않은 기관은 걸러 볼 때 빠지니 전화로 확인하세요.
+          </p>
+          <HoursFilter counts={hcount} />
+        </>
+      )}
+      <div className="hf-scope"><ClinicTable list={g.eye} caption={`${sggu.fullName} 안과의원`} mapLinked showHours={withHours} /></div>
 
       <h2>{sggu.name} 안과 진료 병원</h2>
-      <ClinicTable list={g.hospital} caption={`${sggu.fullName} 안과 진료과목이 있는 병원급 의료기관`} showType mapLinked />
+      <div className="hf-scope"><ClinicTable list={g.hospital} caption={`${sggu.fullName} 안과 진료과목이 있는 병원급 의료기관`} showType mapLinked showHours={withHours} /></div>
 
       {(() => {
         const prices = pricesFor(new Set(g.hospital.map((c) => c.id)));
