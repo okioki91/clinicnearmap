@@ -8,6 +8,22 @@
       "value": "https://www.gangnam-tokyo.co.kr/",
       "date": "2026-12-11",
       "note": "공공데이터에 홈페이지 주소가 없어 추가"
+    },
+    {
+      "id": "JDQ4MTg4MSM1MSMkMiMkNCMkMDAkNTgxMzUxIzExIyQxIyQzIyQ3MiQyNjE4MzIjODEjJDEjJDYjJDgz",
+      "name": "강남밝은미소안과의원",
+      "field": "url",
+      "value": "http://saveeye.co.kr/",
+      "date": "2026-12-11",
+      "note": "공공데이터에 홈페이지 주소가 없어 추가"
+    },
+    {
+      "id": "JDQ4MTg4MSM1MSMkMiMkNCMkMDAkMzgxMzUxIzQxIyQxIyQ3IyQ5OSQyNjEyMjIjNDEjJDEjJDQjJDgz",
+      "name": "강남베스트성모안과의원",
+      "field": "url",
+      "value": "http://bestsmeye.co.kr/",
+      "date": "2026-12-11",
+      "note": "공공데이터에 홈페이지 주소가 없어 추가"
     }
   ]
 }
