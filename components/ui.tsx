@@ -68,7 +68,11 @@ export function ClinicTable({ list, caption, showType = false, showSggu = false,
                 ) : shortAddr(c)}
               </td>
               <td>{c.tel ? <a href={`tel:${c.tel}`}>{c.tel}</a> : ''}</td>
-              {showHours && <td className="hours" title={h?.lunch ? `점심시간 ${h.lunch}` : undefined}>{h ? h.text : <span className="muted">미등록</span>}</td>}
+              {showHours && (
+                <td className="hours" title={[h?.lunch && `점심시간 ${h.lunch}`, h?.manual && `운영자가 ${h.manual.source}에서 확인 (${h.manual.checked})`].filter(Boolean).join(' / ') || undefined}>
+                  {h ? <>{h.text}{h.manual && <span className="up"> (업)</span>}</> : <span className="muted">미등록</span>}
+                </td>
+              )}
               <td>{fmtDate(c.opened)}</td>
             </tr>
           ); })}

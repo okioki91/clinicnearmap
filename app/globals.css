@@ -51,3 +51,4 @@ td a[href^="tel:"] { color:var(--ink); text-decoration:none; font-variant-numeri
 .hf-scope[data-filter="sun"] tr[data-row]:not([data-sun]),
 .hf-scope[data-filter="night"] tr[data-row]:not([data-night]) { display:none; }
 td.hours { font-size:14px; color:var(--muted); }
+.up { color:var(--accent); font-weight:600; }
