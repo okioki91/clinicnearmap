@@ -54,7 +54,6 @@ export function ClinicTable({ list, caption, showType = false }: { list: Clinic[
               <td>
                 <a className="map" href={naverMap(c)} target="_blank" rel="nofollow noopener" aria-label={`${c.name} 네이버 지도에서 보기 (새 창)`} title="네이버 지도에서 보기">
                   <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2a7 7 0 0 0-7 7c0 5 7 13 7 13s7-8 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z"/></svg>
-                  지도
                 </a>{' '}
                 {c.addr}
               </td>
