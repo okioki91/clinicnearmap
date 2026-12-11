@@ -1,16 +1,16 @@
-import { seoulGus, group, toCsv } from '../../../lib/data';
+import { csvName, group, sgguPages, toCsv } from '../../../lib/data';
 
 export const dynamic = 'force-static';
 export const dynamicParams = false;
 export function generateStaticParams() {
-  return seoulGus().map((g) => ({ file: `eye-seoul-${g.slug}.csv` }));
+  return sgguPages().map(({ sido, sggu }) => ({ file: csvName(sido, sggu) }));
 }
 
 export async function GET(_req: Request, { params }: { params: Promise<{ file: string }> }) {
   const { file } = await params;
-  const gu = seoulGus().find((g) => file === `eye-seoul-${g.slug}.csv`);
-  if (!gu) return new Response('Not found', { status: 404 });
-  const g = group(gu.items);
+  const f = sgguPages().find(({ sido, sggu }) => csvName(sido, sggu) === file);
+  if (!f) return new Response('Not found', { status: 404 });
+  const g = group(f.sggu.items);
   return new Response(toCsv([...g.eye, ...g.hospital, ...g.other]), {
     headers: { 'Content-Type': 'text/csv; charset=utf-8', 'Content-Disposition': `attachment; filename="${file}"` },
   });

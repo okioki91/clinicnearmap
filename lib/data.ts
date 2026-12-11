@@ -30,26 +30,43 @@ export const group = (list: Clinic[]): Group => ({
   other: list.filter(isOther),
 });
 
-export const SEOUL_CODE = '110000';
-export const SEOUL_GU: Record<string, string> = {
-  '110001': 'gangnam-gu', '110002': 'gangdong-gu', '110003': 'gangseo-gu', '110004': 'gwanak-gu',
-  '110005': 'guro-gu', '110006': 'dobong-gu', '110007': 'dongdaemun-gu', '110008': 'dongjak-gu',
-  '110009': 'mapo-gu', '110010': 'seodaemun-gu', '110011': 'seongdong-gu', '110012': 'seongbuk-gu',
-  '110013': 'yeongdeungpo-gu', '110014': 'yongsan-gu', '110015': 'eunpyeong-gu', '110016': 'jongno-gu',
-  '110017': 'jung-gu', '110018': 'songpa-gu', '110019': 'jungnang-gu', '110020': 'yangcheon-gu',
-  '110021': 'seocho-gu', '110022': 'nowon-gu', '110023': 'gwangjin-gu', '110024': 'gangbuk-gu',
-  '110025': 'geumcheon-gu',
+import regions from './regions.json';
+
+type RegionMap = { sido: Record<string, { slug: string; name: string }>; sggu: Record<string, { slug: string; name: string }> };
+const R = regions as RegionMap;
+
+/** 안과의원이 이 수보다 적은 시군구는 따로 페이지를 만들지 않고 시도 페이지에 묶는다 */
+export const MIN_EYE_FOR_PAGE = 3;
+
+export type Sggu = { code: string; slug: string; name: string; fullName: string; items: Clinic[]; hasPage: boolean };
+export type Sido = { code: string; slug: string; name: string; items: Clinic[]; sggus: Sggu[] };
+
+const byCode = <T,>(list: Clinic[], key: (c: Clinic) => string) => {
+  const m = new Map<string, Clinic[]>();
+  for (const c of list) { const k = key(c); const a = m.get(k) ?? []; a.push(c); m.set(k, a); }
+  return m;
 };
 
-export const seoul = () => ALL.filter((c) => c.sidoCode === SEOUL_CODE);
-
-export type Gu = { code: string; slug: string; name: string; items: Clinic[] };
-export const seoulGus = (): Gu[] =>
-  Object.entries(SEOUL_GU).map(([code, slug]) => {
-    const items = ALL.filter((c) => c.sgguCode === code);
-    return { code, slug, name: items[0]?.sggu ?? slug, items };
-  });
-export const guBySlug = (slug: string) => seoulGus().find((g) => g.slug === slug);
+let cache: Sido[] | null = null;
+export function sidos(): Sido[] {
+  if (cache) return cache;
+  cache = [...byCode(ALL, (c) => c.sidoCode).entries()].map(([code, items]) => {
+    const meta = R.sido[code] ?? { slug: code, name: items[0].sido };
+    const groups = [...byCode(items, (c) => c.sgguCode).entries()];
+    const single = groups.length === 1;
+    const sggus = groups.map(([sc, list]) => {
+      const m = R.sggu[sc] ?? { slug: sc, name: list[0].sggu };
+      const fullName = m.name.includes(' ') ? m.name : `${meta.name} ${m.name}`;
+      return { code: sc, slug: m.slug, name: m.name, fullName, items: list, hasPage: !single && list.filter(isEyeClinic).length >= MIN_EYE_FOR_PAGE };
+    }).sort((a, b) => a.name.localeCompare(b.name, 'ko'));
+    return { code, slug: meta.slug, name: meta.name, items, sggus };
+  }).sort((a, b) => b.items.filter(isEyeClinic).length - a.items.filter(isEyeClinic).length);
+  return cache;
+}
+export const sidoBySlug = (slug: string) => sidos().find((s) => s.slug === slug);
+export const sgguPages = () => sidos().flatMap((s) => s.sggus.filter((g) => g.hasPage).map((g) => ({ sido: s, sggu: g })));
+export const sgguPath = (s: Sido, g: Sggu) => `/eye/${s.slug}/${g.slug}`;
+export const csvName = (s: Sido, g: Sggu) => `eye-${s.slug}-${g.slug}.csv`;
 
 export const fmtDate = (d: string | null) => (d && d.length === 8 ? `${d.slice(0, 4)}-${d.slice(4, 6)}-${d.slice(6)}` : '');
 export const year = (d: string | null) => (d ? Number(d.slice(0, 4)) : null);
@@ -65,3 +82,4 @@ export function toCsv(list: Clinic[]) {
   const rows = list.map((c) => [c.name, c.type, c.sido, c.sggu, c.dong, c.addr, c.tel, fmtDate(c.opened), c.doctors].map(esc).join(','));
   return '﻿' + [head.join(','), ...rows].join('\n');
 }
+export const SEOUL_CODE = '110000';

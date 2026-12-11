@@ -1,8 +1,8 @@
 import type { MetadataRoute } from 'next';
-import { FETCHED_AT, SITE_URL, seoulGus } from '../lib/data';
+import { FETCHED_AT, SITE_URL, sgguPages, sgguPath, sidos } from '../lib/data';
 
 export default function sitemap(): MetadataRoute.Sitemap {
   const lastModified = new Date(FETCHED_AT);
-  const paths = ['/', '/eye', '/eye/seoul', '/eye/stats/openings', '/about', ...seoulGus().map((g) => `/eye/seoul/${g.slug}`)];
+  const paths = ['/', '/eye', '/eye/stats/openings', '/about', ...sidos().map((s) => `/eye/${s.slug}`), ...sgguPages().map(({ sido, sggu }) => sgguPath(sido, sggu))];
   return paths.map((p) => ({ url: `${SITE_URL}${p === '/' ? '' : p}`, lastModified, changeFrequency: 'weekly' }));
 }

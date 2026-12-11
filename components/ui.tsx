@@ -3,7 +3,7 @@ import { SOURCE, asOfKo, fmtDate, type Clinic } from '../lib/data';
 
 /** 표에서는 시도·시군구와 괄호 속 동을 빼고 보여 준다 (원래 주소는 CSV와 스키마에 그대로) */
 export const shortAddr = (c: Clinic) =>
-  c.addr.replace(/^\S+(특별시|광역시|특별자치시|특별자치도|도)\s+/, '').replace(new RegExp(`^${c.sggu}\\s+`), '').replace(/\s*\([^)]*\)\s*$/, '');
+  c.addr.replace(/^\S+(특별시|광역시|특별자치시|특별자치도|도)\s+/, '').replace(new RegExp(`^${c.sggu}\\s+`), '').replace(/\s*\([^)]*\)\s*$/, '').replace(/[,\s]+$/, '');
 
 export const naverMap = (c: Clinic) =>
   `https://map.naver.com/p/search/${encodeURIComponent(`${c.name} ${c.sggu}`)}`;
@@ -33,7 +33,7 @@ export function SourceNote() {
   );
 }
 
-export function ClinicTable({ list, caption, showType = false }: { list: Clinic[]; caption: string; showType?: boolean }) {
+export function ClinicTable({ list, caption, showType = false, showSggu = false }: { list: Clinic[]; caption: string; showType?: boolean; showSggu?: boolean }) {
   if (list.length === 0) return <p className="muted">{caption}: 해당 기관이 없습니다.</p>;
   return (
     <div className="table-wrap">
@@ -43,6 +43,7 @@ export function ClinicTable({ list, caption, showType = false }: { list: Clinic[
           <tr>
             <th scope="col">기관명</th>
             {showType && <th scope="col">종별</th>}
+            {showSggu && <th scope="col">시군구</th>}
             <th scope="col">동</th>
             <th scope="col">주소</th>
             <th scope="col">전화</th>
@@ -54,6 +55,7 @@ export function ClinicTable({ list, caption, showType = false }: { list: Clinic[
             <tr key={c.id}>
               <td>{c.url ? <a href={c.url} rel="nofollow noopener" target="_blank">{c.name}</a> : c.name}</td>
               {showType && <td>{c.type}</td>}
+              {showSggu && <td>{c.sggu}</td>}
               <td>{c.dong ?? ''}</td>
               <td>
                 <a className="map" href={naverMap(c)} target="_blank" rel="nofollow noopener" aria-label={`${c.name} 네이버 지도에서 보기 (새 창)`} title="네이버 지도에서 보기">

@@ -1,0 +1,1078 @@
+{
+ "sido": {
+  "110000": {
+   "slug": "seoul",
+   "name": "서울"
+  },
+  "210000": {
+   "slug": "busan",
+   "name": "부산"
+  },
+  "220000": {
+   "slug": "incheon",
+   "name": "인천"
+  },
+  "230000": {
+   "slug": "daegu",
+   "name": "대구"
+  },
+  "250000": {
+   "slug": "daejeon",
+   "name": "대전"
+  },
+  "260000": {
+   "slug": "ulsan",
+   "name": "울산"
+  },
+  "310000": {
+   "slug": "gyeonggi",
+   "name": "경기"
+  },
+  "320000": {
+   "slug": "gangwon",
+   "name": "강원"
+  },
+  "330000": {
+   "slug": "chungbuk",
+   "name": "충북"
+  },
+  "340000": {
+   "slug": "chungnam",
+   "name": "충남"
+  },
+  "350000": {
+   "slug": "jeonbuk",
+   "name": "전북"
+  },
+  "360000": {
+   "slug": "jeonnam-gwangju",
+   "name": "전남광주"
+  },
+  "370000": {
+   "slug": "gyeongbuk",
+   "name": "경북"
+  },
+  "380000": {
+   "slug": "gyeongnam",
+   "name": "경남"
+  },
+  "390000": {
+   "slug": "jeju",
+   "name": "제주"
+  },
+  "410000": {
+   "slug": "sejong",
+   "name": "세종"
+  }
+ },
+ "sggu": {
+  "110003": {
+   "slug": "gangseo-gu",
+   "name": "강서구"
+  },
+  "110025": {
+   "slug": "geumcheon-gu",
+   "name": "금천구"
+  },
+  "230002": {
+   "slug": "dong-gu",
+   "name": "동구"
+  },
+  "360805": {
+   "slug": "gwangju-nam-gu",
+   "name": "광주 남구"
+  },
+  "320400": {
+   "slug": "wonju-si",
+   "name": "원주시"
+  },
+  "110018": {
+   "slug": "songpa-gu",
+   "name": "송파구"
+  },
+  "110004": {
+   "slug": "gwanak-gu",
+   "name": "관악구"
+  },
+  "220011": {
+   "slug": "seohae-gu",
+   "name": "서해구"
+  },
+  "311700": {
+   "slug": "siheung-si",
+   "name": "시흥시"
+  },
+  "220001": {
+   "slug": "michuhol-gu",
+   "name": "미추홀구"
+  },
+  "110011": {
+   "slug": "seongdong-gu",
+   "name": "성동구"
+  },
+  "360802": {
+   "slug": "gwangju-buk-gu",
+   "name": "광주 북구"
+  },
+  "110001": {
+   "slug": "gangnam-gu",
+   "name": "강남구"
+  },
+  "330102": {
+   "slug": "cheongju-heungdeok-gu",
+   "name": "청주 흥덕구"
+  },
+  "110022": {
+   "slug": "nowon-gu",
+   "name": "노원구"
+  },
+  "360021": {
+   "slug": "haenam-gun",
+   "name": "해남군"
+  },
+  "330011": {
+   "slug": "jeungpyeong-gun",
+   "name": "증평군"
+  },
+  "311600": {
+   "slug": "uiwang-si",
+   "name": "의왕시"
+  },
+  "370200": {
+   "slug": "gumi-si",
+   "name": "구미시"
+  },
+  "110023": {
+   "slug": "gwangjin-gu",
+   "name": "광진구"
+  },
+  "312003": {
+   "slug": "yongin-cheoin-gu",
+   "name": "용인 처인구"
+  },
+  "110020": {
+   "slug": "yangcheon-gu",
+   "name": "양천구"
+  },
+  "210011": {
+   "slug": "geumjeong-gu",
+   "name": "금정구"
+  },
+  "110009": {
+   "slug": "mapo-gu",
+   "name": "마포구"
+  },
+  "210015": {
+   "slug": "sasang-gu",
+   "name": "사상구"
+  },
+  "110021": {
+   "slug": "seocho-gu",
+   "name": "서초구"
+  },
+  "210004": {
+   "slug": "busanjin-gu",
+   "name": "부산진구"
+  },
+  "110010": {
+   "slug": "seodaemun-gu",
+   "name": "서대문구"
+  },
+  "360804": {
+   "slug": "gwangju-gwangsan-gu",
+   "name": "광주 광산구"
+  },
+  "311902": {
+   "slug": "goyang-ilsanseo-gu",
+   "name": "고양 일산서구"
+  },
+  "230100": {
+   "slug": "dalseong-gun",
+   "name": "달성군"
+  },
+  "230003": {
+   "slug": "buk-gu",
+   "name": "북구"
+  },
+  "110013": {
+   "slug": "yeongdeungpo-gu",
+   "name": "영등포구"
+  },
+  "310603": {
+   "slug": "suwon-paldal-gu",
+   "name": "수원 팔달구"
+  },
+  "110015": {
+   "slug": "eunpyeong-gu",
+   "name": "은평구"
+  },
+  "310303": {
+   "slug": "bucheon-wonmi-gu",
+   "name": "부천 원미구"
+  },
+  "310800": {
+   "slug": "uijeongbu-si",
+   "name": "의정부시"
+  },
+  "220003": {
+   "slug": "bupyeong-gu",
+   "name": "부평구"
+  },
+  "230007": {
+   "slug": "dalseo-gu",
+   "name": "달서구"
+  },
+  "390200": {
+   "slug": "jeju-si",
+   "name": "제주시"
+  },
+  "230005": {
+   "slug": "suseong-gu",
+   "name": "수성구"
+  },
+  "230001": {
+   "slug": "nam-gu",
+   "name": "남구"
+  },
+  "380019": {
+   "slug": "hapcheon-gun",
+   "name": "합천군"
+  },
+  "220006": {
+   "slug": "namdong-gu",
+   "name": "남동구"
+  },
+  "340015": {
+   "slug": "hongseong-gun",
+   "name": "홍성군"
+  },
+  "360803": {
+   "slug": "gwangju-seo-gu",
+   "name": "광주 서구"
+  },
+  "381000": {
+   "slug": "geoje-si",
+   "name": "거제시"
+  },
+  "110007": {
+   "slug": "dongdaemun-gu",
+   "name": "동대문구"
+  },
+  "312400": {
+   "slug": "anseong-si",
+   "name": "안성시"
+  },
+  "312600": {
+   "slug": "gwangju-si",
+   "name": "광주시"
+  },
+  "311800": {
+   "slug": "osan-si",
+   "name": "오산시"
+  },
+  "320010": {
+   "slug": "cheorwon-gun",
+   "name": "철원군"
+  },
+  "380100": {
+   "slug": "gimhae-si",
+   "name": "김해시"
+  },
+  "310100": {
+   "slug": "gwangmyeong-si",
+   "name": "광명시"
+  },
+  "311500": {
+   "slug": "namyangju-si",
+   "name": "남양주시"
+  },
+  "310301": {
+   "slug": "bucheon-sosa-gu",
+   "name": "부천 소사구"
+  },
+  "110002": {
+   "slug": "gangdong-gu",
+   "name": "강동구"
+  },
+  "320100": {
+   "slug": "gangneung-si",
+   "name": "강릉시"
+  },
+  "110016": {
+   "slug": "jongno-gu",
+   "name": "종로구"
+  },
+  "210013": {
+   "slug": "yeonje-gu",
+   "name": "연제구"
+  },
+  "110006": {
+   "slug": "dobong-gu",
+   "name": "도봉구"
+  },
+  "250001": {
+   "slug": "yuseong-gu",
+   "name": "유성구"
+  },
+  "360500": {
+   "slug": "yeosu-si",
+   "name": "여수시"
+  },
+  "312503": {
+   "slug": "hwaseong-byeongjeom-gu",
+   "name": "화성 병점구"
+  },
+  "260002": {
+   "slug": "dong-gu",
+   "name": "동구"
+  },
+  "320500": {
+   "slug": "chuncheon-si",
+   "name": "춘천시"
+  },
+  "370701": {
+   "slug": "pohang-nam-gu",
+   "name": "포항 남구"
+  },
+  "380500": {
+   "slug": "jinju-si",
+   "name": "진주시"
+  },
+  "330300": {
+   "slug": "jecheon-si",
+   "name": "제천시"
+  },
+  "350010": {
+   "slug": "imsil-gun",
+   "name": "임실군"
+  },
+  "370702": {
+   "slug": "pohang-buk-gu",
+   "name": "포항 북구"
+  },
+  "220100": {
+   "slug": "ganghwa-gun",
+   "name": "강화군"
+  },
+  "312200": {
+   "slug": "paju-si",
+   "name": "파주시"
+  },
+  "210003": {
+   "slug": "dongnae-gu",
+   "name": "동래구"
+  },
+  "360002": {
+   "slug": "goheung-gun",
+   "name": "고흥군"
+  },
+  "380002": {
+   "slug": "geochang-gun",
+   "name": "거창군"
+  },
+  "210009": {
+   "slug": "haeundae-gu",
+   "name": "해운대구"
+  },
+  "311400": {
+   "slug": "gunpo-si",
+   "name": "군포시"
+  },
+  "210008": {
+   "slug": "jung-gu",
+   "name": "중구"
+  },
+  "350001": {
+   "slug": "gochang-gun",
+   "name": "고창군"
+  },
+  "230006": {
+   "slug": "jung-gu",
+   "name": "중구"
+  },
+  "330200": {
+   "slug": "chungju-si",
+   "name": "충주시"
+  },
+  "370400": {
+   "slug": "andong-si",
+   "name": "안동시"
+  },
+  "310001": {
+   "slug": "gapyeong-gun",
+   "name": "가평군"
+  },
+  "220012": {
+   "slug": "geomdan-gu",
+   "name": "검단구"
+  },
+  "310602": {
+   "slug": "suwon-jangan-gu",
+   "name": "수원 장안구"
+  },
+  "311200": {
+   "slug": "pyeongtaek-si",
+   "name": "평택시"
+  },
+  "380008": {
+   "slug": "sancheong-gun",
+   "name": "산청군"
+  },
+  "370002": {
+   "slug": "goryeong-gun",
+   "name": "고령군"
+  },
+  "371000": {
+   "slug": "gyeongsan-si",
+   "name": "경산시"
+  },
+  "230004": {
+   "slug": "seo-gu",
+   "name": "서구"
+  },
+  "370017": {
+   "slug": "yecheon-gun",
+   "name": "예천군"
+  },
+  "370021": {
+   "slug": "uiseong-gun",
+   "name": "의성군"
+  },
+  "370300": {
+   "slug": "gimcheon-si",
+   "name": "김천시"
+  },
+  "370100": {
+   "slug": "gyeongju-si",
+   "name": "경주시"
+  },
+  "360801": {
+   "slug": "gwangju-dong-gu",
+   "name": "광주 동구"
+  },
+  "340800": {
+   "slug": "gyeryong-si",
+   "name": "계룡시"
+  },
+  "360016": {
+   "slug": "wando-gun",
+   "name": "완도군"
+  },
+  "310401": {
+   "slug": "seongnam-sujeong-gu",
+   "name": "성남 수정구"
+  },
+  "110005": {
+   "slug": "guro-gu",
+   "name": "구로구"
+  },
+  "311101": {
+   "slug": "ansan-danwon-gu",
+   "name": "안산 단원구"
+  },
+  "350402": {
+   "slug": "jeonju-deokjin-gu",
+   "name": "전주 덕진구"
+  },
+  "390100": {
+   "slug": "seogwipo-si",
+   "name": "서귀포시"
+  },
+  "350008": {
+   "slug": "wanju-gun",
+   "name": "완주군"
+  },
+  "350100": {
+   "slug": "gunsan-si",
+   "name": "군산시"
+  },
+  "360008": {
+   "slug": "damyang-gun",
+   "name": "담양군"
+  },
+  "380003": {
+   "slug": "goseong-gun",
+   "name": "고성군"
+  },
+  "210006": {
+   "slug": "seo-gu",
+   "name": "서구"
+  },
+  "311903": {
+   "slug": "goyang-ilsandong-gu",
+   "name": "고양 일산동구"
+  },
+  "311901": {
+   "slug": "goyang-deogyang-gu",
+   "name": "고양 덕양구"
+  },
+  "250004": {
+   "slug": "dong-gu",
+   "name": "동구"
+  },
+  "311300": {
+   "slug": "hanam-si",
+   "name": "하남시"
+  },
+  "380900": {
+   "slug": "miryang-si",
+   "name": "밀양시"
+  },
+  "250002": {
+   "slug": "daedeok-gu",
+   "name": "대덕구"
+  },
+  "110008": {
+   "slug": "dongjak-gu",
+   "name": "동작구"
+  },
+  "360003": {
+   "slug": "gokseong-gun",
+   "name": "곡성군"
+  },
+  "340600": {
+   "slug": "seosan-si",
+   "name": "서산시"
+  },
+  "330101": {
+   "slug": "cheongju-sangdang-gu",
+   "name": "청주 상당구"
+  },
+  "360009": {
+   "slug": "muan-gun",
+   "name": "무안군"
+  },
+  "360200": {
+   "slug": "naju-si",
+   "name": "나주시"
+  },
+  "340300": {
+   "slug": "gongju-si",
+   "name": "공주시"
+  },
+  "310900": {
+   "slug": "gwacheon-si",
+   "name": "과천시"
+  },
+  "380300": {
+   "slug": "sacheon-si",
+   "name": "사천시"
+  },
+  "260004": {
+   "slug": "buk-gu",
+   "name": "북구"
+  },
+  "380704": {
+   "slug": "changwon-uichang-gu",
+   "name": "창원 의창구"
+  },
+  "350300": {
+   "slug": "iksan-si",
+   "name": "익산시"
+  },
+  "250003": {
+   "slug": "seo-gu",
+   "name": "서구"
+  },
+  "312002": {
+   "slug": "yongin-suji-gu",
+   "name": "용인 수지구"
+  },
+  "310604": {
+   "slug": "suwon-yeongtong-gu",
+   "name": "수원 영통구"
+  },
+  "360700": {
+   "slug": "gwangyang-si",
+   "name": "광양시"
+  },
+  "312001": {
+   "slug": "yongin-giheung-gu",
+   "name": "용인 기흥구"
+  },
+  "311000": {
+   "slug": "guri-si",
+   "name": "구리시"
+  },
+  "110024": {
+   "slug": "gangbuk-gu",
+   "name": "강북구"
+  },
+  "260100": {
+   "slug": "ulju-gun",
+   "name": "울주군"
+  },
+  "310403": {
+   "slug": "seongnam-bundang-gu",
+   "name": "성남 분당구"
+  },
+  "312700": {
+   "slug": "yangju-si",
+   "name": "양주시"
+  },
+  "312800": {
+   "slug": "pocheon-si",
+   "name": "포천시"
+  },
+  "310009": {
+   "slug": "yangpyeong-gun",
+   "name": "양평군"
+  },
+  "110017": {
+   "slug": "jung-gu",
+   "name": "중구"
+  },
+  "110014": {
+   "slug": "yongsan-gu",
+   "name": "용산구"
+  },
+  "260001": {
+   "slug": "nam-gu",
+   "name": "남구"
+  },
+  "110012": {
+   "slug": "seongbuk-gu",
+   "name": "성북구"
+  },
+  "360400": {
+   "slug": "suncheon-si",
+   "name": "순천시"
+  },
+  "312504": {
+   "slug": "hwaseong-dongtan-gu",
+   "name": "화성 동탄구"
+  },
+  "330006": {
+   "slug": "eumseong-gun",
+   "name": "음성군"
+  },
+  "310702": {
+   "slug": "anyang-dongan-gu",
+   "name": "안양 동안구"
+  },
+  "340002": {
+   "slug": "geumsan-gun",
+   "name": "금산군"
+  },
+  "350600": {
+   "slug": "gimje-si",
+   "name": "김제시"
+  },
+  "370023": {
+   "slug": "cheongsong-gun",
+   "name": "청송군"
+  },
+  "210100": {
+   "slug": "gijang-gun",
+   "name": "기장군"
+  },
+  "380705": {
+   "slug": "changwon-seongsan-gu",
+   "name": "창원 성산구"
+  },
+  "312501": {
+   "slug": "hwaseong-manse-gu",
+   "name": "화성 만세구"
+  },
+  "330103": {
+   "slug": "cheongju-cheongwon-gu",
+   "name": "청주 청원구"
+  },
+  "311102": {
+   "slug": "ansan-sangnok-gu",
+   "name": "안산 상록구"
+  },
+  "340202": {
+   "slug": "cheonan-dongnam-gu",
+   "name": "천안 동남구"
+  },
+  "312502": {
+   "slug": "hwaseong-hyohaeng-gu",
+   "name": "화성 효행구"
+  },
+  "340016": {
+   "slug": "taean-gun",
+   "name": "태안군"
+  },
+  "220008": {
+   "slug": "gyeyang-gu",
+   "name": "계양구"
+  },
+  "110019": {
+   "slug": "jungnang-gu",
+   "name": "중랑구"
+  },
+  "330009": {
+   "slug": "jincheon-gun",
+   "name": "진천군"
+  },
+  "330104": {
+   "slug": "cheongju-seowon-gu",
+   "name": "청주 서원구"
+  },
+  "330005": {
+   "slug": "okcheon-gun",
+   "name": "옥천군"
+  },
+  "250005": {
+   "slug": "jung-gu",
+   "name": "중구"
+  },
+  "340500": {
+   "slug": "asan-si",
+   "name": "아산시"
+  },
+  "360018": {
+   "slug": "jangheung-gun",
+   "name": "장흥군"
+  },
+  "360001": {
+   "slug": "gangjin-gun",
+   "name": "강진군"
+  },
+  "360014": {
+   "slug": "yeonggwang-gun",
+   "name": "영광군"
+  },
+  "380800": {
+   "slug": "tongyeong-si",
+   "name": "통영시"
+  },
+  "380701": {
+   "slug": "changwon-masanhoewon-gu",
+   "name": "창원 마산회원구"
+  },
+  "350401": {
+   "slug": "jeonju-wansan-gu",
+   "name": "전주 완산구"
+  },
+  "210014": {
+   "slug": "suyeong-gu",
+   "name": "수영구"
+  },
+  "320700": {
+   "slug": "samcheok-si",
+   "name": "삼척시"
+  },
+  "340201": {
+   "slug": "cheonan-seobuk-gu",
+   "name": "천안 서북구"
+  },
+  "310701": {
+   "slug": "anyang-manan-gu",
+   "name": "안양 만안구"
+  },
+  "381100": {
+   "slug": "yangsan-si",
+   "name": "양산시"
+  },
+  "312300": {
+   "slug": "gimpo-si",
+   "name": "김포시"
+  },
+  "370600": {
+   "slug": "yeongcheon-si",
+   "name": "영천시"
+  },
+  "312100": {
+   "slug": "icheon-si",
+   "name": "이천시"
+  },
+  "380018": {
+   "slug": "hamyang-gun",
+   "name": "함양군"
+  },
+  "370024": {
+   "slug": "chilgok-gun",
+   "name": "칠곡군"
+  },
+  "220007": {
+   "slug": "yeonsu-gu",
+   "name": "연수구"
+  },
+  "350200": {
+   "slug": "namwon-si",
+   "name": "남원시"
+  },
+  "380005": {
+   "slug": "namhae-gun",
+   "name": "남해군"
+  },
+  "330003": {
+   "slug": "boeun-gun",
+   "name": "보은군"
+  },
+  "350004": {
+   "slug": "muju-gun",
+   "name": "무주군"
+  },
+  "340700": {
+   "slug": "nonsan-si",
+   "name": "논산시"
+  },
+  "380702": {
+   "slug": "changwon-masanhappo-gu",
+   "name": "창원 마산합포구"
+  },
+  "260003": {
+   "slug": "jung-gu",
+   "name": "중구"
+  },
+  "310601": {
+   "slug": "suwon-gwonseon-gu",
+   "name": "수원 권선구"
+  },
+  "210012": {
+   "slug": "gangseo-gu",
+   "name": "강서구"
+  },
+  "380014": {
+   "slug": "changnyeong-gun",
+   "name": "창녕군"
+  },
+  "310402": {
+   "slug": "seongnam-jungwon-gu",
+   "name": "성남 중원구"
+  },
+  "220010": {
+   "slug": "jemulpo-gu",
+   "name": "제물포구"
+  },
+  "410000": {
+   "slug": "sejong-si",
+   "name": "세종시"
+  },
+  "310302": {
+   "slug": "bucheon-ojeong-gu",
+   "name": "부천 오정구"
+  },
+  "330002": {
+   "slug": "danyang-gun",
+   "name": "단양군"
+  },
+  "340900": {
+   "slug": "dangjin-si",
+   "name": "당진시"
+  },
+  "350500": {
+   "slug": "jeongeup-si",
+   "name": "정읍시"
+  },
+  "360020": {
+   "slug": "hampyeong-gun",
+   "name": "함평군"
+  },
+  "210001": {
+   "slug": "nam-gu",
+   "name": "남구"
+  },
+  "340400": {
+   "slug": "boryeong-si",
+   "name": "보령시"
+  },
+  "350006": {
+   "slug": "sunchang-gun",
+   "name": "순창군"
+  },
+  "360019": {
+   "slug": "jindo-gun",
+   "name": "진도군"
+  },
+  "210005": {
+   "slug": "buk-gu",
+   "name": "북구"
+  },
+  "360022": {
+   "slug": "hwasun-gun",
+   "name": "화순군"
+  },
+  "210007": {
+   "slug": "yeongdo-gu",
+   "name": "영도구"
+  },
+  "310200": {
+   "slug": "dongducheon-si",
+   "name": "동두천시"
+  },
+  "380016": {
+   "slug": "hadong-gun",
+   "name": "하동군"
+  },
+  "380703": {
+   "slug": "changwon-jinhae-gu",
+   "name": "창원 진해구"
+  },
+  "360300": {
+   "slug": "mokpo-si",
+   "name": "목포시"
+  },
+  "370900": {
+   "slug": "sangju-si",
+   "name": "상주시"
+  },
+  "210010": {
+   "slug": "saha-gu",
+   "name": "사하구"
+  },
+  "370800": {
+   "slug": "mungyeong-si",
+   "name": "문경시"
+  },
+  "210002": {
+   "slug": "dong-gu",
+   "name": "동구"
+  },
+  "320006": {
+   "slug": "yeongwol-gun",
+   "name": "영월군"
+  },
+  "360010": {
+   "slug": "boseong-gun",
+   "name": "보성군"
+  },
+  "220009": {
+   "slug": "yeongjong-gu",
+   "name": "영종구"
+  },
+  "380017": {
+   "slug": "haman-gun",
+   "name": "함안군"
+  },
+  "330001": {
+   "slug": "goesan-gun",
+   "name": "괴산군"
+  },
+  "380011": {
+   "slug": "uiryeong-gun",
+   "name": "의령군"
+  },
+  "320300": {
+   "slug": "sokcho-si",
+   "name": "속초시"
+  },
+  "370007": {
+   "slug": "bonghwa-gun",
+   "name": "봉화군"
+  },
+  "350005": {
+   "slug": "buan-gun",
+   "name": "부안군"
+  },
+  "340007": {
+   "slug": "buyeo-gun",
+   "name": "부여군"
+  },
+  "360017": {
+   "slug": "jangseong-gun",
+   "name": "장성군"
+  },
+  "370022": {
+   "slug": "cheongdo-gun",
+   "name": "청도군"
+  },
+  "370500": {
+   "slug": "yeongju-si",
+   "name": "영주시"
+  },
+  "320200": {
+   "slug": "donghae-si",
+   "name": "동해시"
+  },
+  "320012": {
+   "slug": "pyeongchang-gun",
+   "name": "평창군"
+  },
+  "340009": {
+   "slug": "seocheon-gun",
+   "name": "서천군"
+  },
+  "320013": {
+   "slug": "hongcheon-gun",
+   "name": "홍천군"
+  },
+  "360006": {
+   "slug": "gurye-gun",
+   "name": "구례군"
+  },
+  "370010": {
+   "slug": "seongju-gun",
+   "name": "성주군"
+  },
+  "340012": {
+   "slug": "yesan-gun",
+   "name": "예산군"
+  },
+  "370019": {
+   "slug": "uljin-gun",
+   "name": "울진군"
+  },
+  "370012": {
+   "slug": "yeongdeok-gun",
+   "name": "영덕군"
+  },
+  "320015": {
+   "slug": "hoengseong-gun",
+   "name": "횡성군"
+  },
+  "320001": {
+   "slug": "goseong-gun",
+   "name": "고성군"
+  },
+  "312900": {
+   "slug": "yeoju-si",
+   "name": "여주시"
+  },
+  "320014": {
+   "slug": "hwacheon-gun",
+   "name": "화천군"
+  },
+  "360012": {
+   "slug": "sinan-gun",
+   "name": "신안군"
+  },
+  "230200": {
+   "slug": "gunwi-gun",
+   "name": "군위군"
+  },
+  "330004": {
+   "slug": "yeongdong-gun",
+   "name": "영동군"
+  },
+  "350013": {
+   "slug": "jinan-gun",
+   "name": "진안군"
+  },
+  "360015": {
+   "slug": "yeongam-gun",
+   "name": "영암군"
+  },
+  "370018": {
+   "slug": "ulleung-gun",
+   "name": "울릉군"
+  },
+  "310011": {
+   "slug": "yeoncheon-gun",
+   "name": "연천군"
+  },
+  "340014": {
+   "slug": "cheongyang-gun",
+   "name": "청양군"
+  },
+  "320600": {
+   "slug": "taebaek-si",
+   "name": "태백시"
+  },
+  "320004": {
+   "slug": "yanggu-gun",
+   "name": "양구군"
+  },
+  "320008": {
+   "slug": "inje-gun",
+   "name": "인제군"
+  },
+  "220200": {
+   "slug": "ongjin-gun",
+   "name": "옹진군"
+  }
+ }
+}

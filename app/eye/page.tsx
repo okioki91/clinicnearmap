@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { ALL, FETCHED_AT, SITE_URL, SEOUL_CODE, asOfKo, group } from '../../lib/data';
+import { ALL, FETCHED_AT, SITE_URL, asOfKo, group, sidos } from '../../lib/data';
 import { Crumbs, JsonLd, SourceNote } from '../../components/ui';
 
 export const metadata: Metadata = {
@@ -8,6 +8,8 @@ export const metadata: Metadata = {
   description: `${asOfKo()} 기준 시도별 안과의원과 안과 진료 병원 수. 건강보험심사평가원 공공데이터.`,
   alternates: { canonical: '/eye' },
 };
+
+const slugOf = (code: string) => sidos().find((s) => s.code === code)?.slug ?? code;
 
 export default function EyeHub() {
   const bySido = new Map<string, { code: string; name: string; items: typeof ALL }>();
@@ -35,7 +37,7 @@ export default function EyeHub() {
           <tbody>
             {rows.map((r) => (
               <tr key={r.code}>
-                <td>{r.code === SEOUL_CODE ? <Link href="/eye/seoul">{r.name}</Link> : r.name}</td>
+                <td><Link href={`/eye/${slugOf(r.code)}`}>{r.name}</Link></td>
                 <td className="num">{r.g.eye.length.toLocaleString()}</td>
                 <td className="num">{r.g.hospital.length.toLocaleString()}</td>
                 <td className="num">{r.g.other.length.toLocaleString()}</td>

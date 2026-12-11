@@ -1,0 +1,108 @@
+import type { Metadata } from 'next';
+import Link from 'next/link';
+import { notFound } from 'next/navigation';
+import { FETCHED_AT, SITE_URL, asOfKo, csvName, group, sgguPages, sgguPath, year } from '../../../../lib/data';
+import { ClinicTable, Crumbs, JsonLd, SourceNote } from '../../../../components/ui';
+
+export const dynamicParams = false;
+export function generateStaticParams() {
+  return sgguPages().map(({ sido, sggu }) => ({ sido: sido.slug, sggu: sggu.slug }));
+}
+
+type Props = { params: Promise<{ sido: string; sggu: string }> };
+const find = async (params: Props['params']) => {
+  const p = await params;
+  return sgguPages().find((x) => x.sido.slug === p.sido && x.sggu.slug === p.sggu);
+};
+
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const f = await find(params);
+  if (!f) return {};
+  const g = group(f.sggu.items);
+  return {
+    title: `${f.sggu.fullName} 안과 목록 ${g.eye.length}곳`,
+    description: `${asOfKo()} 기준 ${f.sggu.fullName}의 안과의원 ${g.eye.length}곳과 안과 진료 병원 ${g.hospital.length}곳의 주소, 전화, 개설일. 건강보험심사평가원 공공데이터.`,
+    alternates: { canonical: sgguPath(f.sido, f.sggu) },
+  };
+}
+
+export default async function SgguPage({ params }: Props) {
+  const f = await find(params);
+  if (!f) notFound();
+  const { sido, sggu } = f;
+  const g = group(sggu.items);
+  const thisYear = Number(FETCHED_AT.slice(0, 4));
+  const recent = g.eye.filter((c) => (year(c.opened) ?? 0) >= thisYear - 2).length;
+  const dongCount = new Map<string, number>();
+  for (const c of g.eye) if (c.dong) dongCount.set(c.dong, (dongCount.get(c.dong) ?? 0) + 1);
+  const topDong = [...dongCount.entries()].sort((a, b) => b[1] - a[1])[0];
+  const others = sido.sggus.filter((x) => x.hasPage && x.slug !== sggu.slug);
+  const path = sgguPath(sido, sggu);
+  const url = `${SITE_URL}${path}`;
+  const csv = `/data/${csvName(sido, sggu)}`;
+
+  return (
+    <>
+      <Crumbs items={[{ name: '홈', href: '/' }, { name: '안과', href: '/eye' }, { name: sido.name, href: `/eye/${sido.slug}` }, { name: sggu.name, href: path }]} />
+      <h1>{sggu.fullName} 안과 목록</h1>
+      <p className="lead">
+        {asOfKo()} 기준 {sggu.fullName}에 등록된 안과의원은 {g.eye.length}곳입니다.
+        {topDong && topDong[1] > 1 ? ` 가장 많이 모인 동은 ${topDong[0]}(${topDong[1]}곳)이고,` : ''} {thisYear - 2}년 이후 문을 연 곳은 {recent}곳입니다.
+        안과 진료과목이 있는 병원급 의료기관은 {g.hospital.length}곳입니다.
+      </p>
+
+      <h2>{sggu.name} 안과의원</h2>
+      <ClinicTable list={g.eye} caption={`${sggu.fullName} 안과의원`} />
+
+      <h2>{sggu.name} 안과 진료 병원</h2>
+      <ClinicTable list={g.hospital} caption={`${sggu.fullName} 안과 진료과목이 있는 병원급 의료기관`} showType />
+
+      {g.other.length > 0 && (
+        <details>
+          <summary>안과를 진료과목으로 함께 등록한 기타 기관 {g.other.length}곳</summary>
+          <p className="muted">이름에 안과를 표시하지 않았지만 진료과목 목록에 안과가 들어 있는 의원 등입니다. 안과 진료를 실제로 하는지는 기관에 확인하세요.</p>
+          <ClinicTable list={g.other} caption={`${sggu.fullName} 기타 기관`} showType />
+        </details>
+      )}
+
+      <p><a href={csv} download>이 페이지의 목록 내려받기 (CSV)</a></p>
+      <SourceNote />
+
+      {others.length > 0 && (
+        <>
+          <h2>{sido.name} 다른 지역 안과</h2>
+          <ul className="grid">
+            {others.map((o) => <li key={o.slug}><Link href={sgguPath(sido, o)}>{o.name}</Link></li>)}
+          </ul>
+        </>
+      )}
+
+      <JsonLd data={{
+        '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [
+          { '@type': 'ListItem', position: 1, name: '안과', item: `${SITE_URL}/eye` },
+          { '@type': 'ListItem', position: 2, name: sido.name, item: `${SITE_URL}/eye/${sido.slug}` },
+          { '@type': 'ListItem', position: 3, name: sggu.name, item: url },
+        ],
+      }} />
+      <JsonLd data={{
+        '@context': 'https://schema.org', '@type': 'ItemList', name: `${sggu.fullName} 안과의원`, url,
+        numberOfItems: g.eye.length, itemListOrder: 'https://schema.org/ItemListUnordered',
+        itemListElement: g.eye.map((c, i) => ({
+          '@type': 'ListItem', position: i + 1,
+          item: {
+            '@type': 'MedicalClinic', name: c.name, telephone: c.tel ?? undefined, url: c.url ?? undefined,
+            address: { '@type': 'PostalAddress', streetAddress: c.addr, addressLocality: sggu.name, addressRegion: sido.name, addressCountry: 'KR' },
+            geo: c.x && c.y ? { '@type': 'GeoCoordinates', latitude: c.y, longitude: c.x } : undefined,
+          },
+        })),
+      }} />
+      <JsonLd data={{
+        '@context': 'https://schema.org', '@type': 'Dataset', name: `${sggu.fullName} 안과 의료기관 목록`,
+        description: `건강보험심사평가원 병원정보서비스 기준 ${sggu.fullName}의 안과 진료과목 등록 의료기관`,
+        url, dateModified: FETCHED_AT, inLanguage: 'ko', spatialCoverage: sggu.fullName,
+        isBasedOn: 'https://www.data.go.kr/data/15001698/openapi.do', license: 'https://www.kogl.or.kr/info/licenseType1.do',
+        distribution: { '@type': 'DataDownload', encodingFormat: 'text/csv', contentUrl: `${SITE_URL}${csv}` },
+      }} />
+    </>
+  );
+}
