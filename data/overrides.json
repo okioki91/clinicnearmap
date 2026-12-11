@@ -24,6 +24,14 @@
       "value": "http://bestsmeye.co.kr/",
       "date": "2026-12-11",
       "note": "공공데이터에 홈페이지 주소가 없어 추가"
+    },
+    {
+      "id": "JDU4MTI3MSM1MSMkMiMkMCMkMDAkNTgxOTYxIzMxIyQyIyQ3IyQwMCQzNjE4MzIjNjEjJDEjJDQjJDgz",
+      "name": "미소안과의원(고양 덕양구)",
+      "field": "dong",
+      "value": "지축동",
+      "date": "2026-12-11",
+      "note": "공공데이터에 동 이름이 비어 있어 주소 기준으로 지축동 추가"
     }
   ]
 }
