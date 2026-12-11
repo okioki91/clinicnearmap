@@ -4,7 +4,7 @@ import { useEffect, useRef } from 'react';
 export type MapPoint = { name: string; lat: number; lng: number; tel: string | null; addr: string };
 
 // 카카오 JavaScript 키는 브라우저에 공개되는 값이며, 카카오 개발자 콘솔에 등록한 도메인에서만 동작한다.
-const KEY = process.env.NEXT_PUBLIC_KAKAO_MAP_KEY;
+const KEY = process.env.NEXT_PUBLIC_KAKAO_MAP_KEY ?? '0399103dfbeb73e2594823eeb079ec07';
 
 declare global { interface Window { kakao: any } }
 
