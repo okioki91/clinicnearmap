@@ -7,8 +7,8 @@ import { hasDept } from '../lib/dept';
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
-  title: { default: `${SITE_NAME} | 공공데이터로 보는 우리 동네 안과`, template: `%s | ${SITE_NAME}` },
-  description: '건강보험심사평가원 공공데이터로 정리한 지역별 안과 의료기관 목록과 통계. 추천이나 순위 없이 등록 정보만 보여 줍니다.',
+  title: { default: `${SITE_NAME} | 공공데이터로 보는 우리 동네 병원`, template: `%s | ${SITE_NAME}` },
+  description: '건강보험심사평가원 공공데이터로 정리한 지역별 안과·치과 의료기관 목록과 통계. 추천이나 순위 없이 등록 정보만 보여 줍니다.',
   openGraph: { siteName: SITE_NAME, locale: 'ko_KR', type: 'website' },
   verification: { other: { 'naver-site-verification': 'c984de5883eee905f60aed75a410ba3b74d2d1e8' } },
 };
@@ -19,7 +19,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <body>
         <header className="site">
           <div className="wrap">
-            <Link className="brand" href="/">근처 병원 찾기</Link>
+            <Link className="brand" href="/">{SITE_NAME}</Link>
             <nav>
               <Link href="/eye">안과</Link>
               {hasDept('dental') && <Link href="/dental">치과</Link>}

@@ -5,7 +5,7 @@ import { Crumbs } from '../../components/ui';
 
 export const metadata: Metadata = {
   title: '운영 원칙과 이해관계',
-  description: '근처 병원지도가 어떤 기준으로 정보를 싣고, 누가 운영하며, 의료기관과 어떤 이해관계도 맺지 않는다는 점을 밝힙니다.',
+  description: '근처 병원 찾기가 어떤 기준으로 정보를 싣고, 누가 운영하며, 의료기관과 어떤 이해관계도 맺지 않는다는 점을 밝힙니다.',
   alternates: { canonical: '/policy' },
 };
 
@@ -14,7 +14,7 @@ export default function Policy() {
     <div className="prose">
       <Crumbs items={[{ name: '홈', href: '/' }, { name: '운영 원칙', href: '/policy' }]} />
       <h1>운영 원칙과 이해관계</h1>
-      <p>근처 병원지도는 공공데이터를 읽기 쉽게 정리하는 사이트입니다. 어떤 의료기관도 돋보이게 하거나 깎아내리지 않기 위해 아래 원칙을 지킵니다.</p>
+      <p>근처 병원 찾기는 공공데이터를 읽기 쉽게 정리하는 사이트입니다. 어떤 의료기관도 돋보이게 하거나 깎아내리지 않기 위해 아래 원칙을 지킵니다.</p>
 
       <h2>누가 운영하나요</h2>
       <p>

@@ -5,7 +5,7 @@ import { CORRECTION_CONTACT, OVERRIDES } from '../../lib/data';
 
 export const metadata: Metadata = {
   title: '정정 요청',
-  description: '근처 병원지도에 실린 의료기관 정보가 틀렸거나 바뀌었을 때 알리는 방법과 처리 기준을 안내합니다.',
+  description: '근처 병원 찾기에 실린 의료기관 정보가 틀렸거나 바뀌었을 때 알리는 방법과 처리 기준을 안내합니다.',
   alternates: { canonical: '/correction' },
 };
 
