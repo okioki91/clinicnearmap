@@ -10,7 +10,7 @@ export type Clinic = {
 type Dataset = { source: string; fetchedAt: string; total: number; items: Clinic[] };
 const data = raw as Dataset;
 
-export const SITE_URL = 'https://clinicnearmap.com';
+export const SITE_URL = 'https://www.clinicnearmap.com';
 export const SITE_NAME = '클리닉니어맵';
 export const SOURCE = data.source;
 export const FETCHED_AT = data.fetchedAt; // YYYY-MM-DD
