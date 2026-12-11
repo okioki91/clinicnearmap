@@ -1,5 +1,5 @@
 'use client';
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
 export type MapPoint = { name: string; lat: number; lng: number; tel: string | null; addr: string };
 
@@ -16,8 +16,12 @@ function loadKakao(): Promise<void> {
     const s = document.createElement('script');
     s.src = `https://dapi.kakao.com/v2/maps/sdk.js?appkey=${KEY}&autoload=false`;
     s.async = true;
-    s.onload = () => window.kakao.maps.load(() => resolve());
-    s.onerror = reject;
+    s.onload = () => {
+      console.info('[map] SDK 로드됨', typeof window.kakao, typeof window.kakao?.maps);
+      if (!window.kakao?.maps) return reject(new Error('kakao.maps 없음 (키 또는 도메인 확인)'));
+      window.kakao.maps.load(() => resolve());
+    };
+    s.onerror = () => reject(new Error('SDK 스크립트를 받지 못함 (도메인 미등록, 차단 확장 프로그램 등)'));
     document.head.appendChild(s);
   });
   return loader;
@@ -27,6 +31,7 @@ const esc = (t: string) => t.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&l
 
 export default function KakaoMap({ points, label }: { points: MapPoint[]; label: string }) {
   const ref = useRef<HTMLDivElement>(null);
+  const [error, setError] = useState<string | null>(null);
   useEffect(() => {
     if (!KEY || !ref.current || points.length === 0) return;
     let cancelled = false;
@@ -47,9 +52,14 @@ export default function KakaoMap({ points, label }: { points: MapPoint[]; label:
         });
       }
       if (points.length > 1) map.setBounds(bounds);
-    }).catch(() => {});
+      console.info('[map] 지도 그림', points.length);
+    }).catch((e) => { console.warn('[map] 실패', e); setError(String(e?.message ?? e)); });
     return () => { cancelled = true; };
   }, [points]);
   if (!KEY || points.length === 0) return null;
-  return <div ref={ref} className="map-box" role="region" aria-label={label} />;
+  return (
+    <div ref={ref} className="map-box" role="region" aria-label={label}>
+      {error && <p className="muted" style={{ padding: 16 }}>지도를 불러오지 못했습니다. 아래 표와 각 기관의 지도 버튼을 이용해 주세요. ({error})</p>}
+    </div>
+  );
 }
