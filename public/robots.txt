@@ -1,0 +1,5 @@
+#DaumWebMasterTool:4d84be65f3b269bb835ffae181f43a9f57756ace048f87ea3b5b80acdedead24:B5EkreSpcB4xXMZcGTwTDQ==
+User-agent: *
+Allow: /
+
+Sitemap: https://www.clinicnearmap.com/sitemap.xml
