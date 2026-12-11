@@ -1073,6 +1073,22 @@
   "220200": {
    "slug": "ongjin-gun",
    "name": "옹진군"
+  },
+  "320009": {
+   "slug": "jeongseon-gun",
+   "name": "정선군"
+  },
+  "370013": {
+   "slug": "yeongyang-gun",
+   "name": "영양군"
+  },
+  "320005": {
+   "slug": "yangyang-gun",
+   "name": "양양군"
+  },
+  "350011": {
+   "slug": "jangsu-gun",
+   "name": "장수군"
   }
  }
 }
