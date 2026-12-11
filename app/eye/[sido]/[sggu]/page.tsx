@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { FETCHED_AT, SITE_URL, asOfKo, csvName, group, sgguPages, sgguPath, year } from '../../../../lib/data';
 import { ClinicTable, Crumbs, JsonLd, SourceNote } from '../../../../components/ui';
+import KakaoMap from '../../../../components/KakaoMap';
 
 export const dynamicParams = false;
 export function generateStaticParams() {
@@ -50,6 +51,11 @@ export default async function SgguPage({ params }: Props) {
         {topDong && topDong[1] > 1 ? ` 가장 많이 모인 동은 ${topDong[0]}(${topDong[1]}곳)이고,` : ''} {thisYear - 2}년 이후 문을 연 곳은 {recent}곳입니다.
         안과 진료과목이 있는 병원급 의료기관은 {g.hospital.length}곳입니다.
       </p>
+
+      <KakaoMap
+        label={`${sggu.fullName} 안과 위치 지도`}
+        points={[...g.eye, ...g.hospital].filter((c) => c.x && c.y).map((c) => ({ name: c.name, lat: c.y!, lng: c.x!, tel: c.tel, addr: c.addr }))}
+      />
 
       <h2>{sggu.name} 안과의원</h2>
       <ClinicTable list={g.eye} caption={`${sggu.fullName} 안과의원`} />
