@@ -11,7 +11,7 @@ type Dataset = { source: string; fetchedAt: string; total: number; items: Clinic
 const data = raw as Dataset;
 
 export const SITE_URL = 'https://www.clinicnearmap.com';
-export const SITE_NAME = '클리닉니어맵';
+export const SITE_NAME = '근처 병원지도';
 export const SOURCE = data.source;
 export const FETCHED_AT = data.fetchedAt; // YYYY-MM-DD
 export const ALL = data.items;
