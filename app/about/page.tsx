@@ -14,10 +14,17 @@ export default function About() {
         공공누리 제1유형(출처표시) 조건으로 이용합니다. 마지막으로 받은 날짜는 {FETCHED_AT}이며, 매주 다시 받아 갱신합니다.
       </p>
       <h2>분류 기준</h2>
+      <h3>안과</h3>
       <ul>
         <li><strong>안과의원</strong>: 의원 가운데 기관 이름에 전문과목 &lsquo;안과&rsquo;를 표시한 곳</li>
         <li><strong>병원급(안과 진료)</strong>: 상급종합병원, 종합병원, 병원 가운데 안과 진료과목이 등록된 곳</li>
         <li><strong>기타</strong>: 이름에 안과를 표시하지 않았지만 진료과목 목록에 안과가 있는 의원, 보건지소, 요양병원 등</li>
+      </ul>
+      <h3>치과</h3>
+      <ul>
+        <li><strong>치과의원</strong>: 의료법상 종별이 치과의원인 곳</li>
+        <li><strong>치과병원·병원급</strong>: 치과병원, 그리고 상급종합병원·종합병원·병원 가운데 치과 진료과목이 등록된 곳</li>
+        <li><strong>기타</strong>: 보건소, 요양병원, 의원 등 치과 진료과목이 등록된 그 밖의 기관</li>
       </ul>
       <h2>하지 않는 것</h2>
       <div className="notice">

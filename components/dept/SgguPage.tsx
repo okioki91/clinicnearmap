@@ -1,0 +1,147 @@
+import type { Metadata } from 'next';
+import Link from 'next/link';
+import { notFound } from 'next/navigation';
+import { SITE_URL, homeUrl, year } from '../../lib/data';
+import { dept, type DeptKey } from '../../lib/dept';
+import { ClinicTable, Crumbs, JsonLd } from '../ui';
+import { pricesFor, won } from '../../lib/nonpay';
+import { HOURS_FETCHED_AT, hoursOf } from '../../lib/hours';
+import HoursFilter from '../HoursFilter';
+import KakaoMap from '../KakaoMap';
+import { Source } from './Hub';
+
+export const sgguParams = (k: DeptKey) => dept(k).sgguPages().map(({ sido, sggu }) => ({ sido: sido.slug, sggu: sggu.slug }));
+const find = (k: DeptKey, p: { sido: string; sggu: string }) => dept(k).sgguPages().find((x) => x.sido.slug === p.sido && x.sggu.slug === p.sggu);
+
+export function sgguMetadata(k: DeptKey, p: { sido: string; sggu: string }): Metadata {
+  const D = dept(k); const f = find(k, p);
+  if (!f) return {};
+  const g = D.group(f.sggu.items);
+  return {
+    title: `${f.sggu.fullName} ${D.cfg.name} 목록 ${g.main.length}곳`,
+    description: `${D.asOfKo()} 기준 ${f.sggu.fullName}의 ${D.cfg.main} ${g.main.length}곳과 ${D.cfg.hosp} ${g.hospital.length}곳의 주소, 전화, 개설일. 건강보험심사평가원 공공데이터.`,
+    alternates: { canonical: D.sgguPath(f.sido, f.sggu) },
+  };
+}
+
+export default function SgguPage({ k, p }: { k: DeptKey; p: { sido: string; sggu: string } }) {
+  const D = dept(k); const c = D.cfg;
+  const f = find(k, p);
+  if (!f) notFound();
+  const { sido, sggu } = f;
+  const g = D.group(sggu.items);
+  const thisYear = Number(D.FETCHED_AT.slice(0, 4));
+  const recent = g.main.filter((x) => (year(x.opened) ?? 0) >= thisYear - 2).length;
+  const dongCount = new Map<string, number>();
+  for (const x of g.main) if (x.dong) dongCount.set(x.dong, (dongCount.get(x.dong) ?? 0) + 1);
+  const topDong = [...dongCount.entries()].sort((a, b) => b[1] - a[1])[0];
+  const others = sido.sggus.filter((x) => x.hasPage && x.slug !== sggu.slug);
+  const path = D.sgguPath(sido, sggu);
+  const url = `${SITE_URL}${path}`;
+  const csv = `/data/${D.csvName(sido, sggu)}`;
+  const hcount = { sat: 0, sun: 0, night: 0, reg: 0 };
+  for (const x of [...g.main, ...g.hospital]) { const h = hoursOf(x.id); if (!h) continue; hcount.reg++; if (h.sat) hcount.sat++; if (h.sun) hcount.sun++; if (h.night) hcount.night++; }
+  const withHours = hcount.reg > 0;
+  const prices = k === 'eye' ? pricesFor(new Set(g.hospital.map((x) => x.id))) : [];
+
+  return (
+    <>
+      <Crumbs items={[{ name: '홈', href: '/' }, { name: c.name, href: `/${c.slug}` }, { name: sido.name, href: D.sidoPath(sido) }, { name: sggu.name, href: path }]} />
+      <h1>{sggu.fullName} {c.name} 목록</h1>
+      <p className="lead">
+        {D.asOfKo()} 기준 {sggu.fullName}에 등록된 {c.main}은 {g.main.length}곳입니다.
+        {topDong && topDong[1] > 1 ? ` 가장 많이 모인 동은 ${topDong[0]}(${topDong[1]}곳)이고,` : ''} {thisYear - 2}년 이후 문을 연 곳은 {recent}곳입니다.
+        {' '}{c.hospCaption}은 {g.hospital.length}곳입니다.
+      </p>
+
+      <KakaoMap
+        label={`${sggu.fullName} ${c.name} 위치 지도`}
+        points={[...g.main, ...g.hospital].filter((x) => x.x && x.y).map((x) => ({ id: x.id, name: x.name, lat: x.y!, lng: x.x!, tel: x.tel, addr: x.addr }))}
+      />
+
+      <h2>{sggu.name} {c.main}</h2>
+      {withHours && (
+        <>
+          <p className="muted">
+            진료시간 정보가 있는 곳은 {c.main}과 {c.hosp} {g.main.length + g.hospital.length}곳 중 {hcount.reg}곳이며, 이 가운데 토요일 진료 {hcount.sat}곳, 일요일 진료 {hcount.sun}곳,
+            평일 19시 이후 진료 {hcount.night}곳입니다 ({HOURS_FETCHED_AT} 기준). 일요일 표시가 없으면 일요일 휴진이고, *는 요일마다 끝나는 시간이 다르다는 뜻이고, (업)은 심평원에 등록되지 않아 운영자가 직접 확인해 추가한 시간입니다. 등록하지 않은 기관은 걸러 볼 때 빠지니 전화로 확인하세요.
+          </p>
+          <HoursFilter counts={hcount} />
+        </>
+      )}
+      <div className="hf-scope"><ClinicTable list={g.main} caption={`${sggu.fullName} ${c.main}`} mapLinked showHours={withHours} /></div>
+
+      <h2>{sggu.name} {c.hosp}</h2>
+      <div className="hf-scope"><ClinicTable list={g.hospital} caption={`${sggu.fullName} ${c.hospCaption}`} showType mapLinked showHours={withHours} /></div>
+
+      {prices.length > 0 && (
+        <>
+          <h3>병원급 안과 비급여 금액</h3>
+          <p className="muted">위 병원급 의료기관이 건강보험심사평가원에 공개한 금액입니다. 안과의원(의원급) 금액은 공개 자료에 없습니다.</p>
+          <div className="table-wrap">
+            <table>
+              <caption>{sggu.fullName} 병원급 안과 비급여 금액</caption>
+              <thead><tr><th>항목</th><th>기관명</th><th>금액</th></tr></thead>
+              <tbody>
+                {prices.flatMap((pg) => pg.rows.map((r) => (
+                  <tr key={pg.key + r.clinic.id}>
+                    <td><Link href={`/eye/price/${pg.key}`}>{pg.label}</Link></td>
+                    <td>{r.clinic.name}</td>
+                    <td>{r.min === r.max ? won(r.min) : `${won(r.min)} ~ ${won(r.max)}`}</td>
+                  </tr>
+                )))}
+              </tbody>
+            </table>
+          </div>
+        </>
+      )}
+
+      {g.other.length > 0 && (
+        <details>
+          <summary>{c.other} {g.other.length}곳</summary>
+          <p className="muted">{c.otherDesc}</p>
+          <ClinicTable list={g.other} caption={`${sggu.fullName} 기타 기관`} showType />
+        </details>
+      )}
+
+      <p><a href={csv} download>이 페이지의 목록 내려받기 (CSV)</a></p>
+      <Source k={k} />
+
+      {others.length > 0 && (
+        <>
+          <h2>{sido.name} 다른 지역 {c.name}</h2>
+          <ul className="grid">
+            {others.map((o) => <li key={o.slug}><Link href={D.sgguPath(sido, o)}>{o.name}</Link></li>)}
+          </ul>
+        </>
+      )}
+
+      <JsonLd data={{
+        '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [
+          { '@type': 'ListItem', position: 1, name: c.name, item: `${SITE_URL}/${c.slug}` },
+          { '@type': 'ListItem', position: 2, name: sido.name, item: `${SITE_URL}${D.sidoPath(sido)}` },
+          { '@type': 'ListItem', position: 3, name: sggu.name, item: url },
+        ],
+      }} />
+      <JsonLd data={{
+        '@context': 'https://schema.org', '@type': 'ItemList', name: `${sggu.fullName} ${c.main}`, url,
+        numberOfItems: g.main.length, itemListOrder: 'https://schema.org/ItemListUnordered',
+        itemListElement: g.main.map((x, i) => ({
+          '@type': 'ListItem', position: i + 1,
+          item: {
+            '@type': k === 'dental' ? 'Dentist' : 'MedicalClinic', name: x.name, telephone: x.tel ?? undefined, url: homeUrl(x.url),
+            address: { '@type': 'PostalAddress', streetAddress: x.addr, addressLocality: sggu.name, addressRegion: sido.name, addressCountry: 'KR' },
+            geo: x.x && x.y ? { '@type': 'GeoCoordinates', latitude: x.y, longitude: x.x } : undefined,
+          },
+        })),
+      }} />
+      <JsonLd data={{
+        '@context': 'https://schema.org', '@type': 'Dataset', name: `${sggu.fullName} ${c.name} 의료기관 목록`,
+        description: `건강보험심사평가원 병원정보서비스 기준 ${sggu.fullName}의 ${c.name} 의료기관`,
+        url, dateModified: D.FETCHED_AT, inLanguage: 'ko', spatialCoverage: sggu.fullName,
+        isBasedOn: 'https://www.data.go.kr/data/15001698/openapi.do', license: 'https://www.kogl.or.kr/info/licenseType1.do',
+        distribution: { '@type': 'DataDownload', encodingFormat: 'text/csv', contentUrl: `${SITE_URL}${csv}` },
+      }} />
+    </>
+  );
+}

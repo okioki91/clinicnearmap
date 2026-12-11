@@ -3,6 +3,7 @@ import Link from 'next/link';
 import './globals.css';
 import { SITE_NAME, SITE_URL } from '../lib/data';
 import { priceGroups } from '../lib/nonpay';
+import { hasDept } from '../lib/dept';
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
@@ -21,6 +22,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             <Link className="brand" href="/">근처 병원 찾기</Link>
             <nav>
               <Link href="/eye">안과</Link>
+              {hasDept('dental') && <Link href="/dental">치과</Link>}
               {priceGroups().length > 0 && <Link href="/eye/price">비급여</Link>}
               <Link href="/eye/stats/openings">통계</Link>
               <Link href="/about">데이터 안내</Link>

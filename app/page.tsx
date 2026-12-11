@@ -1,17 +1,22 @@
 import Link from 'next/link';
-import { ALL, asOfKo, group } from '../lib/data';
+import { DEPT_KEYS, dept } from '../lib/dept';
 import { SourceNote } from '../components/ui';
 
 export default function Home() {
-  const g = group(ALL);
+  const rows = DEPT_KEYS.map((k) => { const D = dept(k); return { D, g: D.group(D.ALL) }; });
   return (
     <>
-      <h1>공공데이터로 보는 우리 동네 안과</h1>
+      <h1>공공데이터로 보는 우리 동네 병원</h1>
       <p className="lead">
-        {asOfKo()} 기준 건강보험심사평가원에 안과 진료과목이 등록된 의료기관은 전국 {ALL.length.toLocaleString()}곳이고,
-        이 중 이름에 &lsquo;안과&rsquo;를 단 안과의원은 {g.eye.length.toLocaleString()}곳입니다.
+        건강보험심사평가원 공공데이터로 진료과별 의료기관을 시도와 시군구 단위로 정리했습니다.
+        {' '}{rows.map(({ D, g }) => `${D.cfg.main}은 전국 ${g.main.length.toLocaleString()}곳`).join(', ')}입니다 ({rows[0].D.asOfKo()} 기준).
       </p>
-      <p>지역별 목록은 <Link href="/eye">안과 찾기</Link>에서, 개원 추이는 <Link href="/eye/stats/openings">통계</Link>에서 볼 수 있습니다.</p>
+      <ul className="grid">
+        {rows.map(({ D, g }) => (
+          <li key={D.cfg.key}><Link href={`/${D.cfg.slug}`}>{D.cfg.name} 찾기 <span>{g.main.length.toLocaleString()}곳</span></Link></li>
+        ))}
+      </ul>
+      <p>안과는 <Link href="/eye/price">비급여 진료비</Link>와 <Link href="/eye/stats/openings">개원 통계</Link>도 볼 수 있습니다.</p>
       <SourceNote />
     </>
   );
