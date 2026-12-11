@@ -1,0 +1,25 @@
+name: 안과 데이터 주간 갱신
+on:
+  schedule:
+    - cron: '0 18 * * 0'   # 매주 월요일 오전 3시 (한국 시간)
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: node scripts/fetch-eye.mjs
+        env:
+          DATA_GO_KR_KEY: ${{ secrets.DATA_GO_KR_KEY }}
+      - name: 바뀐 데이터 커밋
+        run: |
+          if git diff --quiet data/eye.json; then echo "변경 없음"; exit 0; fi
+          git config user.name "data-bot"
+          git config user.email "data-bot@users.noreply.github.com"
+          git add data/eye.json
+          git commit -m "data: 심평원 안과 데이터 갱신 $(date +%F)"
+          git push

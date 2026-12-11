@@ -1,0 +1,29 @@
+import type { Metadata } from 'next';
+import { FETCHED_AT, SOURCE } from '../../lib/data';
+
+export const metadata: Metadata = { title: '데이터 안내', alternates: { canonical: '/about' } };
+
+export default function About() {
+  return (
+    <>
+      <h1>데이터 안내</h1>
+      <h2>출처</h2>
+      <p>
+        <a href="https://www.data.go.kr/data/15001698/openapi.do">{SOURCE}</a>의 공개 데이터를 그대로 정리했습니다.
+        공공누리 제1유형(출처표시) 조건으로 이용합니다. 마지막으로 받은 날짜는 {FETCHED_AT}이며, 매주 다시 받아 갱신합니다.
+      </p>
+      <h2>분류 기준</h2>
+      <ul>
+        <li><strong>안과의원</strong>: 의원 가운데 기관 이름에 전문과목 &lsquo;안과&rsquo;를 표시한 곳</li>
+        <li><strong>병원급(안과 진료)</strong>: 상급종합병원, 종합병원, 병원 가운데 안과 진료과목이 등록된 곳</li>
+        <li><strong>기타</strong>: 이름에 안과를 표시하지 않았지만 진료과목 목록에 안과가 있는 의원, 보건지소, 요양병원 등</li>
+      </ul>
+      <h2>하지 않는 것</h2>
+      <div className="notice">
+        <p>이 사이트는 의료기관을 추천하거나 순위를 매기지 않습니다. 목록은 가나다순이며, 후기, 평점, 가격, 시술 효과는 싣지 않습니다.</p>
+        <p>의료기관으로부터 비용을 받고 노출하거나 예약을 연결하지 않습니다.</p>
+        <p>정보가 다르거나 바뀌었다면 해당 의료기관 또는 건강보험심사평가원에 확인해 주세요.</p>
+      </div>
+    </>
+  );
+}
