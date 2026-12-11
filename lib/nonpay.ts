@@ -14,24 +14,36 @@ export const NP_FETCHED_AT = data.fetchedAt;
 export const NP_TARGETS = data.targets;
 export const HIRA_NPAY_URL = 'https://www.hira.or.kr/re/diag/getNpayInfoList.do?pgmid=HIRAA030009000000';
 
-/** 항목별 설명 (중립적 정의만, 효과나 권유 문구 없음) */
-const DESC: Record<string, string> = {
-  lasik: '각막 절편을 만든 뒤 레이저로 각막을 깎아 굴절을 교정하는 시력교정술입니다.',
-  lasek: '각막 상피를 벗겨 낸 뒤 레이저로 각막을 깎아 굴절을 교정하는 시력교정술입니다.',
-  'premium-iol': '백내장 수술 등에서 넣는 인공수정체 가운데 다초점·난시교정 기능이 있어 비급여로 분류되는 치료재료입니다. 제품마다 가격이 다릅니다.',
-  'ortho-k': '잠자는 동안 착용해 각막 모양을 일시적으로 바꾸는 굴절교정용 콘택트렌즈입니다.',
-  cxl: '리보플라빈과 자외선으로 각막 콜라겐의 결합을 강화하는 시술입니다.',
-  oct: '빛을 이용해 망막과 시신경 등 눈 속 구조의 단면을 촬영하는 검사입니다.',
-  'corneal-topography': '각막의 모양과 두께를 단층으로 촬영하는 검사입니다.',
-  biometry: '안구 길이 등 눈의 크기를 재는 검사로, 인공수정체 도수 계산 등에 쓰입니다.',
-  'tear-lipid': '눈물층의 기름층 두께를 측정하는 검사입니다.',
-  'eye-ultrasound': '초음파로 안구 내부를 보는 검사입니다.',
-  'serum-drops': '본인의 혈액에서 분리한 혈청으로 만든 안약입니다.',
+/** 심평원 비급여 항목코드상의 공식 분류명 (getNonPaymentItemCodeList2 기준) */
+const OFFICIAL: Record<string, { code: string; name: string }> = {
+  lasik: { code: '2Z9610001', name: '시력교정술료 / 레이저각막절삭성형술(라식)' },
+  lasek: { code: '2Z9620001', name: '시력교정술료 / 레이저각막상피절삭성형술(라섹)' },
+  'premium-iol': { code: '1992A080', name: '치료재료 / 조절성 인공수정체' },
+  'ortho-k': { code: '1992B010', name: '보장구 / 굴절교정렌즈' },
+  cxl: { code: 'SZ6690000', name: '처치 및 수술료(감각기) / 각막교차결합술' },
+  oct: { code: 'EZ7960000', name: '기능 검사료(시기능검사) / 안구광학단층촬영' },
+  'corneal-topography': { code: 'EZ7980000', name: '기능 검사료(시기능검사) / 각막단층촬영' },
+  biometry: { code: '1023E010', name: '기능 검사료(시기능검사) / 눈의 계측검사[편측]' },
+  'tear-lipid': { code: 'EZ7990000', name: '기능 검사료(시기능검사) / 간섭에 의한 눈물 지질층 두께 측정' },
+  'eye-ultrasound': { code: 'EB4110001', name: '초음파검사료(진단초음파) / 두경부-안 초음파 / 안구' },
+  'serum-drops': { code: 'SZ6660000', name: '처치 및 수술료(감각기) / 안약치료 / 자가혈청' },
+};
+
+const MSD = 'MSD 매뉴얼 일반인용';
+/** 항목 설명: 공신력 있는 출처의 내용을 요약하고 출처를 단다. 출처를 찾지 못한 항목은 설명 없이 공식 분류명만 보여 준다. */
+const INFO: Record<string, { desc: string; src: string; url: string }> = {
+  lasik: { desc: '얇은 각막 판을 만든 뒤 엑시머 레이저로 그 아래 각막 조직을 깎아 모양을 바꾸는 수술로, 근시·원시·난시 교정에 쓰입니다.', src: `${MSD} 「굴절 이상의 수술」`, url: 'https://www.msdmanuals.com/ko/home/눈-장애/굴절-장애/굴절-이상의-수술' },
+  lasek: { desc: 'MSD 매뉴얼에는 라섹 항목이 따로 없고, 비슷한 표면 절삭 수술인 PRK를 각막 판을 만들지 않고 각막 표면 세포를 먼저 제거한 뒤 레이저로 각막을 다듬는 수술로 설명합니다.', src: `${MSD} 「굴절 이상의 수술」`, url: 'https://www.msdmanuals.com/ko/home/눈-장애/굴절-장애/굴절-이상의-수술' },
+  'premium-iol': { desc: '백내장 수술에서 넣는 인공 렌즈 가운데 다초점 렌즈와 난시를 교정하는 렌즈가 있으며, 수술 뒤 안경이 필요한 정도를 줄일 수 있다고 설명됩니다. 제품마다 가격이 다릅니다.', src: `${MSD} 「백내장」`, url: 'https://www.msdmanuals.com/ko/home/눈-장애/백내장/백내장' },
+  'ortho-k': { desc: '드림렌즈의 정확한 명칭은 각막교정렌즈이며, 자는 동안 착용해 각막 모양을 바꿔 근시와 난시를 교정하는 렌즈입니다.', src: '질병관리청 국가건강정보포털 「드림렌즈의 효과와 부작용」', url: 'https://health.kdca.go.kr/healthinfo/biz/health/gnrlzHealthInfo/gnrlzHealthInfo/gnrlzHealthInfoYouthView.do?cntnts_sn=6621' },
+  cxl: { desc: '자외선으로 각막 콜라겐의 교차결합을 일으켜 각막을 강화하는 치료로, 초기 원추각막의 진행을 막는 데 쓰인다고 설명됩니다.', src: `${MSD} 「원추 각막」`, url: 'https://www.msdmanuals.com/ko/home/눈-장애/각막-장애/원추-각막' },
+  oct: { desc: '음파 대신 빛을 이용해 시신경, 망막, 맥락막 등 눈 뒤쪽 구조의 고해상도 영상을 얻는 검사입니다.', src: `${MSD} 「눈 장애 검사」`, url: 'https://www.msdmanuals.com/ko/home/눈-장애/눈의-장애-진단/눈-장애-검사' },
+  'eye-ultrasound': { desc: '눈에 보낸 음파가 반사되는 것을 이용해 눈 안쪽의 영상을 만드는 검사입니다.', src: `${MSD} 「눈 장애 검사」`, url: 'https://www.msdmanuals.com/ko/home/눈-장애/눈의-장애-진단/눈-장애-검사' },
 };
 
 export type PriceRow = { clinic: Clinic; items: NpItem[]; min: number; max: number; url: string | null };
 export type Stat = { n: number; min: number; median: number; max: number };
-export type PriceGroup = { key: string; label: string; desc: string; rows: PriceRow[]; stat: Stat | null };
+export type PriceGroup = { key: string; label: string; official?: { code: string; name: string }; info?: { desc: string; src: string; url: string }; rows: PriceRow[]; stat: Stat | null };
 
 const median = (xs: number[]) => {
   const s = [...xs].sort((a, b) => a - b); const m = Math.floor(s.length / 2);
@@ -55,7 +67,7 @@ export function priceGroups(): PriceGroup[] {
       rows.push({ clinic, items, min: Math.min(...amts), max: Math.max(...amts), url: h.url });
     }
     rows.sort((a, b) => a.clinic.sidoCode.localeCompare(b.clinic.sidoCode) || a.clinic.name.localeCompare(b.clinic.name, 'ko'));
-    return { key, label, desc: DESC[key] ?? '', rows, stat: statOf(rows) };
+    return { key, label, official: OFFICIAL[key], info: INFO[key], rows, stat: statOf(rows) };
   }).filter((g) => g.rows.length > 0);
   return cache;
 }

@@ -35,7 +35,13 @@ export default async function PriceItem({ params }: Props) {
         {NP_FETCHED_AT} 기준 건강보험심사평가원에 {g.label} 비급여 금액을 공개한 병원급 의료기관은 {s.n}곳입니다.
         기관별 금액은 {won(s.min)}부터 {won(s.max)}까지이고, 중간값은 {won(s.median)}입니다.
       </p>
-      <p>{g.desc}</p>
+      {g.official && <p className="muted">심평원 분류명: {g.official.name} (코드 {g.official.code})</p>}
+      {g.info && (
+        <p>
+          {g.info.desc}{' '}
+          <span className="source">출처: <a href={g.info.url} rel="noopener" target="_blank">{g.info.src}</a></span>
+        </p>
+      )}
       <div className="notice">
         <p>병원·종합병원·상급종합병원의 신고 금액이며 동네 안과의원(의원급) 금액은 들어 있지 않습니다. 같은 항목이라도 범위와 제품에 따라 금액이 다르니 실제 비용은 해당 기관에 확인하세요.</p>
       </div>
