@@ -64,11 +64,14 @@ console.log(`안과 관련 항목코드 ${groupOf.size}개`);
 // 2) 병원급 기관별 상세
 const eye = JSON.parse(await readFile('data/eye.json', 'utf8'));
 const targets = eye.items.filter((c) => ['상급종합', '종합병원', '병원'].includes(c.type));
-const hospitals = {}; const failed = [];
+const hospitals = {}; const failed = []; const skipped = [];
+const BUDGET_MS = Number(process.env.TIME_BUDGET_MIN ?? 320) * 60e3; // API가 느릴 때 시간 안에 받은 것까지만 저장
+const started = Date.now();
 let next = 0;
 async function worker() {
   while (next < targets.length) {
     const c = targets[next++];
+    if (Date.now() - started > BUDGET_MS) { skipped.push(c.id); continue; }
     const list = await all('getNonPaymentItemHospDtlList', { ykiho: c.id });
     if (!list) { failed.push(c.id); console.warn(`실패: ${c.name}`); continue; }
     const items = list.filter((x) => groupOf.has(String(x.npayCd))).map((x) => ({
@@ -83,13 +86,16 @@ async function worker() {
   }
 }
 await Promise.all(Array.from({ length: 4 }, worker));
-if (failed.length > targets.length * 0.1) throw new Error(`실패가 너무 많습니다 (${failed.length}/${targets.length})`);
+// 이번에 못 받은 기관은 지난번 값을 유지
+const prev = await readFile('data/nonpay.json', 'utf8').then(JSON.parse).catch(() => null);
+for (const id of [...failed, ...skipped]) if (prev?.hospitals?.[id]) hospitals[id] = prev.hospitals[id];
+if (failed.length > (targets.length - skipped.length) * 0.1) throw new Error(`실패가 너무 많습니다 (${failed.length}/${targets.length})`);
 
 const fetchedAt = new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 10);
 await writeFile('data/nonpay.json', JSON.stringify({
   source: '건강보험심사평가원 비급여진료비정보조회서비스',
-  fetchedAt, targets: targets.length, failed,
+  fetchedAt, targets: targets.length, failed, skipped,
   groups: GROUPS.map(({ key, label }) => ({ key, label })),
   hospitals,
 }, null, 1) + '\n');
-console.log(`저장: 가격이 있는 기관 ${Object.keys(hospitals).length}곳, 실패 ${failed.length}곳`);
+console.log(`저장: 가격이 있는 기관 ${Object.keys(hospitals).length}곳, 실패 ${failed.length}곳, 시간 초과로 건너뜀 ${skipped.length}곳`);
