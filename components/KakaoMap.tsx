@@ -1,7 +1,7 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
 
-export type MapPoint = { name: string; lat: number; lng: number; tel: string | null; addr: string };
+export type MapPoint = { id: string; name: string; lat: number; lng: number; tel: string | null; addr: string };
 
 // 카카오 JavaScript 키는 브라우저에 공개되는 값이며, 카카오 개발자 콘솔에 등록한 도메인에서만 동작한다.
 const KEY = process.env.NEXT_PUBLIC_KAKAO_MAP_KEY ?? '0399103dfbeb73e2594823eeb079ec07';
@@ -35,6 +35,7 @@ export default function KakaoMap({ points, label }: { points: MapPoint[]; label:
   useEffect(() => {
     if (!KEY || !ref.current || points.length === 0) return;
     let cancelled = false;
+    let onAddr: ((e: MouseEvent) => void) | null = null;
     loadKakao().then(() => {
       if (cancelled || !ref.current) return;
       const { maps } = window.kakao;
@@ -42,19 +43,34 @@ export default function KakaoMap({ points, label }: { points: MapPoint[]; label:
       map.addControl(new maps.ZoomControl(), maps.ControlPosition.RIGHT);
       const bounds = new maps.LatLngBounds();
       const info = new maps.InfoWindow({ removable: true });
+      const markers = new Map<string, { marker: any; p: MapPoint }>();
+      const open = (marker: any, p: MapPoint) => {
+        info.setContent(`<div style="padding:8px 10px;font-size:13px;line-height:1.5;min-width:180px"><strong>${esc(p.name)}</strong><br>${esc(p.addr)}${p.tel ? `<br>${esc(p.tel)}` : ''}</div>`);
+        info.open(map, marker);
+      };
       for (const p of points) {
         const pos = new maps.LatLng(p.lat, p.lng);
         bounds.extend(pos);
         const marker = new maps.Marker({ map, position: pos, title: p.name });
-        maps.event.addListener(marker, 'click', () => {
-          info.setContent(`<div style="padding:8px 10px;font-size:13px;line-height:1.5;min-width:180px"><strong>${esc(p.name)}</strong><br>${esc(p.addr)}${p.tel ? `<br>${esc(p.tel)}` : ''}</div>`);
-          info.open(map, marker);
-        });
+        markers.set(p.id, { marker, p });
+        maps.event.addListener(marker, 'click', () => open(marker, p));
       }
+      // 표의 주소를 누르면 지도로 올라가 그 병원 핀을 보여 준다
+      onAddr = (e: MouseEvent) => {
+        const btn = (e.target as HTMLElement).closest<HTMLElement>('[data-map-id]');
+        const hit = btn && markers.get(btn.dataset.mapId!);
+        if (!hit) return;
+        ref.current?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        map.setLevel(3);
+        map.panTo(hit.marker.getPosition());
+        open(hit.marker, hit.p);
+        hit.marker.setZIndex(10);
+      };
+      document.addEventListener('click', onAddr);
       if (points.length > 1) map.setBounds(bounds);
       console.info('[map] 지도 그림', points.length);
     }).catch((e) => { console.warn('[map] 실패', e); setError(String(e?.message ?? e)); });
-    return () => { cancelled = true; };
+    return () => { cancelled = true; if (onAddr) document.removeEventListener('click', onAddr); };
   }, [points]);
   if (!KEY || points.length === 0) return null;
   return (

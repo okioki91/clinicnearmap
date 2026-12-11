@@ -54,14 +54,14 @@ export default async function SgguPage({ params }: Props) {
 
       <KakaoMap
         label={`${sggu.fullName} 안과 위치 지도`}
-        points={[...g.eye, ...g.hospital].filter((c) => c.x && c.y).map((c) => ({ name: c.name, lat: c.y!, lng: c.x!, tel: c.tel, addr: c.addr }))}
+        points={[...g.eye, ...g.hospital].filter((c) => c.x && c.y).map((c) => ({ id: c.id, name: c.name, lat: c.y!, lng: c.x!, tel: c.tel, addr: c.addr }))}
       />
 
       <h2>{sggu.name} 안과의원</h2>
-      <ClinicTable list={g.eye} caption={`${sggu.fullName} 안과의원`} />
+      <ClinicTable list={g.eye} caption={`${sggu.fullName} 안과의원`} mapLinked />
 
       <h2>{sggu.name} 안과 진료 병원</h2>
-      <ClinicTable list={g.hospital} caption={`${sggu.fullName} 안과 진료과목이 있는 병원급 의료기관`} showType />
+      <ClinicTable list={g.hospital} caption={`${sggu.fullName} 안과 진료과목이 있는 병원급 의료기관`} showType mapLinked />
 
       {g.other.length > 0 && (
         <details>

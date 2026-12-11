@@ -33,7 +33,7 @@ export function SourceNote() {
   );
 }
 
-export function ClinicTable({ list, caption, showType = false, showSggu = false }: { list: Clinic[]; caption: string; showType?: boolean; showSggu?: boolean }) {
+export function ClinicTable({ list, caption, showType = false, showSggu = false, mapLinked = false }: { list: Clinic[]; caption: string; showType?: boolean; showSggu?: boolean; mapLinked?: boolean }) {
   if (list.length === 0) return <p className="muted">{caption}: 해당 기관이 없습니다.</p>;
   return (
     <div className="table-wrap">
@@ -61,7 +61,9 @@ export function ClinicTable({ list, caption, showType = false, showSggu = false 
                 <a className="map" href={naverMap(c)} target="_blank" rel="nofollow noopener" aria-label={`${c.name} 네이버 지도에서 보기 (새 창)`} title="네이버 지도에서 보기">
                   <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2a7 7 0 0 0-7 7c0 5 7 13 7 13s7-8 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z"/></svg>
                 </a>{' '}
-                {shortAddr(c)}
+                {mapLinked && c.x && c.y ? (
+                  <button type="button" className="addr-btn" data-map-id={c.id} title="위 지도에서 위치 보기">{shortAddr(c)}</button>
+                ) : shortAddr(c)}
               </td>
               <td>{c.tel ? <a href={`tel:${c.tel}`}>{c.tel}</a> : ''}</td>
               <td>{fmtDate(c.opened)}</td>
