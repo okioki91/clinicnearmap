@@ -1,0 +1,95 @@
+// 심평원 비급여진료비정보조회서비스에서 안과 관련 비급여 가격을 받아 data/nonpay.json 으로 저장한다.
+// 대상: data/eye.json 의 병원급(상급종합·종합병원·병원). 2026년 현재 이 API에는 의원급 가격이 없다.
+// 사용: DATA_GO_KR_KEY=... node scripts/fetch-nonpay.mjs
+import { readFile, writeFile } from 'node:fs/promises';
+
+const KEY = process.env.DATA_GO_KR_KEY;
+if (!KEY) { console.error('DATA_GO_KR_KEY 환경변수가 필요합니다.'); process.exit(1); }
+const BASE = 'https://apis.data.go.kr/B551182/nonPaymentDamtInfoService';
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+/** 안과 관련 항목 묶음. 코드는 비급여코드(npayCd) 또는 소분류(npaySdivCd) */
+const GROUPS = [
+  { key: 'lasik', label: '라식', codes: ['2Z9610001'] },
+  { key: 'lasek', label: '라섹', codes: ['2Z9620001'] },
+  { key: 'premium-iol', label: '다초점·난시교정 인공수정체(조절성 인공수정체)', codes: ['1992A080'] },
+  { key: 'ortho-k', label: '드림렌즈(굴절교정렌즈)', codes: ['1992B010'] },
+  { key: 'cxl', label: '각막교차결합술', codes: ['SZ6690000'] },
+  { key: 'oct', label: '안구광학단층촬영(OCT)', codes: ['EZ7960000'] },
+  { key: 'corneal-topography', label: '각막단층촬영', codes: ['EZ7980000'] },
+  { key: 'biometry', label: '눈의 계측검사', codes: ['1023E010'] },
+  { key: 'tear-lipid', label: '눈물 지질층 두께 측정', codes: ['EZ7990000'] },
+  { key: 'eye-ultrasound', label: '안구 초음파', codes: ['EB4110001'] },
+  { key: 'serum-drops', label: '자가혈청 안약', codes: ['SZ6660000'] },
+];
+
+async function call(op, params, timeoutMs = 60000) {
+  const qs = new URLSearchParams({ _type: 'json', ...params }).toString();
+  const url = `${BASE}/${op}?serviceKey=${KEY}&${qs}`;
+  for (let attempt = 1; attempt <= 8; attempt++) {
+    try {
+      const res = await fetch(url, { signal: AbortSignal.timeout(timeoutMs) });
+      const json = JSON.parse(await res.text());
+      if (String(json.response?.header?.resultCode) !== '00') throw new Error(JSON.stringify(json).slice(0, 160));
+      const body = json.response.body;
+      return { total: body.totalCount, items: [].concat(body.items?.item ?? []) };
+    } catch {
+      if (attempt === 8) return null;
+      await sleep(1500 * attempt);
+    }
+  }
+}
+
+async function all(op, params) {
+  const rows = 500; let page = 1; const out = [];
+  for (;;) {
+    const r = await call(op, { ...params, numOfRows: rows, pageNo: page });
+    if (!r) return null;
+    out.push(...r.items);
+    if (out.length >= r.total || r.items.length === 0) return out;
+    page++;
+  }
+}
+
+// 1) 항목코드 → 묶음
+const codes = await all('getNonPaymentItemCodeList2', {});
+if (!codes) throw new Error('항목코드 목록을 받지 못했습니다.');
+const groupOf = new Map();
+for (const c of codes) {
+  const g = GROUPS.find((g) => g.codes.includes(String(c.npayCd)) || g.codes.includes(String(c.npaySdivCd)));
+  if (g) groupOf.set(String(c.npayCd), g.key);
+}
+console.log(`안과 관련 항목코드 ${groupOf.size}개`);
+
+// 2) 병원급 기관별 상세
+const eye = JSON.parse(await readFile('data/eye.json', 'utf8'));
+const targets = eye.items.filter((c) => ['상급종합', '종합병원', '병원'].includes(c.type));
+const hospitals = {}; const failed = [];
+let next = 0;
+async function worker() {
+  while (next < targets.length) {
+    const c = targets[next++];
+    const list = await all('getNonPaymentItemHospDtlList', { ykiho: c.id });
+    if (!list) { failed.push(c.id); console.warn(`실패: ${c.name}`); continue; }
+    const items = list.filter((x) => groupOf.has(String(x.npayCd))).map((x) => ({
+      g: groupOf.get(String(x.npayCd)),
+      code: String(x.npayCd),
+      name: x.yadmNpayCdNm || String(x.npayKorNm).split('/').pop(),
+      amt: Number(x.curAmt),
+      from: String(x.adtFrDd),
+    })).filter((x) => x.amt > 0).sort((a, b) => a.g.localeCompare(b.g) || a.amt - b.amt);
+    if (items.length) hospitals[c.id] = { url: list[0]?.urlAddr ?? null, items };
+    console.log(`${next}/${targets.length} ${c.name}: 전체 ${list.length}, 안과 ${items.length}`);
+  }
+}
+await Promise.all(Array.from({ length: 4 }, worker));
+if (failed.length > targets.length * 0.1) throw new Error(`실패가 너무 많습니다 (${failed.length}/${targets.length})`);
+
+const fetchedAt = new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 10);
+await writeFile('data/nonpay.json', JSON.stringify({
+  source: '건강보험심사평가원 비급여진료비정보조회서비스',
+  fetchedAt, targets: targets.length, failed,
+  groups: GROUPS.map(({ key, label }) => ({ key, label })),
+  hospitals,
+}, null, 1) + '\n');
+console.log(`저장: 가격이 있는 기관 ${Object.keys(hospitals).length}곳, 실패 ${failed.length}곳`);
