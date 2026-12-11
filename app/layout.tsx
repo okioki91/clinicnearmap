@@ -8,6 +8,7 @@ export const metadata: Metadata = {
   title: { default: `${SITE_NAME} | 공공데이터로 보는 우리 동네 안과`, template: `%s | ${SITE_NAME}` },
   description: '건강보험심사평가원 공공데이터로 정리한 지역별 안과 의료기관 목록과 통계. 추천이나 순위 없이 등록 정보만 보여 줍니다.',
   openGraph: { siteName: SITE_NAME, locale: 'ko_KR', type: 'website' },
+  verification: { other: { 'naver-site-verification': 'c984de5883eee905f60aed75a410ba3b74d2d1e8' } },
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
