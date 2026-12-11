@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { FETCHED_AT, SITE_URL, asOfKo, csvName, group, homeUrl, sgguPages, sgguPath, year } from '../../../../lib/data';
 import { ClinicTable, Crumbs, JsonLd, SourceNote } from '../../../../components/ui';
+import { pricesFor, won } from '../../../../lib/nonpay';
 import KakaoMap from '../../../../components/KakaoMap';
 
 export const dynamicParams = false;
@@ -62,6 +63,32 @@ export default async function SgguPage({ params }: Props) {
 
       <h2>{sggu.name} 안과 진료 병원</h2>
       <ClinicTable list={g.hospital} caption={`${sggu.fullName} 안과 진료과목이 있는 병원급 의료기관`} showType mapLinked />
+
+      {(() => {
+        const prices = pricesFor(new Set(g.hospital.map((c) => c.id)));
+        if (!prices.length) return null;
+        return (
+          <>
+            <h3>병원급 안과 비급여 금액</h3>
+            <p className="muted">위 병원급 의료기관이 건강보험심사평가원에 공개한 금액입니다. 안과의원(의원급) 금액은 공개 자료에 없습니다.</p>
+            <div className="table-wrap">
+              <table>
+                <caption>{sggu.fullName} 병원급 안과 비급여 금액</caption>
+                <thead><tr><th>항목</th><th>기관명</th><th>금액</th></tr></thead>
+                <tbody>
+                  {prices.flatMap((p) => p.rows.map((r) => (
+                    <tr key={p.key + r.clinic.id}>
+                      <td><Link href={`/eye/price/${p.key}`}>{p.label}</Link></td>
+                      <td>{r.clinic.name}</td>
+                      <td>{r.min === r.max ? won(r.min) : `${won(r.min)} ~ ${won(r.max)}`}</td>
+                    </tr>
+                  )))}
+                </tbody>
+              </table>
+            </div>
+          </>
+        );
+      })()}
 
       {g.other.length > 0 && (
         <details>
