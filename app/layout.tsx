@@ -17,7 +17,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <body>
         <header className="site">
           <div className="wrap">
-            <Link className="brand" href="/">{SITE_NAME}</Link>
+            <Link className="brand" href="/">근처 병원 찾기</Link>
             <nav>
               <Link href="/eye">안과</Link>
               <Link href="/eye/stats/openings">통계</Link>
