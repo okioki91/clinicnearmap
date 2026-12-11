@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { Crumbs } from '../../components/ui';
-import { CORRECTION_CONTACT } from '../../lib/data';
+import { CORRECTION_CONTACT, OVERRIDES } from '../../lib/data';
 
 export const metadata: Metadata = {
   title: '정정 요청',
@@ -36,7 +36,20 @@ export default function Correction() {
       </ul>
 
       <h2>반영 기록</h2>
-      <p className="muted">아직 접수된 정정 요청이 없습니다. 반영한 내용은 날짜와 함께 이곳에 기록합니다.</p>
+      {OVERRIDES.length === 0 ? (
+        <p className="muted">아직 접수된 정정 요청이 없습니다. 반영한 내용은 날짜와 함께 이곳에 기록합니다.</p>
+      ) : (
+        <div className="table-wrap">
+          <table>
+            <thead><tr><th>반영일</th><th>기관</th><th>내용</th></tr></thead>
+            <tbody>
+              {[...OVERRIDES].sort((a, b) => b.date.localeCompare(a.date)).map((o) => (
+                <tr key={o.id + o.field}><td>{o.date}</td><td>{o.name}</td><td>{o.note}</td></tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
     </div>
   );
 }

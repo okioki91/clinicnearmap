@@ -1,0 +1,13 @@
+{
+  "_설명": "공공데이터에 없거나 틀린 홈페이지 주소를 정정 요청으로 바로잡은 기록. 키는 기관의 암호화 요양기호(ykiho). 매주 데이터 갱신 후에도 유지된다.",
+  "items": [
+    {
+      "id": "JDQ4MTg4MSM1MSMkMiMkNCMkMDAkNTgxOTYxIzIxIyQxIyQ5IyQ3OSQzNjEyMjIjODEjJDEjJDIjJDgz",
+      "name": "강남도쿄안과의원",
+      "field": "url",
+      "value": "https://www.gangnam-tokyo.co.kr/",
+      "date": "2026-12-11",
+      "note": "공공데이터에 홈페이지 주소가 없어 추가"
+    }
+  ]
+}
