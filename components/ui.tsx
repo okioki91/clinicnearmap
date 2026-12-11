@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { SOURCE, asOfKo, fmtDate, type Clinic } from '../lib/data';
+import { SOURCE, asOfKo, fmtDate, homeUrl, type Clinic } from '../lib/data';
 
 /** 표에서는 시도·시군구와 괄호 속 동을 빼고 보여 준다 (원래 주소는 CSV와 스키마에 그대로) */
 export const shortAddr = (c: Clinic) =>
@@ -53,7 +53,7 @@ export function ClinicTable({ list, caption, showType = false, showSggu = false,
         <tbody>
           {list.map((c) => (
             <tr key={c.id}>
-              <td>{c.url ? <a href={c.url} rel="nofollow noopener" target="_blank">{c.name}</a> : c.name}</td>
+              <td>{homeUrl(c.url) ? <a href={homeUrl(c.url)} rel="nofollow noopener" target="_blank">{c.name}</a> : c.name}</td>
               {showType && <td>{c.type}</td>}
               {showSggu && <td>{c.sggu}</td>}
               <td>{c.dong ?? ''}</td>

@@ -85,3 +85,10 @@ export function toCsv(list: Clinic[]) {
   return '﻿' + [head.join(','), ...rows].join('\n');
 }
 export const SEOUL_CODE = '110000';
+
+/** 공공데이터의 홈페이지 주소는 http:// 없이 들어온 경우가 있어 절대주소로 맞춘다 */
+export const homeUrl = (u?: string | null): string | undefined => {
+  const s = (u ?? '').trim();
+  if (!s || !s.includes('.') || /\s/.test(s)) return undefined;
+  return /^https?:\/\//i.test(s) ? s : `http://${s.replace(/^\/+/, '')}`;
+};

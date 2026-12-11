@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import { FETCHED_AT, SITE_URL, asOfKo, csvName, group, sgguPages, sgguPath, year } from '../../../../lib/data';
+import { FETCHED_AT, SITE_URL, asOfKo, csvName, group, homeUrl, sgguPages, sgguPath, year } from '../../../../lib/data';
 import { ClinicTable, Crumbs, JsonLd, SourceNote } from '../../../../components/ui';
 import KakaoMap from '../../../../components/KakaoMap';
 
@@ -96,7 +96,7 @@ export default async function SgguPage({ params }: Props) {
         itemListElement: g.eye.map((c, i) => ({
           '@type': 'ListItem', position: i + 1,
           item: {
-            '@type': 'MedicalClinic', name: c.name, telephone: c.tel ?? undefined, url: c.url ?? undefined,
+            '@type': 'MedicalClinic', name: c.name, telephone: c.tel ?? undefined, url: homeUrl(c.url),
             address: { '@type': 'PostalAddress', streetAddress: c.addr, addressLocality: sggu.name, addressRegion: sido.name, addressCountry: 'KR' },
             geo: c.x && c.y ? { '@type': 'GeoCoordinates', latitude: c.y, longitude: c.x } : undefined,
           },
