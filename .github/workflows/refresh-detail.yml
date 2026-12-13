@@ -1,0 +1,31 @@
+name: 기관 상세정보 갱신
+on:
+  schedule:
+    - cron: '0 16 * * *'   # 매일 오전 1시 (한국 시간): 이어받기 방식으로 나눠 받음
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  refresh:
+    strategy:
+      fail-fast: false
+      matrix:
+        dept: [eye]
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: node scripts/fetch-detail.mjs ${{ matrix.dept }}
+        env:
+          DATA_GO_KR_KEY: ${{ secrets.DATA_GO_KR_KEY }}
+          TIME_BUDGET_MIN: '120'
+      - name: 바뀐 데이터 커밋
+        run: |
+          git add data/detail-*.json
+          if git diff --cached --quiet; then echo "변경 없음"; exit 0; fi
+          git config user.name "data-bot"
+          git config user.email "data-bot@users.noreply.github.com"
+          git commit -m "data: ${{ matrix.dept }} 상세정보 갱신 $(date +%F)"
+          for i in 1 2 3; do git pull --rebase && git push && break; sleep 5; done

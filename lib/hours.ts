@@ -2,7 +2,12 @@ import raw from '../data/hours.json';
 import dentalRaw from '../data/hours-dental.json';
 import manualRaw from '../data/hours-manual.json';
 
-type H = { days: Record<string, string>; lunch?: string; sun?: string; holi?: string; rcvWeek?: string; rcvSat?: string };
+export type H = {
+  days: Record<string, string>; lunch?: string; lunchSat?: string; sun?: string; holi?: string; rcvWeek?: string; rcvSat?: string;
+  near?: { name: string; dir: string | null; dist: string | null };
+  park?: { qty: number; paid: boolean; note: string | null };
+  emy?: { day: boolean; night: boolean };
+};
 type HData = { source: string; fetchedAt: string; targets: number; registered: number; items: Record<string, H> };
 const eyeData = raw as HData;
 const dentalData = dentalRaw as unknown as HData;
@@ -32,7 +37,7 @@ export type HoursInfo = { sat: boolean; sun: boolean; night: boolean; text: stri
 export function hoursOf(id: string): HoursInfo | null {
   const m = data.items[id] ? undefined : manual[id];
   const h: H | undefined = data.items[id] ?? m;
-  if (!h) return null;
+  if (!h || !Object.keys(h.days ?? {}).length) return null;
   const d = h.days;
   const wk = WEEK.map((k) => d[k]).filter(Boolean) as string[];
   const night = wk.some((s) => Number(s.split('-')[1]) >= NIGHT_FROM);
@@ -50,3 +55,13 @@ export function hoursOf(id: string): HoursInfo | null {
   if (d.sun) parts.push(`일 ${fmt(d.sun)}`);
   return { sat: !!d.sat, sun: !!d.sun, night, text: parts.join(' · '), lunch: h.lunch, manual: m ? { source: m.source, checked: m.checked } : undefined };
 }
+
+/** 상세 페이지용: 심평원 등록값(없으면 운영자가 확인한 값) 그대로 */
+export const hoursRaw = (id: string): (H & { manual?: { source: string; checked: string } }) | null => {
+  const m = data.items[id] ? undefined : manual[id];
+  const h = data.items[id] ?? m;
+  return h ? { ...h, manual: m ? { source: m.source, checked: m.checked } : undefined } : null;
+};
+export const hoursChanges = (id: string) =>
+  [...((raw as { changes?: { id: string; date: string; field: string; from: string; to: string }[] }).changes ?? []),
+    ...((dentalRaw as { changes?: { id: string; date: string; field: string; from: string; to: string }[] }).changes ?? [])].filter((c) => c.id === id);

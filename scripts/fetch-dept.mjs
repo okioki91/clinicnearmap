@@ -1,6 +1,6 @@
 // 심평원 병원정보서비스에서 진료과별 의료기관을 받아 data/<dept>.json 으로 저장한다.
 // 사용: DATA_GO_KR_KEY=... node scripts/fetch-dept.mjs dental
-import { writeFile } from 'node:fs/promises';
+import { readFile, writeFile } from 'node:fs/promises';
 
 const KEY = process.env.DATA_GO_KR_KEY;
 if (!KEY) { console.error('DATA_GO_KR_KEY 환경변수가 필요합니다.'); process.exit(1); }
@@ -57,5 +57,21 @@ const items = [...byId.values()].map((h) => ({
 })).sort((a, b) => a.name.localeCompare(b.name, 'ko'));
 
 const fetchedAt = new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 10);
+// 변경 이력: 지난 데이터와 비교해 이름·주소·전화·의사 수·종별이 바뀐 기관, 새로 생기거나 사라진 기관을 남긴다
+const prevData = await readFile(new URL(`../data/${dept}.json`, import.meta.url), 'utf8').then(JSON.parse).catch(() => null);
+if (prevData?.items?.length) {
+  const logUrl = new URL(`../data/changes-${dept}.json`, import.meta.url);
+  const log = await readFile(logUrl, 'utf8').then(JSON.parse).catch(() => ({ items: [] }));
+  const before = new Map(prevData.items.map((c) => [c.id, c]));
+  const now = new Map(items.map((c) => [c.id, c]));
+  const FIELDS = { name: '기관명', addr: '주소', tel: '전화', doctors: '의사 수', type: '종별' };
+  for (const c of items) {
+    const b = before.get(c.id);
+    if (!b) { log.items.push({ id: c.id, name: c.name, date: fetchedAt, field: '신규', from: null, to: '목록에 새로 등록' }); continue; }
+    for (const [f, label] of Object.entries(FIELDS)) if ((b[f] ?? null) !== (c[f] ?? null)) log.items.push({ id: c.id, name: c.name, date: fetchedAt, field: label, from: b[f] ?? null, to: c[f] ?? null });
+  }
+  for (const b of prevData.items) if (!now.has(b.id)) log.items.push({ id: b.id, name: b.name, date: fetchedAt, field: '삭제', from: '목록에서 빠짐', to: null });
+  await writeFile(logUrl, JSON.stringify(log) + '\n');
+}
 await writeFile(new URL(`../data/${dept}.json`, import.meta.url), JSON.stringify({ source: '건강보험심사평가원 병원정보서비스 (data.go.kr 15001698)', fetchedAt, total: items.length, items }));
 console.log(`${dept}: ${items.length}곳 저장`);

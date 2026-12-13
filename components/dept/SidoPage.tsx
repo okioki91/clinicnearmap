@@ -42,9 +42,9 @@ export default function SidoPage({ k, slug }: { k: DeptKey; slug: string }) {
       {single ? (
         <>
           <h2>{s.name} {c.main}</h2>
-          <ClinicTable list={all.main} caption={`${s.name} ${c.main}`} />
+          <ClinicTable k={k} list={all.main} caption={`${s.name} ${c.main}`} />
           <h2>{s.name} {c.hosp}</h2>
-          <ClinicTable list={all.hospital} caption={`${s.name} ${c.hospCaption}`} showType />
+          <ClinicTable k={k} list={all.hospital} caption={`${s.name} ${c.hospCaption}`} showType />
         </>
       ) : (
         <>
@@ -74,7 +74,7 @@ export default function SidoPage({ k, slug }: { k: DeptKey; slug: string }) {
             <>
               <h2>{c.main}이 3곳 미만인 지역의 {c.name}</h2>
               <p className="muted">{small.map((x) => x.name).join(', ')}은 따로 페이지를 두지 않고 여기에 모았습니다.</p>
-              <ClinicTable list={smallList} caption={`${s.name} 소규모 지역 ${c.name} 의료기관`} showType showSggu />
+              <ClinicTable k={k} list={smallList} caption={`${s.name} 소규모 지역 ${c.name} 의료기관`} showType showSggu />
             </>
           )}
         </>

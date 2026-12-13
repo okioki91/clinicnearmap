@@ -69,10 +69,10 @@ export default function SgguPage({ k, p }: { k: DeptKey; p: { sido: string; sggu
           <HoursFilter counts={hcount} />
         </>
       )}
-      <div className="hf-scope"><ClinicTable list={g.main} caption={`${sggu.fullName} ${c.main}`} mapLinked showHours={withHours} /></div>
+      <div className="hf-scope"><ClinicTable k={k} list={g.main} caption={`${sggu.fullName} ${c.main}`} mapLinked showHours={withHours} /></div>
 
       <h2>{sggu.name} {c.hosp}</h2>
-      <div className="hf-scope"><ClinicTable list={g.hospital} caption={`${sggu.fullName} ${c.hospCaption}`} showType mapLinked showHours={withHours} /></div>
+      <div className="hf-scope"><ClinicTable k={k} list={g.hospital} caption={`${sggu.fullName} ${c.hospCaption}`} showType mapLinked showHours={withHours} /></div>
 
       {prices.length > 0 && (
         <>
@@ -100,7 +100,7 @@ export default function SgguPage({ k, p }: { k: DeptKey; p: { sido: string; sggu
         <details>
           <summary>{c.other} {g.other.length}곳</summary>
           <p className="muted">{c.otherDesc}</p>
-          <ClinicTable list={g.other} caption={`${sggu.fullName} 기타 기관`} showType />
+          <ClinicTable k={k} list={g.other} caption={`${sggu.fullName} 기타 기관`} showType />
         </details>
       )}
 

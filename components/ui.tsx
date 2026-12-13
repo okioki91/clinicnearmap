@@ -1,4 +1,6 @@
 import Link from 'next/link';
+import { clinicPath } from '../lib/clinic';
+import type { DeptKey } from '../lib/dept';
 import { SOURCE, asOfKo, fmtDate, homeUrl, type Clinic } from '../lib/data';
 import { hoursOf } from '../lib/hours';
 
@@ -34,7 +36,7 @@ export function SourceNote() {
   );
 }
 
-export function ClinicTable({ list, caption, showType = false, showSggu = false, mapLinked = false, showHours = false }: { list: Clinic[]; caption: string; showType?: boolean; showSggu?: boolean; mapLinked?: boolean; showHours?: boolean }) {
+export function ClinicTable({ list, caption, showType = false, showSggu = false, mapLinked = false, showHours = false, k }: { k?: DeptKey; list: Clinic[]; caption: string; showType?: boolean; showSggu?: boolean; mapLinked?: boolean; showHours?: boolean }) {
   if (list.length === 0) return <p className="muted">{caption}: 해당 기관이 없습니다.</p>;
   return (
     <div className="table-wrap">
@@ -55,7 +57,7 @@ export function ClinicTable({ list, caption, showType = false, showSggu = false,
         <tbody>
           {list.map((c) => { const h = showHours ? hoursOf(c.id) : null; return (
             <tr key={c.id} data-row="" data-sat={h?.sat ? '' : undefined} data-sun={h?.sun ? '' : undefined} data-night={h?.night ? '' : undefined}>
-              <td>{homeUrl(c.url) ? <a href={homeUrl(c.url)} rel="nofollow noopener" target="_blank">{c.name}</a> : c.name}</td>
+              <td>{k && clinicPath(k, c) ? <Link href={clinicPath(k, c)!} prefetch={false}>{c.name}</Link> : homeUrl(c.url) ? <a href={homeUrl(c.url)} rel="nofollow noopener" target="_blank">{c.name}</a> : c.name}</td>
               {showType && <td>{c.type}</td>}
               {showSggu && <td>{c.sggu}</td>}
               <td>{c.dong ?? ''}</td>

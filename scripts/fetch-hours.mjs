@@ -51,7 +51,12 @@ function compact(it) {
   if (it.noTrmtHoli) out.holi = String(it.noTrmtHoli);
   if (it.rcvWeek) out.rcvWeek = String(it.rcvWeek);
   if (it.rcvSat) out.rcvSat = String(it.rcvSat);
-  return Object.keys(days).length || out.lunch || out.rcvWeek ? out : null;
+  if (it.lunchSat) out.lunchSat = String(it.lunchSat);
+  // 교통·주차·응급 (같은 응답에 함께 온다)
+  if (it.plcNm) out.near = { name: String(it.plcNm), dir: it.plcDir ? String(it.plcDir) : null, dist: it.plcDist ? String(it.plcDist) : null };
+  if (it.parkQty !== undefined && it.parkQty !== '') out.park = { qty: Number(it.parkQty), paid: it.parkXpnsYn === 'Y', note: it.parkEtc ? String(it.parkEtc) : null };
+  if (it.emyDayYn === 'Y' || it.emyNgtYn === 'Y') out.emy = { day: it.emyDayYn === 'Y', night: it.emyNgtYn === 'Y' };
+  return Object.keys(days).length || out.lunch || out.rcvWeek || out.near || out.park ? out : null;
 }
 
 const DEPT = process.argv[2] ?? 'eye';
@@ -90,10 +95,17 @@ for (const id of Object.keys(items)) if (!valid.has(id)) delete items[id];
 if (done > 0 && failed.length > done * 0.1) throw new Error(`실패가 너무 많습니다 (${failed.length}/${targets.length})`);
 
 const fetchedAt = new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 10);
+// 변경 이력: 지난번과 진료시간이 달라진 기관을 날짜와 함께 남긴다
+const changes = prev?.changes ?? [];
+const dayStr = (h) => (h?.days ? Object.entries(h.days).sort().map(([k, v]) => `${k} ${v}`).join(', ') : '');
+for (const [id, h] of Object.entries(items)) {
+  const before = prev?.items?.[id];
+  if (before && dayStr(before) && dayStr(before) !== dayStr(h)) changes.push({ id, date: fetchedAt, field: 'hours', from: dayStr(before), to: dayStr(h) });
+}
 const checked = new Set([...(prev?.checkedIds ?? []), ...Object.keys(items), ...noneIds].filter((id) => valid.has(id)));
 await writeFile(OUT, JSON.stringify({
   source: '건강보험심사평가원 의료기관별상세정보서비스', fetchedAt,
   targets: all.length, checked: checked.size, registered: Object.keys(items).length, failed: failed.length, skipped: skipped.length, cursor,
-  items, checkedIds: [...checked],
+  items, checkedIds: [...checked], changes,
 }) + '\n');
 console.log(`저장: 대상 ${targets.length}곳, 진료시간 등록 ${Object.keys(items).length}곳, 미등록 ${none}곳, 실패 ${failed.length}곳, 건너뜀 ${skipped.length}곳`);

@@ -1,0 +1,279 @@
+import type { Metadata } from 'next';
+import Link from 'next/link';
+import { notFound } from 'next/navigation';
+import { SITE_URL, fmtDate, homeUrl } from '../../lib/data';
+import { dept, type Clinic, type DeptKey } from '../../lib/dept';
+import { changesOf, clinicBySlug, clinicPath, clinicSlugs, detailChecked, detailFetchedAt, detailOf } from '../../lib/clinic';
+import { hoursFetchedAt, hoursRaw } from '../../lib/hours';
+import { npMeta, priceGroups, won } from '../../lib/nonpay';
+import { Crumbs, JsonLd, naverMap } from '../ui';
+import KakaoMap from '../KakaoMap';
+
+export const clinicParams = (k: DeptKey) => clinicSlugs(k).map((slug) => ({ slug }));
+
+const DAYS: [string, string][] = [['mon', '월요일'], ['tue', '화요일'], ['wed', '수요일'], ['thu', '목요일'], ['fri', '금요일'], ['sat', '토요일'], ['sun', '일요일']];
+const SCHEMA_DAY: Record<string, string> = { mon: 'Monday', tue: 'Tuesday', wed: 'Wednesday', thu: 'Thursday', fri: 'Friday', sat: 'Saturday', sun: 'Sunday' };
+const t = (s: string) => `${s.slice(0, 2)}:${s.slice(2)}`;
+const span = (v: string) => { const [a, b] = v.split('-'); return `${t(a)}~${t(b)}`; };
+const HOSP = new Set(['상급종합', '종합병원', '병원', '치과병원']);
+/** 을/를, 은/는 등 받침에 맞는 조사 */
+const josa = (w: string, a: string, b: string) => { const c = w.charCodeAt(w.length - 1); return c >= 0xac00 && c <= 0xd7a3 && (c - 0xac00) % 28 ? a : b; };
+
+/** 페이지에 필요한 사실을 한곳에서 계산한다 (본문, 요약, FAQ, 구조화 데이터가 같은 값을 쓴다) */
+function facts(k: DeptKey, c: Clinic) {
+  const D = dept(k);
+  const h = hoursRaw(c.id);
+  const d = detailOf(k, c.id);
+  const days = h?.days ?? {};
+  const hasHours = Object.keys(days).length > 0;
+  const wk = ['mon', 'tue', 'wed', 'thu', 'fri'].map((x) => days[x]).filter(Boolean);
+  const wkSame = wk.length === 5 && new Set(wk).size === 1;
+  const night = wk.some((s) => Number(s.split('-')[1]) >= 1900);
+  const mainSdr = d?.sdr?.find((x) => x.n === D.cfg.name) ?? (k === 'dental' ? d?.sdr?.[0] : undefined);
+  const openedYear = c.opened ? Number(c.opened.slice(0, 4)) : null;
+  const sido = D.sidos().find((s) => s.code === c.sidoCode);
+  const sggu = sido?.sggus.find((g) => g.code === c.sgguCode);
+  const prices = priceGroups(k).map((g) => ({ g, row: g.rows.find((r) => r.clinic.id === c.id) })).filter((x) => x.row);
+  const areaName = sggu ? sggu.fullName : c.sido;
+  const road = c.addr.replace(/\s*\([^)]*\)\s*$/, '');
+  // 요약: 있는 사실만 이어 붙인다
+  const s1 = `${c.name}${josa(c.name, '은', '는')} ${areaName}${c.dong ? ` ${c.dong}` : ''}에 있는 ${HOSP.has(c.type) ? `${c.type === '병원' || c.type === '치과병원' ? c.type : c.type + ' 의료기관'}` : D.cfg.main}${openedYear ? `으로, ${openedYear}년 ${Number(c.opened!.slice(4, 6))}월에 문을 열었습니다` : '입니다'}.`;
+  const s2 = c.doctors ? ` 의사는 ${c.doctors}명${mainSdr ? `이고 이 가운데 ${mainSdr.n} 전문의가 ${mainSdr.c}명` : ''}입니다.` : '';
+  const s3 = hasHours
+    ? ` ${wkSame ? `평일 ${span(wk[0])}` : wk.length ? '평일은 요일별로 시간이 다르고' : ''}${wkSame ? ', ' : wk.length ? ' ' : ''}토요일은 ${days.sat ? span(days.sat) : '휴진'}, 일요일은 ${days.sun ? span(days.sun) : '휴진'}${josa(days.sun ? '1' : '진', '으로', '으로')} 등록되어 있습니다.`
+    : '';
+  const s4 = h?.near ? ` 가까운 곳은 ${h.near.name}${h.near.dir ? ` ${h.near.dir}` : ''}${h.near.dist ? `(${h.near.dist})` : ''}입니다.` : '';
+  return { D, h, d, days, hasHours, wk, wkSame, night, mainSdr, openedYear, sido, sggu, prices, areaName, road, summary: s1 + s2 + s3 + s4 };
+}
+
+function faqs(k: DeptKey, c: Clinic, f: ReturnType<typeof facts>) {
+  const out: { q: string; a: string }[] = [];
+  const { days, h, d } = f;
+  if (f.hasHours) {
+    out.push({ q: `${c.name}${josa(c.name, '은', '는')} 토요일에 진료하나요?`, a: days.sat ? `네. 심평원 등록 기준으로 토요일 ${span(days.sat)}에 진료합니다.` : '심평원 등록 기준으로 토요일 진료시간이 없습니다. 방문 전 기관에 확인하세요.' });
+    out.push({ q: `${c.name}${josa(c.name, '은', '는')} 일요일이나 공휴일에 진료하나요?`, a: days.sun ? `일요일 ${span(days.sun)}에 진료하는 것으로 등록되어 있습니다.${h?.holi ? ` 공휴일은 "${h.holi}"으로 등록되어 있습니다.` : ''}` : `일요일 진료시간은 등록되어 있지 않습니다.${h?.holi ? ` 공휴일은 "${h.holi}"으로 등록되어 있습니다.` : ''}` });
+    if (f.night) out.push({ q: `${c.name}${josa(c.name, '은', '는')} 평일 저녁에도 진료하나요?`, a: `네. 평일 중 19시 이후까지 진료하는 날이 있습니다: ${DAYS.filter(([x]) => days[x] && Number(days[x].split('-')[1]) >= 1900 && x !== 'sat' && x !== 'sun').map(([x, n]) => `${n} ${span(days[x])}`).join(', ')}.` });
+  }
+  for (const { g, row } of f.prices.slice(0, 2)) out.push({ q: `${c.name}의 ${g.label} 비용은 얼마인가요?`, a: `이 기관이 심평원에 신고한 ${g.label} 금액은 ${row!.min === row!.max ? won(row!.min) : `${won(row!.min)}~${won(row!.max)}`}입니다. 실제 비용은 검사 결과와 시술 범위에 따라 달라질 수 있습니다.` });
+  if (f.mainSdr) out.push({ q: `${c.name}의 ${f.mainSdr.n} 전문의는 몇 명인가요?`, a: `${c.doctors ? `의사 ${c.doctors}명 가운데 ` : ''}${f.mainSdr.n} 전문의가 ${f.mainSdr.c}명입니다.` });
+  if (h?.near) out.push({ q: `${c.name}에서 가장 가까운 역이나 정류장은 어디인가요?`, a: `${h.near.name}${h.near.dir ? ` ${h.near.dir}` : ''}${h.near.dist ? `에서 ${h.near.dist}` : ''}${h.near.dist ? '입니다' : '입니다'}.` });
+  if (h?.park) out.push({ q: `${c.name}에 주차할 수 있나요?`, a: h.park.qty > 0 ? `주차 가능 대수는 ${h.park.qty}대이고 ${h.park.paid ? '유료' : '무료'}로 등록되어 있습니다.${h.park.note ? ` ${h.park.note}` : ''}` : '주차 가능 대수가 0대로 등록되어 있습니다.' });
+  if (d?.spcl?.length) out.push({ q: `${c.name}${josa(c.name, '은', '는')} 전문병원인가요?`, a: `네. 보건복지부 지정 전문병원 분야로 ${d.spcl.join(', ')}${josa(d.spcl.at(-1)!, '이', '가')} 등록되어 있습니다.` });
+  out.push({ q: `${c.name}의 주소와 전화번호는 무엇인가요?`, a: `주소는 ${c.addr}${c.tel ? `, 전화번호는 ${c.tel}` : ''}입니다.` });
+  return out;
+}
+
+export function clinicMetadata(k: DeptKey, slug: string): Metadata {
+  const c = clinicBySlug(k, slug);
+  if (!c) return {};
+  const f = facts(k, c);
+  return {
+    title: `${c.name} (${f.areaName}) 진료시간·위치·전화`,
+    description: f.summary.slice(0, 155),
+    alternates: { canonical: clinicPath(k, c) },
+  };
+}
+
+const Card = ({ label, value, sub }: { label: string; value: string; sub?: string }) => (
+  <div className="fact"><div className="fact-l">{label}</div><div className="fact-v">{value}</div>{sub && <div className="fact-s">{sub}</div>}</div>
+);
+
+export default function ClinicPage({ k, slug }: { k: DeptKey; slug: string }) {
+  const c = clinicBySlug(k, slug);
+  if (!c) notFound();
+  const f = facts(k, c);
+  const { D, h, d, days, sido, sggu } = f;
+  const cfg = D.cfg;
+  const path = clinicPath(k, c)!;
+  const url = `${SITE_URL}${path}`;
+  const sgguHref = sido && sggu?.hasPage ? D.sgguPath(sido, sggu) : sido ? D.sidoPath(sido) : `/${cfg.slug}`;
+  const g = sggu ? D.group(sggu.items) : null;
+  const sameDong = sggu && c.dong ? [...g!.main, ...g!.hospital].filter((x) => x.dong === c.dong && x.id !== c.id).sort((a, b) => a.name.localeCompare(b.name, 'ko')) : [];
+  const qa = faqs(k, c, f);
+  const changes = changesOf(k, c.id);
+  const checked = detailChecked(k, c.id);
+  const np = npMeta(k);
+  const crumbs = [{ name: '홈', href: '/' }, { name: cfg.name, href: `/${cfg.slug}` }, ...(sido ? [{ name: sido.name, href: D.sidoPath(sido) }] : []), ...(sido && sggu?.hasPage ? [{ name: sggu.name, href: D.sgguPath(sido, sggu) }] : []), { name: c.name, href: path }];
+
+  return (
+    <>
+      <Crumbs items={crumbs} />
+      <div className="clinic-head">
+        <h1>{c.name}</h1>
+        <span className="tag">{c.type}</span>
+        <span className="tag">{f.areaName}{c.dong ? ` ${c.dong}` : ''}</span>
+        {d?.spcl?.map((x) => <span key={x} className="tag tag-on">보건복지부 지정 {x} 전문병원</span>)}
+      </div>
+      <p className="lead">{f.summary}</p>
+      <p className="source">기준일 {D.asOfKo()} · 출처 건강보험심사평가원 공공데이터 · 이 페이지는 추천이나 평가가 아닌 등록 정보입니다.</p>
+      <div className="actions">
+        {c.tel && <a className="btn btn-main" href={`tel:${c.tel}`}>전화 {c.tel}</a>}
+        <a className="btn" href={naverMap(c)} target="_blank" rel="nofollow noopener">네이버 지도에서 보기</a>
+        {homeUrl(c.url) && <a className="btn" href={homeUrl(c.url)} target="_blank" rel="nofollow noopener">홈페이지</a>}
+      </div>
+
+      <div className="facts">
+        {c.doctors ? <Card label={f.mainSdr ? `${f.mainSdr.n} 전문의` : '의사 수'} value={f.mainSdr ? `${f.mainSdr.c}명` : `${c.doctors}명`} sub={f.mainSdr ? `의사 총 ${c.doctors}명` : undefined} /> : null}
+        {c.opened && <Card label="개설" value={`${f.openedYear}년`} sub={fmtDate(c.opened)} />}
+        {d?.fac && (d.fac.beds > 0 || d.fac.op > 0) ? <Card label="병상 · 수술실" value={`${d.fac.beds}병상 · ${d.fac.op}실`} sub={d.fac.beds ? `상급 ${d.fac.hi}, 일반 ${d.fac.std}` : undefined} /> : null}
+        {h?.near && <Card label="가까운 역·정류장" value={`${h.near.name}${h.near.dist ? ` ${h.near.dist}` : ''}`} sub={h.near.dir ?? undefined} />}
+      </div>
+
+      <div className="cols">
+        <section>
+          <h2>진료시간</h2>
+          {f.hasHours ? (
+            <>
+              <div className="table-wrap">
+                <table>
+                  <caption>{c.name} 진료시간</caption>
+                  <thead><tr><th scope="col">요일</th><th scope="col">진료시간</th></tr></thead>
+                  <tbody>
+                    {DAYS.map(([key, name]) => <tr key={key}><td>{name}</td><td>{days[key] ? span(days[key]) : key === 'sun' && h?.sun ? `휴진 (${h.sun})` : '휴진 또는 미등록'}</td></tr>)}
+                    {h?.holi && <tr><td>공휴일</td><td>{h.holi}</td></tr>}
+                    {h?.lunch && <tr><td>점심시간(평일)</td><td>{h.lunch}</td></tr>}
+                    {h?.lunchSat && <tr><td>점심시간(토)</td><td>{h.lunchSat}</td></tr>}
+                    {h?.rcvWeek && <tr><td>접수시간(평일)</td><td>{h.rcvWeek}</td></tr>}
+                    {h?.rcvSat && <tr><td>접수시간(토)</td><td>{h.rcvSat}</td></tr>}
+                  </tbody>
+                </table>
+              </div>
+              <p className="tags">
+                <span className={`tag ${days.sat ? 'tag-on' : ''}`}>{days.sat ? '토요일 진료' : '토요일 휴진'}</span>
+                <span className={`tag ${days.sun ? 'tag-on' : ''}`}>{days.sun ? '일요일 진료' : '일요일 휴진'}</span>
+                <span className={`tag ${f.night ? 'tag-on' : ''}`}>{f.night ? '평일 19시 이후 진료' : '평일 야간 없음'}</span>
+                {h?.emy && <span className="tag tag-on">응급실 {[h.emy.day && '주간', h.emy.night && '야간'].filter(Boolean).join('·')} 운영</span>}
+              </p>
+              <p className="muted">{h?.manual ? `(업) 심평원에 등록되지 않아 운영자가 ${h.manual.source}에서 확인한 시간입니다 (${h.manual.checked}).` : `심평원 등록 시간입니다 (${hoursFetchedAt(k)} 기준).`} 방문 전 기관에 확인하세요.</p>
+            </>
+          ) : (
+            <p className="muted">이 기관은 심평원에 진료시간을 등록하지 않았습니다. {c.tel ? <>전화 <a href={`tel:${c.tel}`}>{c.tel}</a>로 확인하세요.</> : '기관에 직접 확인하세요.'}</p>
+          )}
+        </section>
+        <section>
+          <h2>찾아가는 길</h2>
+          {c.x && c.y ? <KakaoMap label={`${c.name} 위치 지도`} points={[{ id: c.id, name: c.name, lat: c.y, lng: c.x, tel: c.tel, addr: c.addr }]} /> : null}
+          <div className="table-wrap">
+            <table>
+              <tbody>
+                <tr><th scope="row">주소</th><td>{c.addr}{d?.fac?.zip ? ` (우 ${d.fac.zip})` : ''}</td></tr>
+                {h?.near && <tr><th scope="row">대중교통</th><td>{h.near.name}{h.near.dir ? ` ${h.near.dir}` : ''}{h.near.dist ? ` ${h.near.dist}` : ''}</td></tr>}
+                {h?.park && <tr><th scope="row">주차</th><td>{h.park.qty}대, {h.park.paid ? '유료' : '무료'}{h.park.note ? ` (${h.park.note})` : ''}</td></tr>}
+                {c.tel && <tr><th scope="row">전화</th><td><a href={`tel:${c.tel}`}>{c.tel}</a></td></tr>}
+              </tbody>
+            </table>
+          </div>
+        </section>
+      </div>
+
+      {f.prices.length > 0 && (
+        <section>
+          <h2>이 기관이 공개한 비급여 금액</h2>
+          <p>{c.name}{josa(c.name, '이', '가')} 건강보험심사평가원에 신고한 금액을, 같은 항목을 공개한 전국 기관의 중간값과 나란히 보여 줍니다. 금액이 낮거나 높다는 것이 진료의 질을 뜻하지는 않습니다.</p>
+          <div className="table-wrap">
+            <table>
+              <caption>{c.name} 비급여 금액 ({np.fetchedAt} 기준)</caption>
+              <thead><tr><th scope="col">항목</th><th scope="col">이 기관 금액</th><th scope="col">전국 중간값</th><th scope="col">공개 기관 수</th></tr></thead>
+              <tbody>
+                {f.prices.map(({ g: pg, row }) => (
+                  <tr key={pg.key}>
+                    <td><Link href={`/${cfg.slug}/price/${pg.key}`}>{pg.label}</Link></td>
+                    <td>{row!.min === row!.max ? won(row!.min) : `${won(row!.min)} ~ ${won(row!.max)}`}{row!.items.length > 1 ? ` (${row!.items.length}개 제품·항목)` : ''}</td>
+                    <td>{won(pg.stat!.median)}</td>
+                    <td>{pg.stat!.n}곳</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          <p className="muted">중간값은 기관마다 가장 낮은 금액 하나를 골라 계산했습니다.{f.prices[0].row!.url ? <> <a href={f.prices[0].row!.url!} target="_blank" rel="nofollow noopener">심평원 원문 보기</a></> : null}</p>
+        </section>
+      )}
+
+      <div className="cols">
+        <section>
+          <h2>진료과목과 의료진</h2>
+          {d?.sdr?.length ? (
+            <div className="table-wrap">
+              <table>
+                <caption>{c.name} 전문과목별 전문의 수</caption>
+                <thead><tr><th scope="col">전문과목</th><th scope="col">전문의 수</th></tr></thead>
+                <tbody>{d.sdr.map((x) => <tr key={x.n}><td>{x.n}</td><td>{x.c}명</td></tr>)}</tbody>
+              </table>
+            </div>
+          ) : <p className="muted">{c.doctors ? `의사 수는 ${c.doctors}명입니다. ` : ''}{checked ? '전문과목별 전문의 수는 등록되어 있지 않습니다.' : '전문과목별 전문의 수는 받는 중입니다.'}</p>}
+          <p className="muted">의료진 이름과 경력은 공공데이터에 없어 싣지 않습니다.</p>
+        </section>
+        <section>
+          <h2>시설과 장비</h2>
+          {d?.fac || d?.eq?.length ? (
+            <div className="table-wrap">
+              <table>
+                <tbody>
+                  {d.fac && d.fac.beds > 0 && <tr><th scope="row">병상</th><td>{d.fac.beds}병상 (상급 {d.fac.hi}, 일반 {d.fac.std})</td></tr>}
+                  {d.fac && d.fac.op > 0 && <tr><th scope="row">수술실</th><td>{d.fac.op}실</td></tr>}
+                  {d.fac && d.fac.er > 0 && <tr><th scope="row">응급실 병상</th><td>{d.fac.er}병상</td></tr>}
+                  {d.fac?.org && <tr><th scope="row">설립 구분</th><td>{d.fac.org}</td></tr>}
+                  {d.eq?.map((x) => <tr key={x.n}><th scope="row">{x.n}</th><td>{x.c}대</td></tr>)}
+                </tbody>
+              </table>
+            </div>
+          ) : <p className="muted">{checked ? '심평원에 등록된 시설·장비 정보가 없습니다.' : '시설·장비 정보는 받는 중입니다.'}</p>}
+          {d?.eq?.length ? <p className="muted">장비는 심평원 신고 대상 장비만 나옵니다. 신고 대상이 아닌 장비는 보유하고 있어도 표시되지 않습니다.</p> : null}
+        </section>
+      </div>
+
+      {sggu && g && (
+        <section>
+          <h2>{sggu.name} {cfg.name} 안에서 보면</h2>
+          <p>{sggu.fullName}에는 {cfg.main} {g.main.length}곳과 {cfg.hosp} {g.hospital.length}곳이 있습니다.{c.dong && sameDong.length ? ` ${c.dong}에는 이 기관 말고 ${sameDong.length}곳이 더 있습니다.` : ''}</p>
+          {sameDong.length > 0 && (
+            <ul className="grid">
+              {sameDong.slice(0, 12).map((x) => <li key={x.id}>{clinicPath(k, x) ? <Link href={clinicPath(k, x)!}>{x.name}</Link> : x.name}</li>)}
+            </ul>
+          )}
+          <p><Link href={sgguHref}>{sggu.hasPage ? `${sggu.name} ${cfg.name} 전체 목록 →` : `${sido!.name} ${cfg.name} 목록 →`}</Link></p>
+          <p className="muted">순위나 추천 목록은 만들지 않습니다. 같은 지역 기관은 가나다순으로만 보여 줍니다.</p>
+        </section>
+      )}
+
+      <section>
+        <h2>자주 묻는 질문</h2>
+        <dl className="faq">
+          {qa.map((x) => <div key={x.q}><dt>{x.q}</dt><dd>{x.a}</dd></div>)}
+        </dl>
+      </section>
+
+      <section>
+        <h2>출처와 변경 기록</h2>
+        <div className="table-wrap">
+          <table>
+            <thead><tr><th scope="col">정보</th><th scope="col">출처</th><th scope="col">받은 날</th><th scope="col">갱신 주기</th></tr></thead>
+            <tbody>
+              <tr><td>이름, 주소, 전화, 개설일, 의사 수</td><td>심평원 병원정보서비스</td><td>{D.FETCHED_AT}</td><td>매주</td></tr>
+              <tr><td>진료시간, 교통, 주차</td><td>심평원 의료기관별상세정보서비스</td><td>{hoursFetchedAt(k) || '받는 중'}</td><td>매주</td></tr>
+              <tr><td>전문의, 시설, 장비, 전문병원 지정</td><td>심평원 의료기관별상세정보서비스</td><td>{checked ? detailFetchedAt(k) : '받는 중'}</td><td>나눠서 순환</td></tr>
+              {f.prices.length > 0 && <tr><td>비급여 금액</td><td>심평원 비급여진료비정보조회서비스</td><td>{np.fetchedAt}</td><td>매월</td></tr>}
+            </tbody>
+          </table>
+        </div>
+        {changes.length > 0 ? (
+          <ul>{changes.map((x, i) => <li key={i}>{x.date}: {x.text}</li>)}</ul>
+        ) : <p className="muted">이 기관의 변경·정정 기록은 아직 없습니다. 매주 갱신 때 이름, 주소, 전화, 의사 수, 진료시간이 바뀌면 날짜와 함께 여기에 남습니다.</p>}
+        <p className="muted">정보가 다르면 <Link href="/correction">정정 요청</Link>으로 알려 주세요.</p>
+      </section>
+
+      <JsonLd data={{
+        '@context': 'https://schema.org', '@type': HOSP.has(c.type) ? 'Hospital' : k === 'dental' ? 'Dentist' : 'MedicalClinic',
+        '@id': url, name: c.name, url, sameAs: homeUrl(c.url), telephone: c.tel ?? undefined,
+        medicalSpecialty: k === 'eye' ? 'https://schema.org/Optometric' : 'https://schema.org/Dentistry',
+        foundingDate: c.opened ? fmtDate(c.opened) : undefined,
+        address: { '@type': 'PostalAddress', streetAddress: c.addr, addressLocality: c.sggu, addressRegion: c.sido, postalCode: d?.fac?.zip ?? undefined, addressCountry: 'KR' },
+        geo: c.x && c.y ? { '@type': 'GeoCoordinates', latitude: c.y, longitude: c.x } : undefined,
+        openingHoursSpecification: f.hasHours ? Object.entries(days).map(([key, v]) => ({ '@type': 'OpeningHoursSpecification', dayOfWeek: `https://schema.org/${SCHEMA_DAY[key]}`, opens: t(v.split('-')[0]), closes: t(v.split('-')[1]) })) : undefined,
+      }} />
+      <JsonLd data={{ '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: qa.map((x) => ({ '@type': 'Question', name: x.q, acceptedAnswer: { '@type': 'Answer', text: x.a } })) }} />
+      <JsonLd data={{ '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: crumbs.slice(1).map((x, i) => ({ '@type': 'ListItem', position: i + 1, name: x.name, item: `${SITE_URL}${x.href}` })) }} />
+    </>
+  );
+}
