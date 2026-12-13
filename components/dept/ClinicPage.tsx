@@ -3,7 +3,7 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { SITE_URL, fmtDate, homeUrl } from '../../lib/data';
 import { dept, type Clinic, type DeptKey } from '../../lib/dept';
-import { changesOf, clinicBySlug, clinicPath, clinicSlugs, detailChecked, detailFetchedAt, detailOf, pharmMeta, pharmaciesOf } from '../../lib/clinic';
+import { asmFetchedAt, asmOf, changesOf, clinicBySlug, clinicPath, clinicSlugs, detailChecked, detailFetchedAt, detailOf, pharmMeta, pharmaciesOf } from '../../lib/clinic';
 import { hoursFetchedAt, hoursRaw } from '../../lib/hours';
 import { npMeta, priceGroups, won } from '../../lib/nonpay';
 import { Crumbs, JsonLd, naverMap } from '../ui';
@@ -95,6 +95,7 @@ export default function ClinicPage({ k, slug }: { k: DeptKey; slug: string }) {
   const changes = changesOf(k, c.id);
   const checked = detailChecked(k, c.id);
   const np = npMeta(k);
+  const asm = asmOf(k, c.id);
   const ph = pharmaciesOf(k, c.id);
   const pm = pharmMeta(k);
   const phHours = (x: Record<string, string>) => { const wk = ['mon', 'tue', 'wed', 'thu', 'fri'].map((y) => x[y]); const same = wk.every((y) => y && y === wk[0]); return [same ? `평일 ${span(wk[0])}` : wk.some(Boolean) ? '평일 요일별 다름' : null, x.sat ? `토 ${span(x.sat)}` : null, x.sun ? `일 ${span(x.sun)}` : null].filter(Boolean).join(', ') || '미등록'; };
@@ -157,7 +158,7 @@ export default function ClinicPage({ k, slug }: { k: DeptKey; slug: string }) {
         </section>
         <section>
           <h2>찾아가는 길</h2>
-          {c.x && c.y ? <KakaoMap label={`${c.name} 위치 지도`} points={[{ id: c.id, name: c.name, lat: c.y, lng: c.x, tel: c.tel, addr: c.addr }]} /> : null}
+          {c.x && c.y ? <KakaoMap label={`${c.name} 위치 지도`} points={[{ id: c.id, name: c.name, lat: c.y, lng: c.x, tel: c.tel, addr: c.addr }, ...(ph?.list ?? []).filter((x) => x.x && x.y).map((x, i) => ({ id: `ph${i}`, name: x.n, lat: x.y!, lng: x.x!, tel: x.t, addr: `약국 · ${c.name}에서 ${x.d}m${x.a ? ` · ${x.a}` : ''}`, kind: 'pharmacy' as const }))]} /> : null}
           <div className="table-wrap">
             <table>
               <tbody>
@@ -228,6 +229,25 @@ export default function ClinicPage({ k, slug }: { k: DeptKey; slug: string }) {
         </section>
       </div>
 
+      {asm && (
+        <section>
+          <h2>심평원 평가 결과</h2>
+          {asm.length > 0 ? (
+            <>
+              <p>건강보험심사평가원이 공개한 {c.name}의 평가항목별 등급입니다. 등급은 1등급부터 5등급까지 있고, 심평원 기준으로 1등급이 가장 높은 등급입니다.</p>
+              <div className="table-wrap">
+                <table>
+                  <caption>{c.name} 심평원 평가 등급 ({asmFetchedAt(k)} 조회)</caption>
+                  <thead><tr><th scope="col">평가항목</th><th scope="col">등급</th></tr></thead>
+                  <tbody>{asm.map((x) => <tr key={x.code}><td>{x.name}</td><td>{typeof x.grade === 'number' ? `${x.grade}등급` : x.grade}</td></tr>)}</tbody>
+                </table>
+              </div>
+              <p className="muted">심평원이 공개한 등급을 그대로 옮긴 것이며, 이 사이트가 매긴 점수나 순위가 아닙니다. 평가항목은 약 처방 등 특정 영역에 대한 것이라 {cfg.name} 진료 전체의 수준을 뜻하지 않습니다. "등급제외"는 심평원이 그 항목의 등급을 매기지 않은 경우입니다. 평가 연도와 세부 지표는 <a href="https://www.hira.or.kr/ra/eval/getDiagEvlList.do?pgmid=HIRAA030004000100" target="_blank" rel="nofollow noopener">심평원 병원평가 페이지</a>에서 볼 수 있습니다.</p>
+            </>
+          ) : <p className="muted">심평원 병원평가정보에 이 기관의 평가 등급이 없습니다. 평가 대상이 아니었거나 공개된 결과가 없는 경우입니다.</p>}
+        </section>
+      )}
+
       {ph && (
         <section>
           <h2>근처 약국</h2>
@@ -239,7 +259,7 @@ export default function ClinicPage({ k, slug }: { k: DeptKey; slug: string }) {
                   <caption>{c.name} 근처 약국 ({pm.fetchedAt} 기준)</caption>
                   <thead><tr><th scope="col">약국</th><th scope="col">거리</th><th scope="col">주소</th><th scope="col">전화</th><th scope="col">운영시간</th></tr></thead>
                   <tbody>
-                    {ph.list.map((x) => <tr key={x.n + x.d}><td>{x.n}</td><td>{x.d}m</td><td>{x.a}</td><td>{x.t ? <a href={`tel:${x.t}`}>{x.t}</a> : ''}</td><td>{phHours(x.h)}</td></tr>)}
+                    {ph.list.map((x, i) => <tr key={x.n + x.d}><td>{x.x && x.y ? <button type="button" className="addr-btn" data-map-id={`ph${i}`} title="지도에서 보기">{x.n}</button> : x.n}</td><td>{x.d}m</td><td>{x.a}</td><td>{x.t ? <a href={`tel:${x.t}`}>{x.t}</a> : ''}</td><td>{phHours(x.h)}</td></tr>)}
                   </tbody>
                 </table>
               </div>
@@ -279,6 +299,7 @@ export default function ClinicPage({ k, slug }: { k: DeptKey; slug: string }) {
               <tr><td>이름, 주소, 전화, 개설일, 의사 수</td><td>심평원 병원정보서비스</td><td>{D.FETCHED_AT}</td><td>매주</td></tr>
               <tr><td>진료시간, 교통, 주차</td><td>심평원 의료기관별상세정보서비스</td><td>{hoursFetchedAt(k) || '받는 중'}</td><td>매주</td></tr>
               <tr><td>전문의, 시설, 장비, 전문병원 지정</td><td>심평원 의료기관별상세정보서비스</td><td>{checked ? detailFetchedAt(k) : '받는 중'}</td><td>나눠서 순환</td></tr>
+              {asm && <tr><td>평가 등급</td><td>심평원 병원평가정보서비스</td><td>{asmFetchedAt(k)}</td><td>매주</td></tr>}
               {ph && <tr><td>근처 약국</td><td>국립중앙의료원 전국 약국 정보 조회 서비스</td><td>{pm.fetchedAt}</td><td>매주</td></tr>}
               {f.prices.length > 0 && <tr><td>비급여 금액</td><td>심평원 비급여진료비정보조회서비스</td><td>{np.fetchedAt}</td><td>매월</td></tr>}
             </tbody>

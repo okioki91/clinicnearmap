@@ -63,7 +63,7 @@ for (const DEPT of process.argv.slice(2)) {
     const cy = Math.floor(c.y / 0.005), cx = Math.floor(c.x / 0.005), near = [];
     for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) for (const p of grid.get(`${cy + i}:${cx + j}`) ?? []) {
       const d = dist(c.y, c.x, p.lat, p.lon);
-      if (d <= RADIUS) near.push({ n: p.name, a: p.addr, t: p.tel, d: Math.round(d), h: p.days });
+      if (d <= RADIUS) near.push({ n: p.name, a: p.addr, t: p.tel, d: Math.round(d), h: p.days, y: +p.lat.toFixed(6), x: +p.lon.toFixed(6) });
     }
     near.sort((a, b) => a.d - b.d || a.n.localeCompare(b.n, 'ko'));
     items[c.id] = { total: near.length, list: near.slice(0, MAX) };

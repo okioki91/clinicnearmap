@@ -25,11 +25,16 @@ jobs:
         continue-on-error: true
         env:
           DATA_GO_KR_KEY: ${{ secrets.DATA_GO_KR_KEY }}
+      - name: 심평원 평가 등급 갱신
+        run: node scripts/fetch-asm.mjs eye
+        continue-on-error: true
+        env:
+          DATA_GO_KR_KEY: ${{ secrets.DATA_GO_KR_KEY }}
       - name: 바뀐 데이터 커밋
         run: |
           if git diff --quiet data/ lib/regions.json; then echo "변경 없음"; exit 0; fi
           git config user.name "data-bot"
           git config user.email "data-bot@users.noreply.github.com"
-          git add data/eye.json data/dental.json data/changes-*.json data/slugs-*.json data/pharmacy-*.json lib/regions.json
+          git add data/eye.json data/dental.json data/changes-*.json data/slugs-*.json data/pharmacy-*.json data/asm-*.json lib/regions.json
           git commit -m "data: 심평원 안과·치과 데이터 갱신 $(date +%F)"
           git pull --rebase && git push

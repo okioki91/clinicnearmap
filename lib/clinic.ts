@@ -6,6 +6,8 @@ import changesEye from '../data/changes-eye.json';
 import changesDental from '../data/changes-dental.json';
 import pharmEye from '../data/pharmacy-eye.json';
 import pharmDental from '../data/pharmacy-dental.json';
+import asmEye from '../data/asm-eye.json';
+import asmDental from '../data/asm-dental.json';
 import { OVERRIDES, dept, type Clinic, type DeptKey } from './dept';
 import { hoursChanges } from './hours';
 
@@ -58,9 +60,26 @@ export function changesOf(k: DeptKey, id: string) {
   return rows.sort((a, b) => b.date.localeCompare(a.date));
 }
 
-export type Pharmacy = { n: string; a: string | null; t: string | null; d: number; h: Record<string, string> };
+export type Pharmacy = { n: string; a: string | null; t: string | null; d: number; h: Record<string, string>; y?: number; x?: number };
 type PharmData = { source: string; fetchedAt: string; radius: number; items: Record<string, { total: number; list: Pharmacy[] }> };
 const PHARM: Record<DeptKey, PharmData> = { eye: pharmEye as unknown as PharmData, dental: pharmDental as unknown as PharmData };
 /** 기관 300m 안 약국 (가까운 순). 아직 받지 않았으면 null */
 export const pharmaciesOf = (k: DeptKey, id: string) => PHARM[k].items[id] ?? null;
 export const pharmMeta = (k: DeptKey) => ({ fetchedAt: PHARM[k].fetchedAt, radius: PHARM[k].radius });
+
+/** 심평원 병원평가정보서비스 평가항목. 번호와 이름은 공식 오픈API 활용가이드(2025-02-19판)의 응답 항목 표를 그대로 옮겼다.
+ * 16번(천식)은 '양호한 기관 공개' 방식이라 값(0, 2 등)의 뜻이 가이드에 없어 싣지 않는다. */
+export const ASM_ITEMS: Record<string, string> = {
+  '01': '급성기뇌졸중', '03': '혈액투석', '04': '의료급여정신과', '05': '수술부위 감염예방 항생제', '06': '관상동맥우회술',
+  '07': '급성상기도감염 항생제 처방률', '08': '주사제 처방률', '09': '약품목수', '10': '요양병원', '12': '대장암', '13': '위암',
+  '14': '유방암', '15': '폐암', '17': '만성폐쇄성폐질환', '18': '폐렴', '19': '중환자실', '20': '신생아중환자실',
+  '21': '마취', '22': '정신건강 입원영역', '23': '급성하기도감염 항생제 처방률', '24': '고혈압·당뇨병',
+};
+type AsmData = { source: string; fetchedAt: string; items: Record<string, Record<string, number | string>> };
+const ASM: Record<DeptKey, AsmData> = { eye: asmEye as unknown as AsmData, dental: asmDental as unknown as AsmData };
+/** 이 기관의 평가항목별 등급 (이름표에 있는 항목만). 평가 자료를 아직 받지 않았으면 null, 받았는데 없으면 빈 배열 */
+export const asmOf = (k: DeptKey, id: string) => {
+  if (!ASM[k].fetchedAt) return null;
+  return Object.entries(ASM[k].items[id] ?? {}).filter(([code]) => ASM_ITEMS[code]).sort(([a], [b]) => a.localeCompare(b)).map(([code, grade]) => ({ code, name: ASM_ITEMS[code], grade }));
+};
+export const asmFetchedAt = (k: DeptKey) => ASM[k].fetchedAt;
