@@ -22,7 +22,16 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <body>
         <header className="site">
           <div className="wrap">
-            <Link className="brand" href="/">{SITE_NAME}</Link>
+            <Link className="brand" href="/">
+              <svg aria-hidden="true" viewBox="0 0 64 64" width="34" height="34">
+                <rect width="64" height="64" rx="14" fill="#FF5630" />
+                <circle cx="27.5" cy="27.5" r="15.5" fill="none" stroke="#fff" strokeWidth="6" />
+                <path d="M39.5 39.5L52 52" stroke="#fff" strokeWidth="7.5" strokeLinecap="round" />
+                <rect x="24.25" y="18.5" width="6.5" height="18" rx="1.5" fill="#fff" />
+                <rect x="18.5" y="24.25" width="18" height="6.5" rx="1.5" fill="#fff" />
+              </svg>
+              {SITE_NAME}
+            </Link>
             <nav>
               <Link href="/eye">안과</Link>
               {hasDept('dental') && <Link href="/dental">치과</Link>}
