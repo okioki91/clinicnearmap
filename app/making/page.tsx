@@ -47,14 +47,13 @@ export default function Making() {
       </ol>
 
       <h2>검색엔진과 AI가 정확히 읽도록 한 것</h2>
-      <p>AI 검색은 출처가 분명하고 숫자가 확인되는 문장을 인용합니다. 그래서 페이지를 다음 원칙으로 설계했습니다.</p>
       <ul>
-        <li><strong>첫 문단에 답을 둡니다.</strong> &ldquo;어디에 있는 어떤 기관이고, 언제 문을 열었고, 의사는 몇 명인지&rdquo;를 한 문단으로 씁니다.</li>
-        <li><strong>숫자마다 기준일과 출처를 붙입니다.</strong> 어느 기관의 어떤 자료를 언제 받았는지 페이지 아래 표에 적습니다.</li>
-        <li><strong>표에는 제목을 답니다.</strong> 표만 따로 읽혀도 무엇에 대한 표인지 알 수 있게 합니다.</li>
-        <li><strong>구조화 데이터(schema.org)를 넣습니다.</strong> 의료기관, 진료시간, 자주 묻는 질문, 데이터셋 정보를 기계가 읽는 형식으로도 제공합니다.</li>
-        <li><strong>없는 정보는 없다고 씁니다.</strong> 진료시간을 등록하지 않은 기관은 비워 두지 않고 &ldquo;등록하지 않았습니다&rdquo;라고 적습니다.</li>
-        <li><strong>추천과 순위를 만들지 않습니다.</strong> 목록은 가나다순 또는 거리순이고, 공식 등급은 좋은 것만 고르지 않고 그대로 옮깁니다.</li>
+        <li><strong>첫 문단에 답을 둡니다</strong></li>
+        <li><strong>숫자마다 기준일과 출처를 붙입니다</strong></li>
+        <li><strong>표에는 제목을 답니다</strong></li>
+        <li><strong>구조화 데이터(schema.org)를 넣습니다</strong></li>
+        <li><strong>없는 정보는 없다고 씁니다</strong></li>
+        <li><strong>추천과 순위를 만들지 않습니다</strong></li>
       </ul>
 
       <h2>만든 곳</h2>
