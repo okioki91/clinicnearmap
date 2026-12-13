@@ -1,6 +1,6 @@
 # clinicnearmap
 
-건강보험심사평가원 공공데이터로 만든 지역별 안과 의료기관 목록 사이트 (clinicnearmap.com).
+건강보험심사평가원 공공데이터로 만든 지역별 안과, 치과 의료기관 목록 사이트 (clinicnearmap.com).
 
 - 데이터: `data/eye.json` (심평원 병원정보서비스, 진료과목 코드 12)
 - 갱신: `DATA_GO_KR_KEY=... npm run fetch:eye`, 또는 GitHub Actions `안과 데이터 주간 갱신` (저장소 Secrets에 `DATA_GO_KR_KEY` 필요)
