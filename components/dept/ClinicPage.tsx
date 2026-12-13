@@ -43,7 +43,22 @@ function facts(k: DeptKey, c: Clinic) {
     ? ` ${wkSame ? `평일 ${span(wk[0])}` : wk.length ? '평일은 요일별로 시간이 다르고' : ''}${wkSame ? ', ' : wk.length ? ' ' : ''}토요일은 ${days.sat ? span(days.sat) : '휴진'}, 일요일은 ${days.sun ? span(days.sun) : '휴진'}${josa(days.sun ? '1' : '진', '으로', '으로')} 등록되어 있습니다.`
     : '';
   const s4 = h?.near ? ` 가까운 곳은 ${h.near.name}${h.near.dir ? ` ${h.near.dir}` : ''}${h.near.dist ? `(${h.near.dist})` : ''}입니다.` : '';
-  return { D, h, d, days, hasHours, wk, wkSame, night, mainSdr, openedYear, sido, sggu, prices, areaName, road, summary: s1 + s2 + s3 + s4 };
+  // 아래 영역(심평원 등 공개 자료)에 실린 내용을 한 문장씩 이어 붙인다. 평가 등급은 값 대신 항목 수만 말한다.
+  const more: string[] = [];
+  if (d?.spcl?.length) more.push(`보건복지부가 지정한 ${d.spcl.join(', ')} 전문병원입니다.`);
+  if (d?.top?.list.length) more.push(`최근 1년 동안 많이 진료한 질병은 ${d.top.list.join(', ')}입니다(가나다순).`);
+  if (!hasHours && hoursFetchedAt(k) && !hoursPartial(k)) more.push('진료시간은 심평원에 등록되어 있지 않습니다.');
+  if (d?.fac && (d.fac.beds > 0 || d.fac.op > 0)) more.push(`${[d.fac.beds > 0 ? `병상 ${d.fac.beds}개` : '', d.fac.op > 0 ? `수술실 ${d.fac.op}실` : ''].filter(Boolean).join('와 ')}${d.fac.op > 0 ? '을' : '를'} 갖추고 있습니다.`);
+  if (d?.eq?.length) more.push(`심평원에 신고된 장비는 ${d.eq.slice(0, 3).map((x) => `${x.n} ${x.c}대`).join(', ')}${d.eq.length > 3 ? ` 등 ${d.eq.length}종` : ''}입니다.`);
+  if (prices.length) more.push(`${prices.slice(0, 2).map((x) => x.g.label).join(', ')}${prices.length > 2 ? ` 등 ${prices.length}개 항목` : ''}의 비급여 금액을 공개하고 있습니다.`);
+  const asm = asmOf(k, c.id);
+  if (asm?.length) more.push(`심평원 평가 결과는 ${asm.length}개 항목이 공개되어 있습니다.`);
+  if (h?.near) more.push(s4.trim());
+  if (h?.park && h.park.qty > 0) more.push(`주차는 ${h.park.qty}대까지 할 수 있고 ${h.park.paid ? '유료' : '무료'}입니다.`);
+  const ph = pharmaciesOf(k, c.id);
+  if (ph?.total) more.push(`직선거리 ${pharmMeta(k).radius}m 안에는 약국이 ${ph.total}곳 있습니다.`);
+  const short = s1 + s2 + s3;
+  return { D, h, d, days, hasHours, wk, wkSame, night, mainSdr, openedYear, sido, sggu, prices, areaName, road, short, summary: [short, ...more].join(' ') };
 }
 
 function faqs(k: DeptKey, c: Clinic, f: ReturnType<typeof facts>) {
@@ -72,7 +87,7 @@ export function clinicMetadata(k: DeptKey, slug: string): Metadata {
   const f = facts(k, c);
   return {
     title: `${c.name} (${f.areaName}) 진료시간·위치·전화`,
-    description: f.summary.slice(0, 155),
+    description: f.short.length <= 160 ? f.short : f.short.slice(0, 157) + "…",
     alternates: { canonical: clinicPath(k, c) },
   };
 }
