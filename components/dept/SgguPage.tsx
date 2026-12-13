@@ -6,6 +6,7 @@ import { dept, type DeptKey } from '../../lib/dept';
 import { ClinicTable, Crumbs, JsonLd } from '../ui';
 import { pricesFor, won } from '../../lib/nonpay';
 import { hoursFetchedAt, hoursOf, hoursPartial } from '../../lib/hours';
+import DongFilter from '../DongFilter';
 import HoursFilter from '../HoursFilter';
 import KakaoMap from '../KakaoMap';
 import { Source } from './Hub';
@@ -38,6 +39,9 @@ export default function SgguPage({ k, p }: { k: DeptKey; p: { sido: string; sggu
   const others = sido.sggus.filter((x) => x.hasPage && x.slug !== sggu.slug);
   const path = D.sgguPath(sido, sggu);
   const url = `${SITE_URL}${path}`;
+  const dongAll = new Map<string, number>();
+  for (const x of g.main) dongAll.set(x.dong ?? '기타', (dongAll.get(x.dong ?? '기타') ?? 0) + 1);
+  const dongCards = [...dongAll.entries()].map(([name, count]) => ({ name, count })).sort((a, b) => (a.name === '기타' ? 1 : b.name === '기타' ? -1 : a.name.localeCompare(b.name, 'ko')));
   const csv = `/data/${D.csvName(sido, sggu)}`;
   const hcount = { sat: 0, sun: 0, night: 0, reg: 0 };
   for (const x of [...g.main, ...g.hospital]) { const h = hoursOf(x.id); if (!h) continue; hcount.reg++; if (h.sat) hcount.sat++; if (h.sun) hcount.sun++; if (h.night) hcount.night++; }
@@ -60,6 +64,12 @@ export default function SgguPage({ k, p }: { k: DeptKey; p: { sido: string; sggu
       />
 
       <h2>{sggu.name} {c.main}</h2>
+      {dongCards.length > 1 && (
+        <>
+          <p className="muted">동 이름을 누르면 아래 표에 그 동의 {c.main}만 보입니다. 가나다순입니다.</p>
+          <DongFilter dongs={dongCards} unit={c.name} label={`${sggu.fullName} 동별 ${c.main} 수`} />
+        </>
+      )}
       {withHours && (
         <>
           <p className="muted">
@@ -69,7 +79,7 @@ export default function SgguPage({ k, p }: { k: DeptKey; p: { sido: string; sggu
           <HoursFilter counts={hcount} />
         </>
       )}
-      <div className="hf-scope"><ClinicTable k={k} list={g.main} caption={`${sggu.fullName} ${c.main}`} mapLinked showHours={withHours} /></div>
+      <div className="hf-scope" data-dong-scope=""><ClinicTable k={k} list={g.main} caption={`${sggu.fullName} ${c.main}`} mapLinked showHours={withHours} /></div>
 
       <h2>{sggu.name} {c.hosp}</h2>
       <div className="hf-scope"><ClinicTable k={k} list={g.hospital} caption={`${sggu.fullName} ${c.hospCaption}`} showType mapLinked showHours={withHours} /></div>

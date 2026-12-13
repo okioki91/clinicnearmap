@@ -56,7 +56,7 @@ export function ClinicTable({ list, caption, showType = false, showSggu = false,
         </thead>
         <tbody>
           {list.map((c) => { const h = showHours ? hoursOf(c.id) : null; return (
-            <tr key={c.id} data-row="" data-sat={h?.sat ? '' : undefined} data-sun={h?.sun ? '' : undefined} data-night={h?.night ? '' : undefined}>
+            <tr key={c.id} data-row="" data-dong={c.dong ?? '기타'} data-sat={h?.sat ? '' : undefined} data-sun={h?.sun ? '' : undefined} data-night={h?.night ? '' : undefined}>
               <td>{k && clinicPath(k, c) ? <Link href={clinicPath(k, c)!} prefetch={false}>{c.name}</Link> : homeUrl(c.url) ? <a href={homeUrl(c.url)} rel="nofollow noopener" target="_blank">{c.name}</a> : c.name}</td>
               {showType && <td>{c.type}</td>}
               {showSggu && <td>{c.sggu}</td>}
