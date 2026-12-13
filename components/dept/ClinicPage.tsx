@@ -3,7 +3,7 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { SITE_URL, fmtDate, homeUrl } from '../../lib/data';
 import { dept, type Clinic, type DeptKey } from '../../lib/dept';
-import { changesOf, clinicBySlug, clinicPath, clinicSlugs, detailChecked, detailFetchedAt, detailOf } from '../../lib/clinic';
+import { changesOf, clinicBySlug, clinicPath, clinicSlugs, detailChecked, detailFetchedAt, detailOf, pharmMeta, pharmaciesOf } from '../../lib/clinic';
 import { hoursFetchedAt, hoursRaw } from '../../lib/hours';
 import { npMeta, priceGroups, won } from '../../lib/nonpay';
 import { Crumbs, JsonLd, naverMap } from '../ui';
@@ -48,6 +48,7 @@ function facts(k: DeptKey, c: Clinic) {
 
 function faqs(k: DeptKey, c: Clinic, f: ReturnType<typeof facts>) {
   const out: { q: string; a: string }[] = [];
+  const ph = pharmaciesOf(k, c.id);
   const { days, h, d } = f;
   if (f.hasHours) {
     out.push({ q: `${c.name}${josa(c.name, '은', '는')} 토요일에 진료하나요?`, a: days.sat ? `네. 심평원 등록 기준으로 토요일 ${span(days.sat)}에 진료합니다.` : '심평원 등록 기준으로 토요일 진료시간이 없습니다. 방문 전 기관에 확인하세요.' });
@@ -59,6 +60,7 @@ function faqs(k: DeptKey, c: Clinic, f: ReturnType<typeof facts>) {
   if (h?.near) out.push({ q: `${c.name}에서 가장 가까운 역이나 정류장은 어디인가요?`, a: `${h.near.name}${h.near.dir ? ` ${h.near.dir}` : ''}${h.near.dist ? `에서 ${h.near.dist}` : ''}${h.near.dist ? '입니다' : '입니다'}.` });
   if (h?.park) out.push({ q: `${c.name}에 주차할 수 있나요?`, a: h.park.qty > 0 ? `주차 가능 대수는 ${h.park.qty}대이고 ${h.park.paid ? '유료' : '무료'}로 등록되어 있습니다.${h.park.note ? ` ${h.park.note}` : ''}` : '주차 가능 대수가 0대로 등록되어 있습니다.' });
   if (d?.spcl?.length) out.push({ q: `${c.name}${josa(c.name, '은', '는')} 전문병원인가요?`, a: `네. 보건복지부 지정 전문병원 분야로 ${d.spcl.join(', ')}${josa(d.spcl.at(-1)!, '이', '가')} 등록되어 있습니다.` });
+  if (ph?.list.length) out.push({ q: `${c.name} 근처에 약국이 있나요?`, a: `직선거리 ${pharmMeta(k).radius}m 안에 약국이 ${ph.total}곳 있습니다. 가장 가까운 곳은 ${ph.list[0].n}(${ph.list[0].d}m)입니다.` });
   out.push({ q: `${c.name}의 주소와 전화번호는 무엇인가요?`, a: `주소는 ${c.addr}${c.tel ? `, 전화번호는 ${c.tel}` : ''}입니다.` });
   return out;
 }
@@ -93,6 +95,9 @@ export default function ClinicPage({ k, slug }: { k: DeptKey; slug: string }) {
   const changes = changesOf(k, c.id);
   const checked = detailChecked(k, c.id);
   const np = npMeta(k);
+  const ph = pharmaciesOf(k, c.id);
+  const pm = pharmMeta(k);
+  const phHours = (x: Record<string, string>) => { const wk = ['mon', 'tue', 'wed', 'thu', 'fri'].map((y) => x[y]); const same = wk.every((y) => y && y === wk[0]); return [same ? `평일 ${span(wk[0])}` : wk.some(Boolean) ? '평일 요일별 다름' : null, x.sat ? `토 ${span(x.sat)}` : null, x.sun ? `일 ${span(x.sun)}` : null].filter(Boolean).join(', ') || '미등록'; };
   const crumbs = [{ name: '홈', href: '/' }, { name: cfg.name, href: `/${cfg.slug}` }, ...(sido ? [{ name: sido.name, href: D.sidoPath(sido) }] : []), ...(sido && sggu?.hasPage ? [{ name: sggu.name, href: D.sgguPath(sido, sggu) }] : []), { name: c.name, href: path }];
 
   return (
@@ -223,6 +228,27 @@ export default function ClinicPage({ k, slug }: { k: DeptKey; slug: string }) {
         </section>
       </div>
 
+      {ph && (
+        <section>
+          <h2>근처 약국</h2>
+          {ph.list.length > 0 ? (
+            <>
+              <p>{c.name}에서 직선거리 {pm.radius}m 안에 약국이 {ph.total}곳 있습니다.{ph.total > ph.list.length ? ` 가까운 순으로 ${ph.list.length}곳을 보여 줍니다.` : ' 가까운 순입니다.'}</p>
+              <div className="table-wrap">
+                <table>
+                  <caption>{c.name} 근처 약국 ({pm.fetchedAt} 기준)</caption>
+                  <thead><tr><th scope="col">약국</th><th scope="col">거리</th><th scope="col">주소</th><th scope="col">전화</th><th scope="col">운영시간</th></tr></thead>
+                  <tbody>
+                    {ph.list.map((x) => <tr key={x.n + x.d}><td>{x.n}</td><td>{x.d}m</td><td>{x.a}</td><td>{x.t ? <a href={`tel:${x.t}`}>{x.t}</a> : ''}</td><td>{phHours(x.h)}</td></tr>)}
+                  </tbody>
+                </table>
+              </div>
+              <p className="muted">거리는 좌표로 계산한 직선거리이고 추천 순서가 아닙니다. 운영시간은 약국이 등록한 시간이라 실제와 다를 수 있습니다. 출처: 국립중앙의료원 전국 약국 정보.</p>
+            </>
+          ) : <p className="muted">직선거리 {pm.radius}m 안에 등록된 약국이 없습니다.</p>}
+        </section>
+      )}
+
       {sggu && g && (
         <section>
           <h2>{sggu.name} {cfg.name} 안에서 보면</h2>
@@ -253,6 +279,7 @@ export default function ClinicPage({ k, slug }: { k: DeptKey; slug: string }) {
               <tr><td>이름, 주소, 전화, 개설일, 의사 수</td><td>심평원 병원정보서비스</td><td>{D.FETCHED_AT}</td><td>매주</td></tr>
               <tr><td>진료시간, 교통, 주차</td><td>심평원 의료기관별상세정보서비스</td><td>{hoursFetchedAt(k) || '받는 중'}</td><td>매주</td></tr>
               <tr><td>전문의, 시설, 장비, 전문병원 지정</td><td>심평원 의료기관별상세정보서비스</td><td>{checked ? detailFetchedAt(k) : '받는 중'}</td><td>나눠서 순환</td></tr>
+              {ph && <tr><td>근처 약국</td><td>국립중앙의료원 전국 약국 정보 조회 서비스</td><td>{pm.fetchedAt}</td><td>매주</td></tr>}
               {f.prices.length > 0 && <tr><td>비급여 금액</td><td>심평원 비급여진료비정보조회서비스</td><td>{np.fetchedAt}</td><td>매월</td></tr>}
             </tbody>
           </table>

@@ -4,6 +4,8 @@ import detailEye from '../data/detail-eye.json';
 import detailDental from '../data/detail-dental.json';
 import changesEye from '../data/changes-eye.json';
 import changesDental from '../data/changes-dental.json';
+import pharmEye from '../data/pharmacy-eye.json';
+import pharmDental from '../data/pharmacy-dental.json';
 import { OVERRIDES, dept, type Clinic, type DeptKey } from './dept';
 import { hoursChanges } from './hours';
 
@@ -55,3 +57,10 @@ export function changesOf(k: DeptKey, id: string) {
   ];
   return rows.sort((a, b) => b.date.localeCompare(a.date));
 }
+
+export type Pharmacy = { n: string; a: string | null; t: string | null; d: number; h: Record<string, string> };
+type PharmData = { source: string; fetchedAt: string; radius: number; items: Record<string, { total: number; list: Pharmacy[] }> };
+const PHARM: Record<DeptKey, PharmData> = { eye: pharmEye as unknown as PharmData, dental: pharmDental as unknown as PharmData };
+/** 기관 300m 안 약국 (가까운 순). 아직 받지 않았으면 null */
+export const pharmaciesOf = (k: DeptKey, id: string) => PHARM[k].items[id] ?? null;
+export const pharmMeta = (k: DeptKey) => ({ fetchedAt: PHARM[k].fetchedAt, radius: PHARM[k].radius });
