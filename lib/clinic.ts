@@ -80,6 +80,7 @@ const ASM: Record<DeptKey, AsmData> = { eye: asmEye as unknown as AsmData, denta
 /** 이 기관의 평가항목별 등급 (이름표에 있는 항목만). 평가 자료를 아직 받지 않았으면 null, 받았는데 없으면 빈 배열 */
 export const asmOf = (k: DeptKey, id: string) => {
   if (!ASM[k].fetchedAt) return null;
-  return Object.entries(ASM[k].items[id] ?? {}).filter(([code]) => ASM_ITEMS[code]).sort(([a], [b]) => a.localeCompare(b)).map(([code, grade]) => ({ code, name: ASM_ITEMS[code], grade }));
+  // 운영자 결정(2026-12-13): 1·2등급을 받은 항목만 싣는다. 페이지에 그 사실을 밝힌다.
+  return Object.entries(ASM[k].items[id] ?? {}).filter(([code, g]) => ASM_ITEMS[code] && (g === 1 || g === 2)).sort(([a], [b]) => a.localeCompare(b)).map(([code, grade]) => ({ code, name: ASM_ITEMS[code], grade }));
 };
 export const asmFetchedAt = (k: DeptKey) => ASM[k].fetchedAt;
