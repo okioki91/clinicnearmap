@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
-import { ALL, FETCHED_AT, SITE_URL, SEOUL_CODE, asOfKo, isEyeClinic, year } from '../../../../lib/data';
+import Link from 'next/link';
+import { ALL, FETCHED_AT, MAKER, SITE_URL, SEOUL_CODE, asOfKo, isEyeClinic, year } from '../../../../lib/data';
 import { Crumbs, JsonLd, SourceNote } from '../../../../components/ui';
 
 export const metadata: Metadata = {
@@ -44,8 +45,10 @@ export default function Openings() {
       </div>
       <p className="muted">지금 운영 중인 기관의 개설일을 센 수치라서, 그사이 폐업하거나 이전한 기관은 빠져 있습니다. 이전 개설한 기관은 새 개설일로 잡힐 수 있습니다.</p>
       <SourceNote />
+      <p className="muted">데이터 정리·사이트 설계: <a href={MAKER.url}>{MAKER.label}</a> · <Link href="/making">만든 방법</Link></p>
       <JsonLd data={{
         '@context': 'https://schema.org', '@type': 'Dataset', name: '연도별 안과의원 개설 수 (전국·서울)',
+        publisher: { '@type': 'Organization', '@id': MAKER.id, name: MAKER.name, url: MAKER.url },
         description: '건강보험심사평가원 병원정보서비스의 개설일 기준, 현재 운영 중인 안과의원의 연도별 개설 수',
         url: `${SITE_URL}/eye/stats/openings`, dateModified: FETCHED_AT, inLanguage: 'ko',
         temporalCoverage: `${first}/${last}`, spatialCoverage: '대한민국',

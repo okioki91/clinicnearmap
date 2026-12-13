@@ -41,3 +41,6 @@ export const homeUrl = (u?: string | null): string | undefined => {
   if (!s || !s.includes('.') || /\s/.test(s)) return undefined;
   return /^https?:\/\//i.test(s) ? s : `http://${s.replace(/^\/+/, '')}`;
 };
+
+/** 사이트를 만들고 운영하는 곳. 구조화 데이터의 발행처와 '만든 방법' 페이지에서 쓴다. */
+export const MAKER = { name: 'GEO AI Office', brand: '브랜드픽커', label: '브랜드픽커 | GEO AI Office', url: 'https://geoaioffice.com', id: 'https://geoaioffice.com/#organization' };

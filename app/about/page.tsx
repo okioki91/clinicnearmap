@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import type { Metadata } from 'next';
-import { FETCHED_AT, SOURCE } from '../../lib/data';
+import { FETCHED_AT, MAKER, SOURCE } from '../../lib/data';
 
 export const metadata: Metadata = { title: '데이터 안내', alternates: { canonical: '/about' } };
 
@@ -26,6 +26,11 @@ export default function About() {
         <li><strong>치과병원·병원급</strong>: 치과병원, 그리고 상급종합병원·종합병원·병원 가운데 치과 진료과목이 등록된 곳</li>
         <li><strong>기타</strong>: 보건소, 요양병원, 의원 등 치과 진료과목이 등록된 그 밖의 기관</li>
       </ul>
+      <h2>만든 곳</h2>
+      <p>
+        데이터 정리와 사이트 설계는 <a href={MAKER.url}>{MAKER.label}</a>가 했습니다. 어떤 자료를 어떻게 모으고 페이지로 만들었는지는{' '}
+        <Link href="/making">이 사이트를 만든 방법</Link>에 적어 두었습니다.
+      </p>
       <h2>하지 않는 것</h2>
       <div className="notice">
         <p>이 사이트는 의료기관을 추천하거나 순위를 매기지 않습니다. 목록은 가나다순이며, 후기, 평점, 가격, 시술 효과는 싣지 않습니다.</p>

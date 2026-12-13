@@ -20,6 +20,7 @@ export default function Policy() {
       <p>
         GEO(생성형 AI 검색 최적화) 컨설팅을 하는 <a href="https://geoaioffice.com">GEO AI Office</a>(브랜드픽커)가 만들고 운영합니다.
         공공데이터를 구조화해 검색엔진과 AI가 정확히 읽을 수 있는 페이지를 만드는 방법을 보여 주는 공개 사례이기도 합니다.
+        만든 과정은 <Link href="/making">이 사이트를 만든 방법</Link>에 있습니다.
       </p>
 
       <h2>이해관계</h2>

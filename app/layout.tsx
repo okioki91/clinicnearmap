@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import './globals.css';
-import { SITE_NAME, SITE_URL } from '../lib/data';
+import { MAKER, SITE_NAME, SITE_URL } from '../lib/data';
 import { priceGroups } from '../lib/nonpay';
 import { hasDept } from '../lib/dept';
 
@@ -9,6 +9,9 @@ export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: { default: `${SITE_NAME} | 공공데이터로 보는 우리 동네 병원`, template: `%s | ${SITE_NAME}` },
   description: '건강보험심사평가원 공공데이터로 정리한 지역별 안과·치과 의료기관 목록과 통계. 추천이나 순위 없이 등록 정보만 보여 줍니다.',
+  authors: [{ name: MAKER.label, url: MAKER.url }],
+  creator: MAKER.label,
+  publisher: MAKER.label,
   openGraph: { siteName: SITE_NAME, locale: 'ko_KR', type: 'website' },
   verification: { other: { 'naver-site-verification': 'c984de5883eee905f60aed75a410ba3b74d2d1e8' } },
 };
@@ -34,10 +37,18 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           <div className="wrap" style={{ padding: '20px' }}>
             <p>이 사이트는 건강보험심사평가원 공공데이터(공공누리 제1유형)를 정리한 것으로, 특정 의료기관을 추천하거나 평가하지 않습니다. 의료기관으로부터 비용을 받고 노출하는 정보는 없습니다.</p>
             <p>
-              <Link href="/policy">운영 원칙과 이해관계</Link> · <Link href="/correction">정정 요청</Link>
+              <Link href="/policy">운영 원칙과 이해관계</Link> · <Link href="/correction">정정 요청</Link> · <Link href="/making">이 사이트를 만든 방법</Link>
             </p>
           </div>
         </footer>
+        {/* 모든 페이지 공통: 이 사이트와 발행처를 검색엔진·AI가 읽을 수 있게 밝힌다 */}
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify({
+          '@context': 'https://schema.org',
+          '@graph': [
+            { '@type': 'WebSite', '@id': `${SITE_URL}/#website`, url: SITE_URL, name: SITE_NAME, inLanguage: 'ko', description: '건강보험심사평가원 등 공공데이터로 정리한 지역별 의료기관 정보', publisher: { '@id': MAKER.id }, creator: { '@id': MAKER.id } },
+            { '@type': 'Organization', '@id': MAKER.id, name: MAKER.name, alternateName: [MAKER.brand, MAKER.label], url: MAKER.url, description: 'GEO(생성형 AI 검색 최적화) 컨설팅', knowsAbout: ['GEO', '생성형 AI 검색 최적화', '구조화 데이터', '공공데이터 활용'] },
+          ],
+        }) }} />
       </body>
     </html>
   );
