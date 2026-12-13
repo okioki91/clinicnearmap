@@ -11,14 +11,8 @@ export const metadata: Metadata = {
   alternates: { canonical: '/making' },
 };
 
-const SOURCES: { name: string; org: string; use: string; cycle: string; url?: string }[] = [
-  { name: '병원정보서비스', org: '건강보험심사평가원', use: '기관 이름, 종별, 주소, 전화, 개설일, 의사 수, 좌표', cycle: '매주', url: 'https://www.data.go.kr/data/15001698/openapi.do' },
-  { name: '의료기관별상세정보서비스', org: '건강보험심사평가원', use: '진료시간, 교통, 주차, 전문의 수, 시설, 장비, 전문병원 지정', cycle: '매일 나눠서', url: 'https://www.data.go.kr/data/15001699/openapi.do' },
-  { name: '비급여진료비정보조회서비스', org: '건강보험심사평가원', use: '병원급 기관이 공개한 비급여 항목별 금액', cycle: '매월' },
-  { name: '병원평가정보서비스', org: '건강보험심사평가원', use: '평가항목별 등급', cycle: '매주', url: 'https://www.data.go.kr/data/15094093/openapi.do' },
-  { name: '병원진료정보조회서비스', org: '건강보험심사평가원', use: '의원이 많이 진료한 질병 5개', cycle: '매일 나눠서', url: 'https://www.data.go.kr/data/3039508/openapi.do' },
-  { name: '전국 약국 정보 조회 서비스', org: '국립중앙의료원', use: '기관 300m 안 약국의 이름, 주소, 전화, 운영시간', cycle: '매주' },
-];
+/** 쓰는 공공데이터 종류 수: 병원정보, 의료기관별상세정보, 비급여진료비정보, 병원평가정보, 병원진료정보(이상 심평원), 전국 약국 정보(국립중앙의료원) */
+const SOURCE_COUNT = 6;
 
 export default function Making() {
   const counts = DEPT_KEYS.map((k) => { const D = dept(k); return { name: D.cfg.name, clinics: clinicSlugs(k).length, regions: D.sgguPages().length }; });
@@ -30,7 +24,7 @@ export default function Making() {
       <Crumbs items={[{ name: '홈', href: '/' }, { name: '이 사이트를 만든 방법', href: '/making' }]} />
       <h1>이 사이트를 만든 방법</h1>
       <p className="lead">
-        {SITE_NAME}는 공공기관이 공개한 의료기관 데이터 {SOURCES.length}종을 모아, 기관 상세 페이지 {totalClinics.toLocaleString('ko-KR')}개와
+        {SITE_NAME}는 공공기관이 공개한 의료기관 데이터 {SOURCE_COUNT}종을 모아, 기관 상세 페이지 {totalClinics.toLocaleString('ko-KR')}개와
         지역 페이지 {totalRegions.toLocaleString('ko-KR')}개로 정리한 사이트입니다. <a href={MAKER.url}>{MAKER.label}</a>가 만들고 운영합니다.
       </p>
       <div className="table-wrap">
@@ -43,22 +37,13 @@ export default function Making() {
 
       <h2>어떤 데이터를 쓰나요</h2>
       <p>모두 공공데이터포털(data.go.kr)에서 누구나 신청해 쓸 수 있는 공개 자료입니다. 사람이 손으로 고친 값은 <Link href="/correction">정정 요청</Link>의 반영 기록에 따로 남깁니다.</p>
-      <div className="table-wrap">
-        <table>
-          <caption>사용하는 공공데이터</caption>
-          <thead><tr><th scope="col">데이터</th><th scope="col">제공 기관</th><th scope="col">가져오는 내용</th><th scope="col">갱신</th></tr></thead>
-          <tbody>
-            {SOURCES.map((s) => <tr key={s.name}><td>{s.url ? <a href={s.url} target="_blank" rel="noopener">{s.name}</a> : s.name}</td><td>{s.org}</td><td>{s.use}</td><td>{s.cycle}</td></tr>)}
-          </tbody>
-        </table>
-      </div>
 
       <h2>어떻게 만들었나요</h2>
       <ol>
-        <li><strong>자동 수집.</strong> 정해진 시각에 공공데이터를 다시 받아 옵니다. 받은 날짜는 페이지마다 적습니다.</li>
-        <li><strong>분류.</strong> 공개된 기준으로만 나눕니다. 예를 들어 안과의원은 &lsquo;의원 가운데 이름에 안과를 표시한 곳&rsquo;입니다. 기준은 <Link href="/about">데이터 안내</Link>에 있습니다.</li>
-        <li><strong>페이지 생성.</strong> 요약 문장, 표, 자주 묻는 질문을 모두 데이터에서 자동으로 만듭니다. 사람이 쓴 소개글이나 홍보 문구는 없습니다.</li>
-        <li><strong>변경 기록.</strong> 이름, 주소, 전화, 의사 수, 진료시간이 바뀌면 날짜와 함께 그 기관 페이지에 남깁니다.</li>
+        <li><strong>자동 수집</strong></li>
+        <li><strong>분류</strong></li>
+        <li><strong>페이지 생성</strong></li>
+        <li><strong>변경 기록</strong></li>
       </ol>
 
       <h2>검색엔진과 AI가 정확히 읽도록 한 것</h2>
