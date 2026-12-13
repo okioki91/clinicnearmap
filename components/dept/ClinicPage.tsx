@@ -229,18 +229,22 @@ export default function ClinicPage({ k, slug }: { k: DeptKey; slug: string }) {
         </section>
       </div>
 
-      {asm && asm.length > 0 && (
+      {asm && (
         <section>
-          <h2>심평원 평가에서 1·2등급을 받은 항목</h2>
-          <p>건강보험심사평가원이 공개한 {c.name}의 평가 등급 가운데 1등급과 2등급 항목입니다. 등급은 1등급부터 5등급까지 있고, 심평원 기준으로 1등급이 가장 높은 등급입니다.</p>
-          <div className="table-wrap">
-            <table>
-              <caption>{c.name} 심평원 평가 1·2등급 항목 ({asmFetchedAt(k)} 조회)</caption>
-              <thead><tr><th scope="col">평가항목</th><th scope="col">등급</th></tr></thead>
-              <tbody>{asm.map((x) => <tr key={x.code}><td>{x.name}</td><td>{x.grade}등급</td></tr>)}</tbody>
-            </table>
-          </div>
-          <p className="muted">이 표에는 1·2등급 항목만 싣습니다. 3등급 이하와 등급제외 항목을 포함한 전체 평가 결과, 평가 연도, 세부 지표는 <a href="https://www.hira.or.kr/ra/eval/getDiagEvlList.do?pgmid=HIRAA030004000100" target="_blank" rel="nofollow noopener">심평원 병원평가 페이지</a>에서 볼 수 있습니다. 심평원이 공개한 등급을 옮긴 것이며 이 사이트가 매긴 점수나 순위가 아닙니다. 평가항목은 약 처방 등 특정 영역에 대한 것이라 {cfg.name} 진료 전체의 수준을 뜻하지 않습니다.</p>
+          <h2>심평원 평가 결과</h2>
+          {asm.length > 0 ? (
+            <>
+              <p>건강보험심사평가원이 공개한 {c.name}의 평가항목별 등급입니다. 등급은 1등급부터 5등급까지 있고, 심평원 기준으로 1등급이 가장 높은 등급입니다.</p>
+              <div className="table-wrap">
+                <table>
+                  <caption>{c.name} 심평원 평가 등급 ({asmFetchedAt(k)} 조회)</caption>
+                  <thead><tr><th scope="col">평가항목</th><th scope="col">등급</th></tr></thead>
+                  <tbody>{asm.map((x) => <tr key={x.code}><td>{x.name}</td><td>{typeof x.grade === 'number' ? `${x.grade}등급` : x.grade}</td></tr>)}</tbody>
+                </table>
+              </div>
+              <p className="muted">심평원이 공개한 등급을 그대로 옮긴 것이며, 이 사이트가 매긴 점수나 순위가 아닙니다. 평가항목은 약 처방 등 특정 영역에 대한 것이라 {cfg.name} 진료 전체의 수준을 뜻하지 않습니다. "등급제외"는 심평원이 그 항목의 등급을 매기지 않은 경우입니다. 평가 연도와 세부 지표는 <a href="https://www.hira.or.kr/ra/eval/getDiagEvlList.do?pgmid=HIRAA030004000100" target="_blank" rel="nofollow noopener">심평원 병원평가 페이지</a>에서 볼 수 있습니다.</p>
+            </>
+          ) : <p className="muted">심평원 병원평가정보에 이 기관의 평가 등급이 없습니다. 평가 대상이 아니었거나 공개된 결과가 없는 경우입니다.</p>}
         </section>
       )}
 
@@ -295,7 +299,7 @@ export default function ClinicPage({ k, slug }: { k: DeptKey; slug: string }) {
               <tr><td>이름, 주소, 전화, 개설일, 의사 수</td><td>심평원 병원정보서비스</td><td>{D.FETCHED_AT}</td><td>매주</td></tr>
               <tr><td>진료시간, 교통, 주차</td><td>심평원 의료기관별상세정보서비스</td><td>{hoursFetchedAt(k) || '받는 중'}</td><td>매주</td></tr>
               <tr><td>전문의, 시설, 장비, 전문병원 지정</td><td>심평원 의료기관별상세정보서비스</td><td>{checked ? detailFetchedAt(k) : '받는 중'}</td><td>나눠서 순환</td></tr>
-              {asm && asm.length > 0 && <tr><td>평가 등급 (1·2등급 항목)</td><td>심평원 병원평가정보서비스</td><td>{asmFetchedAt(k)}</td><td>매주</td></tr>}
+              {asm && <tr><td>평가 등급</td><td>심평원 병원평가정보서비스</td><td>{asmFetchedAt(k)}</td><td>매주</td></tr>}
               {ph && <tr><td>근처 약국</td><td>국립중앙의료원 전국 약국 정보 조회 서비스</td><td>{pm.fetchedAt}</td><td>매주</td></tr>}
               {f.prices.length > 0 && <tr><td>비급여 금액</td><td>심평원 비급여진료비정보조회서비스</td><td>{np.fetchedAt}</td><td>매월</td></tr>}
             </tbody>
