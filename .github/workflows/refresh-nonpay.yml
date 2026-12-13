@@ -1,4 +1,4 @@
-name: 안과 비급여 가격 갱신
+name: 비급여 가격 갱신
 on:
   schedule:
     - cron: '0 19 1 * *'   # 매월 1일 오전 4시 (한국 시간)
@@ -7,20 +7,24 @@ permissions:
   contents: write
 jobs:
   refresh:
+    strategy:
+      fail-fast: false
+      matrix:
+        dept: [eye, dental]
     runs-on: ubuntu-latest
     timeout-minutes: 350
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with: { node-version: 22 }
-      - run: node scripts/fetch-nonpay.mjs
+      - run: node scripts/fetch-nonpay.mjs ${{ matrix.dept }}
         env:
           DATA_GO_KR_KEY: ${{ secrets.DATA_GO_KR_KEY }}
       - name: 바뀐 데이터 커밋
         run: |
-          git add data/nonpay.json
+          git add data/nonpay*.json
           if git diff --cached --quiet; then echo "변경 없음"; exit 0; fi
           git config user.name "data-bot"
           git config user.email "data-bot@users.noreply.github.com"
-          git commit -m "data: 안과 비급여 가격 갱신 $(date +%F)"
-          git pull --rebase && git push
+          git commit -m "data: ${{ matrix.dept }} 비급여 가격 갱신 $(date +%F)"
+          for i in 1 2 3; do git pull --rebase && git push && break; sleep 5; done

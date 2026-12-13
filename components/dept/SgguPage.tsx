@@ -5,7 +5,7 @@ import { SITE_URL, homeUrl, year } from '../../lib/data';
 import { dept, type DeptKey } from '../../lib/dept';
 import { ClinicTable, Crumbs, JsonLd } from '../ui';
 import { pricesFor, won } from '../../lib/nonpay';
-import { HOURS_FETCHED_AT, hoursOf } from '../../lib/hours';
+import { hoursFetchedAt, hoursOf, hoursPartial } from '../../lib/hours';
 import HoursFilter from '../HoursFilter';
 import KakaoMap from '../KakaoMap';
 import { Source } from './Hub';
@@ -42,7 +42,7 @@ export default function SgguPage({ k, p }: { k: DeptKey; p: { sido: string; sggu
   const hcount = { sat: 0, sun: 0, night: 0, reg: 0 };
   for (const x of [...g.main, ...g.hospital]) { const h = hoursOf(x.id); if (!h) continue; hcount.reg++; if (h.sat) hcount.sat++; if (h.sun) hcount.sun++; if (h.night) hcount.night++; }
   const withHours = hcount.reg > 0;
-  const prices = k === 'eye' ? pricesFor(new Set(g.hospital.map((x) => x.id))) : [];
+  const prices = pricesFor(k, new Set(g.hospital.map((x) => x.id)));
 
   return (
     <>
@@ -64,7 +64,7 @@ export default function SgguPage({ k, p }: { k: DeptKey; p: { sido: string; sggu
         <>
           <p className="muted">
             진료시간 정보가 있는 곳은 {c.main}과 {c.hosp} {g.main.length + g.hospital.length}곳 중 {hcount.reg}곳이며, 이 가운데 토요일 진료 {hcount.sat}곳, 일요일 진료 {hcount.sun}곳,
-            평일 19시 이후 진료 {hcount.night}곳입니다 ({HOURS_FETCHED_AT} 기준). 일요일 표시가 없으면 일요일 휴진이고, *는 요일마다 끝나는 시간이 다르다는 뜻이고, (업)은 심평원에 등록되지 않아 운영자가 직접 확인해 추가한 시간입니다. 등록하지 않은 기관은 걸러 볼 때 빠지니 전화로 확인하세요.
+            평일 19시 이후 진료 {hcount.night}곳입니다 ({hoursFetchedAt(k)} 기준). 일요일 표시가 없으면 일요일 휴진이고, *는 요일마다 끝나는 시간이 다르다는 뜻이고, (업)은 심평원에 등록되지 않아 운영자가 직접 확인해 추가한 시간입니다. 등록하지 않은 기관은 걸러 볼 때 빠지니 전화로 확인하세요.{hoursPartial(k) ? ' 진료시간은 기관이 많아 며칠에 걸쳐 나눠 받고 있어 아직 일부만 반영되었습니다.' : ''}
           </p>
           <HoursFilter counts={hcount} />
         </>
@@ -76,16 +76,16 @@ export default function SgguPage({ k, p }: { k: DeptKey; p: { sido: string; sggu
 
       {prices.length > 0 && (
         <>
-          <h3>병원급 안과 비급여 금액</h3>
-          <p className="muted">위 병원급 의료기관이 건강보험심사평가원에 공개한 금액입니다. 안과의원(의원급) 금액은 공개 자료에 없습니다.</p>
+          <h3>{c.hosp} 비급여 금액</h3>
+          <p className="muted">위 {c.hosp}이 건강보험심사평가원에 공개한 금액입니다. {c.main}(의원급) 금액은 공개 자료에 없습니다.</p>
           <div className="table-wrap">
             <table>
-              <caption>{sggu.fullName} 병원급 안과 비급여 금액</caption>
+              <caption>{sggu.fullName} {c.hosp} 비급여 금액</caption>
               <thead><tr><th>항목</th><th>기관명</th><th>금액</th></tr></thead>
               <tbody>
                 {prices.flatMap((pg) => pg.rows.map((r) => (
                   <tr key={pg.key + r.clinic.id}>
-                    <td><Link href={`/eye/price/${pg.key}`}>{pg.label}</Link></td>
+                    <td><Link href={`/${c.slug}/price/${pg.key}`}>{pg.label}</Link></td>
                     <td>{r.clinic.name}</td>
                     <td>{r.min === r.max ? won(r.min) : `${won(r.min)} ~ ${won(r.max)}`}</td>
                   </tr>

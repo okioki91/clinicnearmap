@@ -1,8 +1,17 @@
 import raw from '../data/hours.json';
+import dentalRaw from '../data/hours-dental.json';
 import manualRaw from '../data/hours-manual.json';
 
 type H = { days: Record<string, string>; lunch?: string; sun?: string; holi?: string; rcvWeek?: string; rcvSat?: string };
-const data = raw as { source: string; fetchedAt: string; targets: number; registered: number; items: Record<string, H> };
+type HData = { source: string; fetchedAt: string; targets: number; registered: number; items: Record<string, H> };
+const eyeData = raw as HData;
+const dentalData = dentalRaw as unknown as HData;
+/** 진료과별 파일을 하나로 합쳐 기관 id로 찾는다 */
+const data: HData = { ...eyeData, registered: eyeData.registered + dentalData.registered, items: { ...dentalData.items, ...eyeData.items } };
+const meta = (k: 'eye' | 'dental') => (k === 'eye' ? eyeData : dentalData) as HData & { checked?: number };
+/** 아직 한 바퀴를 다 돌지 못했으면 true (치과처럼 기관이 많아 나눠 받는 경우) */
+export const hoursPartial = (k: 'eye' | 'dental') => { const m = meta(k); return m.checked !== undefined && m.checked < m.targets; };
+export const hoursFetchedAt = (k: 'eye' | 'dental') => (k === 'eye' ? eyeData : dentalData).fetchedAt;
 
 type Manual = H & { name: string; source: string; checked: string };
 const manual = (manualRaw as unknown as { items: Record<string, Manual> }).items;

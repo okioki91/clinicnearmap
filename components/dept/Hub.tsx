@@ -4,6 +4,7 @@ import { notFound } from 'next/navigation';
 import { SITE_URL } from '../../lib/data';
 import { dept, hasDept, type Clinic, type DeptKey } from '../../lib/dept';
 import { Crumbs, JsonLd } from '../ui';
+import { priceGroups } from '../../lib/nonpay';
 
 export function hubMetadata(k: DeptKey): Metadata {
   const D = dept(k); const n = D.cfg.name;
@@ -57,6 +58,7 @@ export default function Hub({ k }: { k: DeptKey }) {
         </table>
       </div>
       <p className="muted">{c.main}은 {c.mainDef}입니다. {c.hospCol}은 {c.hospDef}입니다.</p>
+      {priceGroups(k).length > 0 && <p><Link href={`/${c.slug}/price`}>{c.name} 비급여 진료비 보기 →</Link></p>}
       <Source k={k} />
       <JsonLd data={{
         '@context': 'https://schema.org', '@type': 'Dataset', name: `시도별 ${c.name} 의료기관 수`,

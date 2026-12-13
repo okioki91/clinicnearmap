@@ -1,6 +1,6 @@
 // 심평원 비급여진료비정보조회서비스에서 안과 관련 비급여 가격을 받아 data/nonpay.json 으로 저장한다.
-// 대상: data/eye.json 의 병원급(상급종합·종합병원·병원). 2026년 현재 이 API에는 의원급 가격이 없다.
-// 사용: DATA_GO_KR_KEY=... node scripts/fetch-nonpay.mjs
+// 대상: 진료과 데이터의 병원급(상급종합·종합병원·병원, 치과는 치과병원 포함). 2026년 현재 이 API에는 의원급 가격이 없다.
+// 사용: DATA_GO_KR_KEY=... node scripts/fetch-nonpay.mjs eye|dental
 import { readFile, writeFile } from 'node:fs/promises';
 
 const KEY = process.env.DATA_GO_KR_KEY;
@@ -8,8 +8,9 @@ if (!KEY) { console.error('DATA_GO_KR_KEY 환경변수가 필요합니다.'); pr
 const BASE = 'https://apis.data.go.kr/B551182/nonPaymentDamtInfoService';
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
-/** 안과 관련 항목 묶음. 코드는 비급여코드(npayCd) 또는 소분류(npaySdivCd) */
-const GROUPS = [
+/** 진료과별 항목 묶음. 코드는 비급여코드(npayCd) 또는 소분류(npaySdivCd) */
+const ALL_GROUPS = {
+ eye: [
   { key: 'lasik', label: '라식', codes: ['2Z9610001'] },
   { key: 'lasek', label: '라섹', codes: ['2Z9620001'] },
   { key: 'premium-iol', label: '다초점·난시교정 인공수정체(조절성 인공수정체)', codes: ['1992A080'] },
@@ -21,7 +22,23 @@ const GROUPS = [
   { key: 'tear-lipid', label: '눈물 지질층 두께 측정', codes: ['EZ7990000'] },
   { key: 'eye-ultrasound', label: '안구 초음파', codes: ['EB4110001'] },
   { key: 'serum-drops', label: '자가혈청 안약', codes: ['SZ6660000'] },
-];
+ ],
+ dental: [
+  { key: 'implant', label: '치과 임플란트(1치당)', codes: ['1180Z010'] },
+  { key: 'crown', label: '크라운', codes: ['1180Z020'] },
+  { key: 'inlay', label: '인레이', codes: ['1100Z010'] },
+  { key: 'onlay', label: '온레이', codes: ['1100Z020'] },
+  { key: 'resin', label: '광중합형 복합레진 충전', codes: ['1100Z030'] },
+  { key: 'scaling', label: '치석제거(스케일링)', codes: ['1100Z040'] },
+  { key: 'post-core', label: '포스트 코어', codes: ['1100Z070'] },
+  { key: 'tooth-transplant', label: '자가치아 이식술', codes: ['1100Z050'] },
+ ],
+};
+const DEPT = process.argv[2] ?? 'eye';
+const GROUPS = ALL_GROUPS[DEPT];
+if (!GROUPS) { console.error('진료과를 지정하세요: eye, dental'); process.exit(1); }
+const OUT = DEPT === 'eye' ? 'data/nonpay.json' : `data/nonpay-${DEPT}.json`;
+const TARGET_TYPES = DEPT === 'dental' ? ['상급종합', '종합병원', '병원', '치과병원'] : ['상급종합', '종합병원', '병원'];
 
 async function call(op, params, timeoutMs = 60000) {
   const qs = new URLSearchParams({ _type: 'json', ...params }).toString();
@@ -59,11 +76,11 @@ for (const c of codes) {
   const g = GROUPS.find((g) => g.codes.includes(String(c.npayCd)) || g.codes.includes(String(c.npaySdivCd)));
   if (g) groupOf.set(String(c.npayCd), g.key);
 }
-console.log(`안과 관련 항목코드 ${groupOf.size}개`);
+console.log(`${DEPT} 관련 항목코드 ${groupOf.size}개`);
 
 // 2) 병원급 기관별 상세
-const eye = JSON.parse(await readFile('data/eye.json', 'utf8'));
-const targets = eye.items.filter((c) => ['상급종합', '종합병원', '병원'].includes(c.type));
+const src = JSON.parse(await readFile(`data/${DEPT}.json`, 'utf8'));
+const targets = src.items.filter((c) => TARGET_TYPES.includes(c.type));
 const hospitals = {}; const failed = []; const skipped = [];
 const BUDGET_MS = Number(process.env.TIME_BUDGET_MIN ?? 320) * 60e3; // API가 느릴 때 시간 안에 받은 것까지만 저장
 const started = Date.now();
@@ -87,12 +104,12 @@ async function worker() {
 }
 await Promise.all(Array.from({ length: 4 }, worker));
 // 이번에 못 받은 기관은 지난번 값을 유지
-const prev = await readFile('data/nonpay.json', 'utf8').then(JSON.parse).catch(() => null);
+const prev = await readFile(OUT, 'utf8').then(JSON.parse).catch(() => null);
 for (const id of [...failed, ...skipped]) if (prev?.hospitals?.[id]) hospitals[id] = prev.hospitals[id];
 if (failed.length > (targets.length - skipped.length) * 0.1) throw new Error(`실패가 너무 많습니다 (${failed.length}/${targets.length})`);
 
 const fetchedAt = new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 10);
-await writeFile('data/nonpay.json', JSON.stringify({
+await writeFile(OUT, JSON.stringify({
   source: '건강보험심사평가원 비급여진료비정보조회서비스',
   fetchedAt, targets: targets.length, failed, skipped,
   groups: GROUPS.map(({ key, label }) => ({ key, label })),

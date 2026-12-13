@@ -1,6 +1,7 @@
 // 심평원 의료기관별상세정보서비스(getDtlInfo2.8)에서 진료시간을 받아 data/hours.json 으로 저장한다.
-// 대상: data/eye.json 의 안과의원과 병원급. 기관이 진료시간을 등록하지 않았으면 빈 값이 온다.
-// 사용: DATA_GO_KR_KEY=... node scripts/fetch-hours.mjs
+// 대상: 진료과 데이터의 주력 의원(안과의원·치과의원)과 병원급. 기관이 진료시간을 등록하지 않았으면 빈 값이 온다.
+// 기관이 많으면 한 번에 다 못 받으므로, 시간 예산 안에서 cursor 위치부터 이어서 받고 다음 실행 때 이어 간다.
+// 사용: DATA_GO_KR_KEY=... node scripts/fetch-hours.mjs eye|dental
 import { readFile, writeFile } from 'node:fs/promises';
 
 const KEY = process.env.DATA_GO_KR_KEY;
@@ -53,12 +54,21 @@ function compact(it) {
   return Object.keys(days).length || out.lunch || out.rcvWeek ? out : null;
 }
 
-const eye = JSON.parse(await readFile('data/eye.json', 'utf8'));
-const targets = eye.items.filter((c) => (c.type === '의원' && c.name.includes('안과')) || ['상급종합', '종합병원', '병원'].includes(c.type));
-const prev = await readFile('data/hours.json', 'utf8').then(JSON.parse).catch(() => null);
+const DEPT = process.argv[2] ?? 'eye';
+const OUT = DEPT === 'eye' ? 'data/hours.json' : `data/hours-${DEPT}.json`;
+const isTarget = {
+  eye: (c) => (c.type === '의원' && c.name.includes('안과')) || ['상급종합', '종합병원', '병원'].includes(c.type),
+  dental: (c) => ['치과의원', '치과병원', '상급종합', '종합병원', '병원'].includes(c.type),
+}[DEPT];
+if (!isTarget) { console.error('진료과를 지정하세요: eye, dental'); process.exit(1); }
+const src = JSON.parse(await readFile(`data/${DEPT}.json`, 'utf8'));
+const all = src.items.filter(isTarget).sort((a, b) => a.id.localeCompare(b.id));
+const prev = await readFile(OUT, 'utf8').then(JSON.parse).catch(() => null);
+const start = (prev?.cursor ?? 0) % Math.max(all.length, 1);
+const targets = [...all.slice(start), ...all.slice(0, start)]; // 지난번에 멈춘 곳부터
 const BUDGET_MS = Number(process.env.TIME_BUDGET_MIN ?? 320) * 60e3;
 const started = Date.now();
-const items = {}; const failed = []; const skipped = []; let none = 0; let next = 0;
+const items = {}; const failed = []; const skipped = []; const noneIds = []; let none = 0; let next = 0;
 
 async function worker() {
   while (next < targets.length) {
@@ -67,17 +77,23 @@ async function worker() {
     const r = await get(c.id);
     if (!r) { failed.push(c.id); continue; }
     const h = compact(r.item);
-    if (h) items[c.id] = h; else none++;
+    if (h) items[c.id] = h; else { none++; noneIds.push(c.id); }
     if (next % 50 === 0) console.log(`${next}/${targets.length} (등록 ${Object.keys(items).length}, 미등록 ${none}, 실패 ${failed.length})`);
   }
 }
-await Promise.all(Array.from({ length: 4 }, worker));
+await Promise.all(Array.from({ length: Number(process.env.WORKERS ?? 4) }, worker));
 for (const id of [...failed, ...skipped]) if (prev?.items?.[id]) items[id] = prev.items[id];
-if (failed.length > (targets.length - skipped.length) * 0.1) throw new Error(`실패가 너무 많습니다 (${failed.length}/${targets.length})`);
+const done = targets.length - skipped.length;
+const cursor = (start + done) % Math.max(all.length, 1);
+const valid = new Set(all.map((c) => c.id));
+for (const id of Object.keys(items)) if (!valid.has(id)) delete items[id];
+if (done > 0 && failed.length > done * 0.1) throw new Error(`실패가 너무 많습니다 (${failed.length}/${targets.length})`);
 
 const fetchedAt = new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 10);
-await writeFile('data/hours.json', JSON.stringify({
+const checked = new Set([...(prev?.checkedIds ?? []), ...Object.keys(items), ...noneIds].filter((id) => valid.has(id)));
+await writeFile(OUT, JSON.stringify({
   source: '건강보험심사평가원 의료기관별상세정보서비스', fetchedAt,
-  targets: targets.length, registered: Object.keys(items).length, failed: failed.length, skipped: skipped.length, items,
+  targets: all.length, checked: checked.size, registered: Object.keys(items).length, failed: failed.length, skipped: skipped.length, cursor,
+  items, checkedIds: [...checked],
 }) + '\n');
 console.log(`저장: 대상 ${targets.length}곳, 진료시간 등록 ${Object.keys(items).length}곳, 미등록 ${none}곳, 실패 ${failed.length}곳, 건너뜀 ${skipped.length}곳`);

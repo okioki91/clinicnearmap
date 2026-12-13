@@ -1,5 +1,6 @@
-import raw from '../data/nonpay.json';
-import { ALL, sidos, sgguPages, sgguPath, type Clinic } from './data';
+import eyeRaw from '../data/nonpay.json';
+import dentalRaw from '../data/nonpay-dental.json';
+import { dept, type Clinic, type DeptKey } from './dept';
 
 export type NpItem = { g: string; code: string; name: string; amt: number; from: string };
 type NpData = {
@@ -7,11 +8,8 @@ type NpData = {
   groups: { key: string; label: string }[];
   hospitals: Record<string, { url: string | null; items: NpItem[] }>;
 };
-const data = raw as NpData;
-
-export const NP_SOURCE = data.source;
-export const NP_FETCHED_AT = data.fetchedAt;
-export const NP_TARGETS = data.targets;
+const RAW: Record<DeptKey, NpData> = { eye: eyeRaw as NpData, dental: dentalRaw as unknown as NpData };
+export const npMeta = (k: DeptKey) => ({ source: RAW[k].source, fetchedAt: RAW[k].fetchedAt, targets: RAW[k].targets });
 export const HIRA_NPAY_URL = 'https://www.hira.or.kr/re/diag/getNpayInfoList.do?pgmid=HIRAA030009000000';
 
 /** 심평원 비급여 항목코드상의 공식 분류명 (getNonPaymentItemCodeList2 기준) */
@@ -27,6 +25,14 @@ const OFFICIAL: Record<string, { code: string; name: string }> = {
   'tear-lipid': { code: 'EZ7990000', name: '기능 검사료(시기능검사) / 간섭에 의한 눈물 지질층 두께 측정' },
   'eye-ultrasound': { code: 'EB4110001', name: '초음파검사료(진단초음파) / 두경부-안 초음파 / 안구' },
   'serum-drops': { code: 'SZ6660000', name: '처치 및 수술료(감각기) / 안약치료 / 자가혈청' },
+  implant: { code: '1180Z010', name: '치과의 보철료 / 치과임플란트(1치당)' },
+  crown: { code: '1180Z020', name: '치과의 보철료 / 크라운' },
+  inlay: { code: '1100Z010', name: '치과 처치·수술료 / 인레이(Inlay) 및 온레이(Onlay) 간접충전(금 등을 사용한 충전치료) - 인레이' },
+  onlay: { code: '1100Z020', name: '치과 처치·수술료 / 인레이(Inlay) 및 온레이(Onlay) 간접충전(금 등을 사용한 충전치료) - 온레이' },
+  resin: { code: '1100Z030', name: '치과 처치·수술료 / 광중합형 복합레진 충전' },
+  scaling: { code: '1100Z040', name: '치과 처치·수술료 / 치석제거' },
+  'post-core': { code: '1100Z070', name: '치과 처치·수술료 / 보철물 장착을 위한 전단계로 실시하는 Post Core' },
+  'tooth-transplant': { code: '1100Z050', name: '치과 처치·수술료 / 자가치아 이식술' },
 };
 
 const MSD = 'MSD 매뉴얼 일반인용';
@@ -53,11 +59,12 @@ const median = (xs: number[]) => {
 export const statOf = (rows: PriceRow[]): Stat | null =>
   rows.length ? { n: rows.length, min: Math.min(...rows.map((r) => r.min)), median: median(rows.map((r) => r.min)), max: Math.max(...rows.map((r) => r.max)) } : null;
 
-const byId = new Map(ALL.map((c) => [c.id, c]));
-let cache: PriceGroup[] | null = null;
-export function priceGroups(): PriceGroup[] {
-  if (cache) return cache;
-  cache = data.groups.map(({ key, label }) => {
+const cache = new Map<DeptKey, PriceGroup[]>();
+export function priceGroups(k: DeptKey = 'eye'): PriceGroup[] {
+  if (cache.has(k)) return cache.get(k)!;
+  const data = RAW[k];
+  const byId = new Map(dept(k).ALL.map((c) => [c.id, c]));
+  const out = data.groups.map(({ key, label }) => {
     const rows: PriceRow[] = [];
     for (const [id, h] of Object.entries(data.hospitals)) {
       const clinic = byId.get(id); if (!clinic) continue;
@@ -69,21 +76,23 @@ export function priceGroups(): PriceGroup[] {
     rows.sort((a, b) => a.clinic.sidoCode.localeCompare(b.clinic.sidoCode) || a.clinic.name.localeCompare(b.clinic.name, 'ko'));
     return { key, label, official: OFFICIAL[key], info: INFO[key], rows, stat: statOf(rows) };
   }).filter((g) => g.rows.length > 0);
-  return cache;
+  cache.set(k, out);
+  return out;
 }
-export const priceGroup = (key: string) => priceGroups().find((g) => g.key === key);
+export const priceGroup = (k: DeptKey, key: string) => priceGroups(k).find((g) => g.key === key);
 
 /** 시군구 페이지가 있으면 그 경로, 없으면 시도 경로 */
-export function areaHref(c: Clinic) {
-  const s = sidos().find((x) => x.code === c.sidoCode);
-  if (!s) return '/eye';
-  const p = sgguPages().find((x) => x.sido.code === c.sidoCode && x.sggu.code === c.sgguCode);
-  return p ? sgguPath(p.sido, p.sggu) : `/eye/${s.slug}`;
+export function areaHref(k: DeptKey, c: Clinic) {
+  const D = dept(k);
+  const s = D.sidos().find((x) => x.code === c.sidoCode);
+  if (!s) return `/${D.cfg.slug}`;
+  const p = D.sgguPages().find((x) => x.sido.code === c.sidoCode && x.sggu.code === c.sgguCode);
+  return p ? D.sgguPath(p.sido, p.sggu) : D.sidoPath(s);
 }
 
 /** 특정 기관 목록(시군구 등)에 걸린 비급여 가격 */
-export const pricesFor = (ids: Set<string>) =>
-  priceGroups().map((g) => ({ ...g, rows: g.rows.filter((r) => ids.has(r.clinic.id)) })).filter((g) => g.rows.length > 0);
+export const pricesFor = (k: DeptKey, ids: Set<string>) =>
+  priceGroups(k).map((g) => ({ ...g, rows: g.rows.filter((r) => ids.has(r.clinic.id)) })).filter((g) => g.rows.length > 0);
 
 export const won = (n: number) => `${n.toLocaleString('ko-KR')}원`;
 export const fmtFrom = (d: string) => (d.length === 8 ? `${d.slice(0, 4)}-${d.slice(4, 6)}-${d.slice(6)}` : d);
