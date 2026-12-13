@@ -1,15 +1,20 @@
-import slugsEye from '../data/slugs-eye.json';
-import slugsDental from '../data/slugs-dental.json';
-import detailEye from '../data/detail-eye.json';
-import detailDental from '../data/detail-dental.json';
 import changesEye from '../data/changes-eye.json';
 import changesDental from '../data/changes-dental.json';
-import pharmEye from '../data/pharmacy-eye.json';
-import pharmDental from '../data/pharmacy-dental.json';
-import asmEye from '../data/asm-eye.json';
-import asmDental from '../data/asm-dental.json';
 import { OVERRIDES, dept, type Clinic, type DeptKey } from './dept';
 import { hoursChanges } from './hours';
+
+// 큰 JSON은 import 하면 타입 검사기가 내용을 통째로 분석해 빌드가 10분 넘게 걸린다. require 로 불러 형태만 아래에서 지정한다.
+/* eslint-disable @typescript-eslint/no-require-imports */
+const slugsEye: unknown = require('../data/slugs-eye.json');
+const slugsDental: unknown = require('../data/slugs-dental.json');
+const detailEye: unknown = require('../data/detail-eye.json');
+const detailDental: unknown = require('../data/detail-dental.json');
+const pharmAll: unknown = require('../data/pharmacy.json');
+const pharmEye: unknown = require('../data/pharmacy-eye.json');
+const pharmDental: unknown = require('../data/pharmacy-dental.json');
+const asmEye: unknown = require('../data/asm-eye.json');
+const asmDental: unknown = require('../data/asm-dental.json');
+/* eslint-enable @typescript-eslint/no-require-imports */
 
 export type Detail = {
   sdr?: { n: string; c: number }[];
@@ -25,7 +30,7 @@ const DETAIL: Record<DeptKey, DetailData> = { eye: detailEye as unknown as Detai
 const CHANGES: Record<DeptKey, Change[]> = { eye: (changesEye as { items: Change[] }).items, dental: (changesDental as { items: Change[] }).items };
 
 /** 상세 페이지 경로(app/<과>/clinic)가 만들어진 진료과 */
-export const HAS_CLINIC_PAGES: DeptKey[] = ['eye'];
+export const HAS_CLINIC_PAGES: DeptKey[] = ['eye', 'dental'];
 /** 상세 페이지가 있는 기관이면 그 주소 */
 export const clinicPath = (k: DeptKey, c: Clinic) => (HAS_CLINIC_PAGES.includes(k) && SLUGS[k][c.id] ? `/${dept(k).cfg.slug}/clinic/${SLUGS[k][c.id]}` : undefined);
 
@@ -61,11 +66,17 @@ export function changesOf(k: DeptKey, id: string) {
 }
 
 export type Pharmacy = { n: string; a: string | null; t: string | null; d: number; h: Record<string, string>; y?: number; x?: number };
-type PharmData = { source: string; fetchedAt: string; radius: number; items: Record<string, { total: number; list: Pharmacy[] }> };
+type PharmShared = { fetchedAt: string; radius: number; ph: Record<string, Omit<Pharmacy, 'd'>> };
+type PharmData = { items: Record<string, { total: number; list: [string, number][] }> };
+const PHARM_ALL = pharmAll as unknown as PharmShared;
 const PHARM: Record<DeptKey, PharmData> = { eye: pharmEye as unknown as PharmData, dental: pharmDental as unknown as PharmData };
 /** 기관 300m 안 약국 (가까운 순). 아직 받지 않았으면 null */
-export const pharmaciesOf = (k: DeptKey, id: string) => PHARM[k].items[id] ?? null;
-export const pharmMeta = (k: DeptKey) => ({ fetchedAt: PHARM[k].fetchedAt, radius: PHARM[k].radius });
+export const pharmaciesOf = (k: DeptKey, id: string): { total: number; list: Pharmacy[] } | null => {
+  const v = PHARM[k].items[id];
+  if (!v) return null;
+  return { total: v.total, list: v.list.filter(([pid]) => PHARM_ALL.ph[pid]).map(([pid, d]) => ({ ...PHARM_ALL.ph[pid], d })) };
+};
+export const pharmMeta = (_k: DeptKey) => ({ fetchedAt: PHARM_ALL.fetchedAt, radius: PHARM_ALL.radius });
 
 /** 심평원 병원평가정보서비스 평가항목. 번호와 이름은 공식 오픈API 활용가이드(2025-02-19판)의 응답 항목 표를 그대로 옮겼다.
  * 16번(천식)은 '양호한 기관 공개' 방식이라 값(0, 2 등)의 뜻이 가이드에 없어 싣지 않는다. */

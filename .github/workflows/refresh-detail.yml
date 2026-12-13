@@ -10,7 +10,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        dept: [eye]
+        dept: [eye, dental]
     runs-on: ubuntu-latest
     timeout-minutes: 350
     steps:
@@ -20,7 +20,7 @@ jobs:
       - run: node scripts/fetch-detail.mjs ${{ matrix.dept }}
         env:
           DATA_GO_KR_KEY: ${{ secrets.DATA_GO_KR_KEY }}
-          TIME_BUDGET_MIN: '120'
+          TIME_BUDGET_MIN: '300'
       - name: 바뀐 데이터 커밋
         run: |
           git add data/detail-*.json

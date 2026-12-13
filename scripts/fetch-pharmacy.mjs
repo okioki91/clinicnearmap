@@ -1,5 +1,6 @@
 // 국립중앙의료원 전국 약국 정보 조회 서비스에서 전국 약국을 받아, 상세 페이지가 있는 기관마다
-// 300m 안의 약국을 가까운 순으로 최대 5곳 골라 data/pharmacy-<dept>.json 으로 저장한다.
+// 300m 안의 약국을 가까운 순으로 최대 5곳 골라 data/pharmacy-<dept>.json (기관별 [약국 id, 거리]) 으로 저장한다.
+// 약국 자체 정보는 여러 기관이 함께 쓰므로 data/pharmacy.json 한 곳에만 둔다.
 // 사용: DATA_GO_KR_KEY=... node scripts/fetch-pharmacy.mjs eye dental
 import { readFile, writeFile } from 'node:fs/promises';
 
@@ -52,6 +53,7 @@ const dist = (aLat, aLon, bLat, bLon) => {
 };
 const today = new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 10);
 
+const usedNow = new Set();
 for (const DEPT of process.argv.slice(2)) {
   const slugs = JSON.parse(await readFile(`data/slugs-${DEPT}.json`, 'utf8'));
   const src = JSON.parse(await readFile(`data/${DEPT}.json`, 'utf8'));
@@ -63,12 +65,29 @@ for (const DEPT of process.argv.slice(2)) {
     const cy = Math.floor(c.y / 0.005), cx = Math.floor(c.x / 0.005), near = [];
     for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) for (const p of grid.get(`${cy + i}:${cx + j}`) ?? []) {
       const d = dist(c.y, c.x, p.lat, p.lon);
-      if (d <= RADIUS) near.push({ n: p.name, a: p.addr, t: p.tel, d: Math.round(d), h: p.days, y: +p.lat.toFixed(6), x: +p.lon.toFixed(6) });
+      if (d <= RADIUS) near.push({ p, d: Math.round(d) });
     }
-    near.sort((a, b) => a.d - b.d || a.n.localeCompare(b.n, 'ko'));
-    items[c.id] = { total: near.length, list: near.slice(0, MAX) };
+    near.sort((a, b) => a.d - b.d || a.p.name.localeCompare(b.p.name, 'ko'));
+    items[c.id] = { total: near.length, list: near.slice(0, MAX).map((x) => { usedNow.add(x.p.id); return [x.p.id, x.d]; }) };
     if (near.length) withAny++;
   }
-  await writeFile(`data/pharmacy-${DEPT}.json`, JSON.stringify({ source: '국립중앙의료원 전국 약국 정보 조회 서비스', fetchedAt: today, radius: RADIUS, pharmacies: all.length, targets, items }));
+  await writeFile(`data/pharmacy-${DEPT}.json`, JSON.stringify({ fetchedAt: today, targets, items }));
   console.log(`${DEPT}: 기관 ${targets}곳 중 ${withAny}곳에 ${RADIUS}m 안 약국 있음`);
 }
+
+// 이번에 받지 않은 진료과의 기관이 가리키는 약국도 남겨 둔다
+const SHARED = 'data/pharmacy.json';
+const prevShared = await readFile(SHARED, 'utf8').then(JSON.parse).catch(() => ({ ph: {} }));
+const byId = new Map(all.map((p) => [p.id, p]));
+const ph = {};
+for (const DEPT of ['eye', 'dental']) {
+  const d = await readFile(`data/pharmacy-${DEPT}.json`, 'utf8').then(JSON.parse).catch(() => ({ items: {} }));
+  for (const v of Object.values(d.items)) for (const [id] of v.list) {
+    const p = byId.get(id);
+    if (p) ph[id] = { n: p.name, a: p.addr, t: p.tel, h: p.days, y: +p.lat.toFixed(6), x: +p.lon.toFixed(6) };
+    else if (prevShared.ph[id]) ph[id] = prevShared.ph[id];
+  }
+}
+const sorted = Object.fromEntries(Object.keys(ph).sort().map((k) => [k, ph[k]]));
+await writeFile(SHARED, JSON.stringify({ source: '국립중앙의료원 전국 약국 정보 조회 서비스', fetchedAt: today, radius: RADIUS, pharmacies: all.length, ph: sorted }));
+console.log(`약국 정보 ${Object.keys(sorted).length}곳 저장`);

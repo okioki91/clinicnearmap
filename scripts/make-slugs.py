@@ -17,7 +17,14 @@ def rom(s):
     s = re.sub(r'\([^)]*\)', '', s)                      # 괄호 속 한글 표기는 뺀다: YK(와이케이)안과의원
     out = []
     for part in re.findall(r'[가-힣]+|[A-Za-z0-9]+', s):
-        out.append(Romanizer(part).romanize() if re.match(r'[가-힣]', part) else part)
+        if not re.match(r'[가-힣]', part): out.append(part); continue
+        try: out.append(Romanizer(part).romanize())
+        except Exception:                                 # 로마자 변환기가 못 읽는 글자(겹받침 일부)는 그 글자만 건너뛴다
+            r = ''
+            for ch in part:
+                try: r += Romanizer(ch).romanize()
+                except Exception: pass
+            out.append(r)
     return re.sub(r'[^a-z0-9]+', '-', ' '.join(out).lower()).strip('-')
 new = 0
 for c in sorted(items, key=lambda c: (c['opened'] or '', c['id'])):

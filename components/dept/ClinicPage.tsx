@@ -4,7 +4,7 @@ import { notFound } from 'next/navigation';
 import { SITE_URL, fmtDate, homeUrl } from '../../lib/data';
 import { dept, type Clinic, type DeptKey } from '../../lib/dept';
 import { asmFetchedAt, asmOf, changesOf, clinicBySlug, clinicPath, clinicSlugs, detailChecked, detailFetchedAt, detailOf, pharmMeta, pharmaciesOf } from '../../lib/clinic';
-import { hoursFetchedAt, hoursRaw } from '../../lib/hours';
+import { hoursFetchedAt, hoursPartial, hoursRaw } from '../../lib/hours';
 import { npMeta, priceGroups, won } from '../../lib/nonpay';
 import { Crumbs, JsonLd, naverMap } from '../ui';
 import KakaoMap from '../KakaoMap';
@@ -153,7 +153,7 @@ export default function ClinicPage({ k, slug }: { k: DeptKey; slug: string }) {
               <p className="muted">{h?.manual ? `(업) 심평원에 등록되지 않아 운영자가 ${h.manual.source}에서 확인한 시간입니다 (${h.manual.checked}).` : `심평원 등록 시간입니다 (${hoursFetchedAt(k)} 기준).`} 방문 전 기관에 확인하세요.</p>
             </>
           ) : (
-            <p className="muted">이 기관은 심평원에 진료시간을 등록하지 않았습니다. {c.tel ? <>전화 <a href={`tel:${c.tel}`}>{c.tel}</a>로 확인하세요.</> : '기관에 직접 확인하세요.'}</p>
+            <p className="muted">{!hoursFetchedAt(k) || hoursPartial(k) ? '진료시간 자료를 나눠서 받는 중이라 아직 이 기관의 시간이 없거나, 심평원에 등록되지 않았습니다.' : '이 기관은 심평원에 진료시간을 등록하지 않았습니다.'}{' '}{c.tel ? <>전화 <a href={`tel:${c.tel}`}>{c.tel}</a>로 확인하세요.</> : '기관에 직접 확인하세요.'}</p>
           )}
         </section>
         <section>
@@ -229,7 +229,7 @@ export default function ClinicPage({ k, slug }: { k: DeptKey; slug: string }) {
         </section>
       </div>
 
-      {asm && (
+      {asm && asm.length > 0 && (
         <section>
           <h2>심평원 평가 결과</h2>
           {asm.length > 0 ? (
@@ -244,7 +244,7 @@ export default function ClinicPage({ k, slug }: { k: DeptKey; slug: string }) {
               </div>
               <p className="muted">심평원이 공개한 등급을 그대로 옮긴 것이며, 이 사이트가 매긴 점수나 순위가 아닙니다. 평가항목은 약 처방 등 특정 영역에 대한 것이라 {cfg.name} 진료 전체의 수준을 뜻하지 않습니다. "등급제외"는 심평원이 그 항목의 등급을 매기지 않은 경우입니다. 평가 연도와 세부 지표는 <a href="https://www.hira.or.kr/ra/eval/getDiagEvlList.do?pgmid=HIRAA030004000100" target="_blank" rel="nofollow noopener">심평원 병원평가 페이지</a>에서 볼 수 있습니다.</p>
             </>
-          ) : <p className="muted">심평원 병원평가정보에 이 기관의 평가 등급이 없습니다. 평가 대상이 아니었거나 공개된 결과가 없는 경우입니다.</p>}
+          ) : null}
         </section>
       )}
 
@@ -299,7 +299,7 @@ export default function ClinicPage({ k, slug }: { k: DeptKey; slug: string }) {
               <tr><td>이름, 주소, 전화, 개설일, 의사 수</td><td>심평원 병원정보서비스</td><td>{D.FETCHED_AT}</td><td>매주</td></tr>
               <tr><td>진료시간, 교통, 주차</td><td>심평원 의료기관별상세정보서비스</td><td>{hoursFetchedAt(k) || '받는 중'}</td><td>매주</td></tr>
               <tr><td>전문의, 시설, 장비, 전문병원 지정</td><td>심평원 의료기관별상세정보서비스</td><td>{checked ? detailFetchedAt(k) : '받는 중'}</td><td>나눠서 순환</td></tr>
-              {asm && <tr><td>평가 등급</td><td>심평원 병원평가정보서비스</td><td>{asmFetchedAt(k)}</td><td>매주</td></tr>}
+              {asm && asm.length > 0 && <tr><td>평가 등급</td><td>심평원 병원평가정보서비스</td><td>{asmFetchedAt(k)}</td><td>매주</td></tr>}
               {ph && <tr><td>근처 약국</td><td>국립중앙의료원 전국 약국 정보 조회 서비스</td><td>{pm.fetchedAt}</td><td>매주</td></tr>}
               {f.prices.length > 0 && <tr><td>비급여 금액</td><td>심평원 비급여진료비정보조회서비스</td><td>{np.fetchedAt}</td><td>매월</td></tr>}
             </tbody>

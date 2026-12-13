@@ -100,7 +100,7 @@ export function PriceItem({ k, item }: { k: DeptKey; item: string }) {
       <h1>{g.label} 비급여 가격</h1>
       <p className="lead">
         {m.fetchedAt} 기준 건강보험심사평가원에 {g.label} 비급여 금액을 공개한 {t.scope}은 {s.n}곳입니다.
-        기관별 금액은 {won(s.min)}부터 {won(s.max)}까지이고, 중간값은 {won(s.median)}입니다.
+        {g.label} 가격은 기관에 따라 {won(s.min)}부터 {won(s.max)}까지이고, 중간값은 {won(s.median)}입니다.
       </p>
       {g.official && <p className="muted">심평원 분류명: {g.official.name} (코드 {g.official.code})</p>}
       {g.info && (

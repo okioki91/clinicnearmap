@@ -19,14 +19,14 @@ jobs:
         env:
           DATA_GO_KR_KEY: ${{ secrets.DATA_GO_KR_KEY }}
       - name: 새 시군구 주소 추가
-        run: pip install korean-romanizer==0.28.0 && python3 scripts/make-regions.py && python3 scripts/make-slugs.py eye
+        run: pip install korean-romanizer==0.28.0 && python3 scripts/make-regions.py && python3 scripts/make-slugs.py eye && python3 scripts/make-slugs.py dental
       - name: 근처 약국 갱신
-        run: node scripts/fetch-pharmacy.mjs eye
+        run: node scripts/fetch-pharmacy.mjs eye dental
         continue-on-error: true
         env:
           DATA_GO_KR_KEY: ${{ secrets.DATA_GO_KR_KEY }}
       - name: 심평원 평가 등급 갱신
-        run: node scripts/fetch-asm.mjs eye
+        run: node scripts/fetch-asm.mjs eye dental
         continue-on-error: true
         env:
           DATA_GO_KR_KEY: ${{ secrets.DATA_GO_KR_KEY }}
@@ -35,6 +35,6 @@ jobs:
           if git diff --quiet data/ lib/regions.json; then echo "변경 없음"; exit 0; fi
           git config user.name "data-bot"
           git config user.email "data-bot@users.noreply.github.com"
-          git add data/eye.json data/dental.json data/changes-*.json data/slugs-*.json data/pharmacy-*.json data/asm-*.json lib/regions.json
+          git add data/eye.json data/dental.json data/changes-*.json data/slugs-*.json data/pharmacy*.json data/asm-*.json lib/regions.json
           git commit -m "data: 심평원 안과·치과 데이터 갱신 $(date +%F)"
           git pull --rebase && git push
