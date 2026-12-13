@@ -34,7 +34,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           <div className="wrap" style={{ padding: '20px' }}>
             <p>이 사이트는 건강보험심사평가원 공공데이터(공공누리 제1유형)를 정리한 것으로, 특정 의료기관을 추천하거나 평가하지 않습니다. 의료기관으로부터 비용을 받고 노출하는 정보는 없습니다.</p>
             <p>
-              <Link href="/policy">운영 원칙과 이해관계</Link> · <Link href="/correction">정정 요청</Link> · 만든 곳: <a href="https://geoaioffice.com">GEO AI Office</a>
+              <Link href="/policy">운영 원칙과 이해관계</Link> · <Link href="/correction">정정 요청</Link> · 만든 곳: <a href="https://geoaioffice.com">브랜드픽커 | GEO AI Office</a>
             </p>
           </div>
         </footer>
