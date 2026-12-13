@@ -1,8 +1,7 @@
 name: 기관 상세정보 갱신
 on:
-  # 2026-12-14: 이번 달 GitHub Actions 무료 시간(2,000분)을 다 써서 자동 실행을 멈춤. 다시 켜려면 아래 주석을 푼다.
-  # schedule:
-  #  - cron: '0 16 * * *'   # 매일 오전 1시 (한국 시간): 이어받기 방식으로 나눠 받음
+  schedule:
+    - cron: '0 16 * * *'   # 매일 오전 1시 (한국 시간): 이어받기 방식으로 나눠 받음
   workflow_dispatch:
 permissions:
   contents: write
