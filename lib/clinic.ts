@@ -21,6 +21,8 @@ export type Detail = {
   fac?: { beds: number; hi: number; std: number; op: number; er: number; icu: number; org: string | null; zip: string | null };
   eq?: { n: string; c: number }[];
   spcl?: string[];
+  /** 병원진료정보조회서비스: 지난 1년 다빈도 질병 5개 (순위 아님, 가나다순), ym 은 기준년월 YYYYMM */
+  top?: { ym: string; subj: string | null; list: string[] };
 };
 type DetailData = { source: string; fetchedAt: string; targets: number; checked: number; items: Record<string, Detail>; checkedIds: string[] };
 type Change = { id: string; date: string; field: string; from: string | number | null; to: string | number | null };

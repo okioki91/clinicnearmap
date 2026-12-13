@@ -75,3 +75,4 @@ td.hours { font-size:14px; color:var(--muted); }
 .faq dt { font-weight:600; }
 .faq dd { margin:4px 0 0; color:#3d4658; }
 .cols th[scope="row"] { white-space:nowrap; }
+.tags { list-style:none; padding:0; }

@@ -57,6 +57,7 @@ function faqs(k: DeptKey, c: Clinic, f: ReturnType<typeof facts>) {
   }
   for (const { g, row } of f.prices.slice(0, 2)) out.push({ q: `${c.name}의 ${g.label} 비용은 얼마인가요?`, a: `이 기관이 심평원에 신고한 ${g.label} 금액은 ${row!.min === row!.max ? won(row!.min) : `${won(row!.min)}~${won(row!.max)}`}입니다. 실제 비용은 검사 결과와 시술 범위에 따라 달라질 수 있습니다.` });
   if (f.mainSdr) out.push({ q: `${c.name}의 ${f.mainSdr.n} 전문의는 몇 명인가요?`, a: `${c.doctors ? `의사 ${c.doctors}명 가운데 ` : ''}${f.mainSdr.n} 전문의가 ${f.mainSdr.c}명입니다.` });
+  if (d?.top) out.push({ q: `${c.name}에서는 어떤 질병을 많이 진료하나요?`, a: `심평원 공개 자료 기준으로 최근 1년 동안 많이 진료한 질병 5개는 ${d.top.list.join(', ')}입니다. 순위가 아니라 가나다순입니다.` });
   if (h?.near) out.push({ q: `${c.name}에서 가장 가까운 역이나 정류장은 어디인가요?`, a: `${h.near.name}${h.near.dir ? ` ${h.near.dir}` : ''}${h.near.dist ? `에서 ${h.near.dist}` : ''}${h.near.dist ? '입니다' : '입니다'}.` });
   if (h?.park) out.push({ q: `${c.name}에 주차할 수 있나요?`, a: h.park.qty > 0 ? `주차 가능 대수는 ${h.park.qty}대이고 ${h.park.paid ? '유료' : '무료'}로 등록되어 있습니다.${h.park.note ? ` ${h.park.note}` : ''}` : '주차 가능 대수가 0대로 등록되어 있습니다.' });
   if (d?.spcl?.length) out.push({ q: `${c.name}${josa(c.name, '은', '는')} 전문병원인가요?`, a: `네. 보건복지부 지정 전문병원 분야로 ${d.spcl.join(', ')}${josa(d.spcl.at(-1)!, '이', '가')} 등록되어 있습니다.` });
@@ -196,6 +197,15 @@ export default function ClinicPage({ k, slug }: { k: DeptKey; slug: string }) {
         </section>
       )}
 
+      {d?.top && (
+        <section>
+          <h2>이 의원에서 많이 진료한 질병</h2>
+          <p>{c.name}{josa(c.name, '이', '가')} 최근 1년 동안 많이 진료한 질병 5개는 {d.top.list.join(', ')}입니다{d.top.ym.length === 6 ? ` (${d.top.ym.slice(0, 4)}년 ${Number(d.top.ym.slice(4))}월 기준)` : ''}.</p>
+          <ul className="tags">{d.top.list.map((x) => <li key={x} className="tag">{x}</li>)}</ul>
+          <p className="muted">건강보험심사평가원이 건강보험 청구 자료로 집계해 공개한 것입니다. 5개는 순위가 아니라 가나다순이고, 비급여 진료(예: 시력교정술)는 집계에 들어가지 않습니다. 출처: 심평원 병원진료정보조회서비스.</p>
+        </section>
+      )}
+
       <div className="cols">
         <section>
           <h2>진료과목과 의료진</h2>
@@ -298,7 +308,7 @@ export default function ClinicPage({ k, slug }: { k: DeptKey; slug: string }) {
             <tbody>
               <tr><td>이름, 주소, 전화, 개설일, 의사 수</td><td>심평원 병원정보서비스</td><td>{D.FETCHED_AT}</td><td>매주</td></tr>
               <tr><td>진료시간, 교통, 주차</td><td>심평원 의료기관별상세정보서비스</td><td>{hoursFetchedAt(k) || '받는 중'}</td><td>매주</td></tr>
-              <tr><td>전문의, 시설, 장비, 전문병원 지정</td><td>심평원 의료기관별상세정보서비스</td><td>{checked ? detailFetchedAt(k) : '받는 중'}</td><td>나눠서 순환</td></tr>
+              <tr><td>전문의, 시설, 장비, 전문병원 지정{d?.top ? ', 다빈도 질병' : ''}</td><td>심평원 의료기관별상세정보서비스{d?.top ? ', 병원진료정보조회서비스' : ''}</td><td>{checked ? detailFetchedAt(k) : '받는 중'}</td><td>나눠서 순환</td></tr>
               {asm && asm.length > 0 && <tr><td>평가 등급</td><td>심평원 병원평가정보서비스</td><td>{asmFetchedAt(k)}</td><td>매주</td></tr>}
               {ph && <tr><td>근처 약국</td><td>국립중앙의료원 전국 약국 정보 조회 서비스</td><td>{pm.fetchedAt}</td><td>매주</td></tr>}
               {f.prices.length > 0 && <tr><td>비급여 금액</td><td>심평원 비급여진료비정보조회서비스</td><td>{np.fetchedAt}</td><td>매월</td></tr>}

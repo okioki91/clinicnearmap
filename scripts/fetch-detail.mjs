@@ -9,8 +9,9 @@ const BASE = 'https://apis.data.go.kr/B551182/MadmDtlInfoService2.8';
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const HOSP = ['상급종합', '종합병원', '병원', '치과병원'];
 
+const TOP5 = 'https://apis.data.go.kr/B551182/hospDiagInfoService1/getClinicTop5List1'; // 병원진료정보조회서비스: 의원의 다빈도 질병 5개
 async function call(op, ykiho) {
-  const url = `${BASE}/${op}?serviceKey=${KEY}&_type=json&numOfRows=100&ykiho=${encodeURIComponent(ykiho)}`;
+  const url = `${op === 'top5' ? TOP5 : `${BASE}/${op}`}?serviceKey=${KEY}&_type=json&numOfRows=100&ykiho=${encodeURIComponent(ykiho)}`;
   for (let attempt = 1; attempt <= 6; attempt++) {
     try {
       const res = await fetch(url, { signal: AbortSignal.timeout(45000) });
@@ -46,11 +47,12 @@ async function worker() {
     const c = targets[next++];
     if (Date.now() - started > BUDGET_MS) { skipped++; continue; }
     const isHosp = HOSP.includes(c.type);
-    const [sdr, fac, eq, spcl] = await Promise.all([
+    const [sdr, fac, eq, spcl, top] = await Promise.all([
       call('getSpcSbjtSdrInfo2.8', c.id), call('getEqpInfo2.8', c.id), call('getMedOftInfo2.8', c.id),
       isHosp ? call('getSpclHospAsgFldList2.8', c.id) : Promise.resolve([]),
+      c.type === '의원' ? call('top5', c.id) : Promise.resolve([]),
     ]);
-    if (!sdr || !fac || !eq || !spcl) { failed++; continue; }
+    if (!sdr || !fac || !eq || !spcl || !top) { failed++; continue; }
     const f = fac[0] ?? {};
     const n = (v) => Number(v ?? 0) || 0;
     const out = {};
@@ -63,6 +65,9 @@ async function worker() {
     if (e.length) out.eq = e;
     const sp = spcl.map((x) => String(x.srchCdNm)).filter(Boolean);
     if (sp.length) out.spcl = sp;
+    const t = top[0];
+    const names = t ? [1, 2, 3, 4, 5].map((i) => t[`mfrnIntrsIlnsCdNm${i}`]).filter(Boolean).map(String) : [];
+    if (names.length) out.top = { ym: String(t.crtrYm ?? ''), subj: t.shwSbjtCdNm ? String(t.shwSbjtCdNm) : null, list: names };
     if (Object.keys(out).length) items[c.id] = out; else delete items[c.id];
     checkedNow.push(c.id);
     if (next % 50 === 0) console.log(`${next}/${targets.length} (정보 있음 ${Object.keys(items).length}, 실패 ${failed})`);
