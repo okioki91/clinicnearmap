@@ -6,6 +6,7 @@ import { dept, type Clinic, type DeptKey } from '../../lib/dept';
 import { asmFetchedAt, asmOf, changesOf, clinicBySlug, clinicPath, clinicSlugs, detailChecked, detailFetchedAt, detailOf, pharmMeta, pharmaciesOf } from '../../lib/clinic';
 import { hoursFetchedAt, hoursPartial, hoursRaw } from '../../lib/hours';
 import { npMeta, priceGroups, won } from '../../lib/nonpay';
+import { fmtM, nearestStation } from '../../lib/station';
 import { Crumbs, JsonLd, naverMap } from '../ui';
 import KakaoMap from '../KakaoMap';
 
@@ -54,11 +55,13 @@ function facts(k: DeptKey, c: Clinic) {
   const asm = asmOf(k, c.id);
   if (asm?.length) more.push(`심평원 평가 결과는 ${asm.length}개 항목이 공개되어 있습니다.`);
   if (h?.near) more.push(s4.trim());
+  const st = nearestStation(k, c);
+  if (st) more.push(`좌표로 계산한 가장 가까운 지하철역은 ${st.s.name}(직선거리 ${fmtM(st.m)})입니다.`);
   if (h?.park && h.park.qty > 0) more.push(`주차는 ${h.park.qty}대까지 할 수 있고 ${h.park.paid ? '유료' : '무료'}입니다.`);
   const ph = pharmaciesOf(k, c.id);
   if (ph?.total) more.push(`직선거리 ${pharmMeta(k).radius}m 안에는 약국이 ${ph.total}곳 있습니다.`);
   const short = s1 + s2 + s3;
-  return { D, h, d, days, hasHours, wk, wkSame, night, mainSdr, openedYear, sido, sggu, prices, areaName, road, short, summary: [short, ...more].join(' ') };
+  return { D, h, d, st, days, hasHours, wk, wkSame, night, mainSdr, openedYear, sido, sggu, prices, areaName, road, short, summary: [short, ...more].join(' ') };
 }
 
 function faqs(k: DeptKey, c: Clinic, f: ReturnType<typeof facts>) {
@@ -73,6 +76,7 @@ function faqs(k: DeptKey, c: Clinic, f: ReturnType<typeof facts>) {
   for (const { g, row } of f.prices.slice(0, 2)) out.push({ q: `${c.name}의 ${g.label} 비용은 얼마인가요?`, a: `이 기관이 심평원에 신고한 ${g.label} 금액은 ${row!.min === row!.max ? won(row!.min) : `${won(row!.min)}~${won(row!.max)}`}입니다. 실제 비용은 검사 결과와 시술 범위에 따라 달라질 수 있습니다.` });
   if (f.mainSdr) out.push({ q: `${c.name}의 ${f.mainSdr.n} 전문의는 몇 명인가요?`, a: `${c.doctors ? `의사 ${c.doctors}명 가운데 ` : ''}${f.mainSdr.n} 전문의가 ${f.mainSdr.c}명입니다.` });
   if (d?.top) out.push({ q: `${c.name}에서는 어떤 질병을 많이 진료하나요?`, a: `심평원 공개 자료 기준으로 최근 1년 동안 많이 진료한 질병 5개는 ${d.top.list.join(', ')}입니다. 순위가 아니라 가나다순입니다.` });
+  if (!h?.near && f.st) out.push({ q: `${c.name}에서 가장 가까운 지하철역은 어디인가요?`, a: `좌표로 계산하면 ${f.st.s.lines.join('·')} ${f.st.s.name}이 직선거리 ${fmtM(f.st.m)}로 가장 가깝습니다. 실제 걷는 거리는 출구와 길에 따라 더 깁니다.` });
   if (h?.near) out.push({ q: `${c.name}에서 가장 가까운 역이나 정류장은 어디인가요?`, a: `${h.near.name}${h.near.dir ? ` ${h.near.dir}` : ''}${h.near.dist ? `에서 ${h.near.dist}` : ''}${h.near.dist ? '입니다' : '입니다'}.` });
   if (h?.park) out.push({ q: `${c.name}에 주차할 수 있나요?`, a: h.park.qty > 0 ? `주차 가능 대수는 ${h.park.qty}대이고 ${h.park.paid ? '유료' : '무료'}로 등록되어 있습니다.${h.park.note ? ` ${h.park.note}` : ''}` : '주차 가능 대수가 0대로 등록되어 있습니다.' });
   if (d?.spcl?.length) out.push({ q: `${c.name}${josa(c.name, '은', '는')} 전문병원인가요?`, a: `네. 보건복지부 지정 전문병원 분야로 ${d.spcl.join(', ')}${josa(d.spcl.at(-1)!, '이', '가')} 등록되어 있습니다.` });
@@ -180,6 +184,7 @@ export default function ClinicPage({ k, slug }: { k: DeptKey; slug: string }) {
               <tbody>
                 <tr><th scope="row">주소</th><td>{c.addr}{d?.fac?.zip ? ` (우 ${d.fac.zip})` : ''}</td></tr>
                 {h?.near && <tr><th scope="row">대중교통</th><td>{h.near.name}{h.near.dir ? ` ${h.near.dir}` : ''}{h.near.dist ? ` ${h.near.dist}` : ''}</td></tr>}
+                {f.st && <tr><th scope="row">가까운 지하철역</th><td>{f.st.href ? <Link href={f.st.href} prefetch={false}>{f.st.s.name}</Link> : f.st.s.name} ({f.st.s.lines.join(', ')}) 직선거리 {fmtM(f.st.m)}</td></tr>}
                 {h?.park && <tr><th scope="row">주차</th><td>{h.park.qty}대, {h.park.paid ? '유료' : '무료'}{h.park.note ? ` (${h.park.note})` : ''}</td></tr>}
                 {c.tel && <tr><th scope="row">전화</th><td><a href={`tel:${c.tel}`}>{c.tel}</a></td></tr>}
               </tbody>

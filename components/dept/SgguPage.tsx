@@ -6,7 +6,10 @@ import { dept, type DeptKey } from '../../lib/dept';
 import { ClinicTable, Crumbs, JsonLd } from '../ui';
 import { pricesFor, won } from '../../lib/nonpay';
 import { hoursFetchedAt, hoursOf, hoursPartial } from '../../lib/hours';
+import { areaFaq } from '../../lib/faq';
+import { countNear, stationPath, stationsOf } from '../../lib/station';
 import DongFilter from '../DongFilter';
+import Faq from '../Faq';
 import HoursFilter from '../HoursFilter';
 import KakaoMap from '../KakaoMap';
 import { Source } from './Hub';
@@ -47,6 +50,8 @@ export default function SgguPage({ k, p }: { k: DeptKey; p: { sido: string; sggu
   for (const x of [...g.main, ...g.hospital]) { const h = hoursOf(x.id); if (!h) continue; hcount.reg++; if (h.sat) hcount.sat++; if (h.sun) hcount.sun++; if (h.night) hcount.night++; }
   const withHours = hcount.reg > 0;
   const prices = pricesFor(k, new Set(g.hospital.map((x) => x.id)));
+  const qa = areaFaq(k, sggu.fullName, sggu.fullName, sggu.items);
+  const stations = stationsOf(k, new Set([...g.main, ...g.hospital].map((x) => x.id)));
 
   return (
     <>
@@ -116,6 +121,18 @@ export default function SgguPage({ k, p }: { k: DeptKey; p: { sido: string; sggu
 
       <p><a href={csv} download>이 페이지의 목록 내려받기 (CSV)</a></p>
       <Source k={k} />
+
+      <Faq qa={qa} />
+
+      {stations.length > 0 && (
+        <>
+          <h2>{sggu.name} 지하철역 근처 {c.name}</h2>
+          <p className="muted">역에서 직선거리 500m 안의 {c.main}과 {c.hosp} 수입니다. 다른 시군구에 있는 기관도 함께 셉니다.</p>
+          <ul className="grid">
+            {stations.map((st) => <li key={st.slug}><Link href={stationPath(k, st)} prefetch={false}>{st.name} <span>{countNear(k, st)}곳</span></Link></li>)}
+          </ul>
+        </>
+      )}
 
       {others.length > 0 && (
         <>

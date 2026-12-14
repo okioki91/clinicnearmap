@@ -17,6 +17,7 @@ export default function Home() {
         ))}
       </ul>
       <p>안과는 <Link href="/eye/price">비급여 진료비</Link>와 <Link href="/eye/stats/openings">개원 통계</Link>도 볼 수 있습니다.</p>
+      <p>지하철역에서 가까운 곳은 {rows.map(({ D }, i) => <span key={D.cfg.key}>{i > 0 && ', '}<Link href={`/${D.cfg.slug}/station`}>지하철역 근처 {D.cfg.name}</Link></span>)}에서 역 이름으로 찾을 수 있습니다.</p>
       <SourceNote />
     </>
   );

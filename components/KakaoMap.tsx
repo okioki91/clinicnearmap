@@ -1,10 +1,13 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
 
-export type MapPoint = { id: string; name: string; lat: number; lng: number; tel: string | null; addr: string; kind?: 'pharmacy' };
+export type MapPoint = { id: string; name: string; lat: number; lng: number; tel: string | null; addr: string; kind?: 'pharmacy' | 'station' };
 
 // 약국 핀: 병원 핀과 구별되는 초록 동그라미 '약'
 const PHARM_PIN = 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="28" height="28"><circle cx="14" cy="14" r="12" fill="#1a8f4c" stroke="#fff" stroke-width="2"/><text x="14" y="19" text-anchor="middle" font-size="13" font-weight="700" fill="#fff" font-family="sans-serif">약</text></svg>');
+
+// 지하철역 핀: 파란 동그라미 '역'
+const STATION_PIN = 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="34" height="34"><circle cx="17" cy="17" r="15" fill="#1f5fd1" stroke="#fff" stroke-width="2"/><text x="17" y="22" text-anchor="middle" font-size="15" font-weight="700" fill="#fff" font-family="sans-serif">역</text></svg>');
 
 // 카카오 JavaScript 키는 브라우저에 공개되는 값이며, 카카오 개발자 콘솔에 등록한 도메인에서만 동작한다.
 const KEY = process.env.NEXT_PUBLIC_KAKAO_MAP_KEY ?? '0399103dfbeb73e2594823eeb079ec07';
@@ -54,7 +57,7 @@ export default function KakaoMap({ points, label }: { points: MapPoint[]; label:
       for (const p of points) {
         const pos = new maps.LatLng(p.lat, p.lng);
         bounds.extend(pos);
-        const marker = new maps.Marker({ map, position: pos, title: p.name, zIndex: p.kind ? 1 : 5, ...(p.kind === 'pharmacy' ? { image: new maps.MarkerImage(PHARM_PIN, new maps.Size(28, 28), { offset: new maps.Point(14, 14) }) } : {}) });
+        const marker = new maps.Marker({ map, position: pos, title: p.name, zIndex: p.kind === 'station' ? 8 : p.kind ? 1 : 5, ...(p.kind === 'pharmacy' ? { image: new maps.MarkerImage(PHARM_PIN, new maps.Size(28, 28), { offset: new maps.Point(14, 14) }) } : p.kind === 'station' ? { image: new maps.MarkerImage(STATION_PIN, new maps.Size(34, 34), { offset: new maps.Point(17, 17) }) } : {}) });
         markers.set(p.id, { marker, p });
         maps.event.addListener(marker, 'click', () => open(marker, p));
       }

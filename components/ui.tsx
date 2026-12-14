@@ -36,22 +36,24 @@ export function SourceNote() {
   );
 }
 
-export function ClinicTable({ list, caption, showType = false, showSggu = false, mapLinked = false, showHours = false, k }: { k?: DeptKey; list: Clinic[]; caption: string; showType?: boolean; showSggu?: boolean; mapLinked?: boolean; showHours?: boolean }) {
+/** dist 를 주면 '역에서' 거리 열이 생기고, 목록은 받은 순서(가까운 순) 그대로 보여 준다 */
+export function ClinicTable({ list, caption, showType = false, showSggu = false, mapLinked = false, showHours = false, k, dist, hideOpened = false }: { k?: DeptKey; list: Clinic[]; caption: string; showType?: boolean; showSggu?: boolean; mapLinked?: boolean; showHours?: boolean; dist?: Record<string, string>; hideOpened?: boolean }) {
   if (list.length === 0) return <p className="muted">{caption}: 해당 기관이 없습니다.</p>;
   return (
     <div className="table-wrap">
       <table>
-        <caption>{caption} ({list.length.toLocaleString()}곳, 가나다순)</caption>
+        <caption>{caption} ({list.length.toLocaleString()}곳, {dist ? '가까운 순' : '가나다순'})</caption>
         <thead>
           <tr>
             <th scope="col">기관명</th>
             {showType && <th scope="col">종별</th>}
+            {dist && <th scope="col" className="num">역에서</th>}
             {showSggu && <th scope="col">시군구</th>}
             <th scope="col">동</th>
             <th scope="col">주소</th>
             <th scope="col">전화</th>
             {showHours && <th scope="col">진료시간</th>}
-            <th scope="col">개설일</th>
+            {!hideOpened && <th scope="col">개설일</th>}
           </tr>
         </thead>
         <tbody>
@@ -59,6 +61,7 @@ export function ClinicTable({ list, caption, showType = false, showSggu = false,
             <tr key={c.id} data-row="" data-dong={c.dong ?? '기타'} data-sat={h?.sat ? '' : undefined} data-sun={h?.sun ? '' : undefined} data-night={h?.night ? '' : undefined}>
               <td>{k && clinicPath(k, c) ? <Link href={clinicPath(k, c)!} prefetch={false}>{c.name}</Link> : homeUrl(c.url) ? <a href={homeUrl(c.url)} rel="nofollow noopener" target="_blank">{c.name}</a> : c.name}</td>
               {showType && <td>{c.type}</td>}
+              {dist && <td className="num">{dist[c.id]}</td>}
               {showSggu && <td>{c.sggu}</td>}
               <td>{c.dong ?? ''}</td>
               <td>
@@ -75,7 +78,7 @@ export function ClinicTable({ list, caption, showType = false, showSggu = false,
                   {h ? <>{h.text}{h.manual && <span className="up"> (업)</span>}</> : <span className="muted">미등록</span>}
                 </td>
               )}
-              <td>{fmtDate(c.opened)}</td>
+              {!hideOpened && <td>{fmtDate(c.opened)}</td>}
             </tr>
           ); })}
         </tbody>

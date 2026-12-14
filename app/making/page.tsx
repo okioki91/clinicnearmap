@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { MAKER, SITE_NAME, SITE_URL } from '../../lib/data';
 import { DEPT_KEYS, dept } from '../../lib/dept';
 import { clinicSlugs } from '../../lib/clinic';
+import { stationPages } from '../../lib/station';
 import { Crumbs, JsonLd } from '../../components/ui';
 
 export const metadata: Metadata = {
@@ -11,11 +12,12 @@ export const metadata: Metadata = {
   alternates: { canonical: '/making' },
 };
 
-/** 쓰는 공공데이터 종류 수: 병원정보, 의료기관별상세정보, 비급여진료비정보, 병원평가정보, 병원진료정보(이상 심평원), 전국 약국 정보(국립중앙의료원) */
-const SOURCE_COUNT = 6;
+/** 쓰는 공공데이터 종류 수: 병원정보, 의료기관별상세정보, 비급여진료비정보, 병원평가정보, 병원진료정보(이상 심평원), 전국 약국 정보(국립중앙의료원), 전국도시철도역사정보(국가철도공단) */
+const SOURCE_COUNT = 7;
 
 export default function Making() {
-  const counts = DEPT_KEYS.map((k) => { const D = dept(k); return { name: D.cfg.name, clinics: clinicSlugs(k).length, regions: D.sgguPages().length }; });
+  const counts = DEPT_KEYS.map((k) => { const D = dept(k); return { name: D.cfg.name, clinics: clinicSlugs(k).length, regions: D.sgguPages().length, stations: stationPages(k).length }; });
+  const totalStations = counts.reduce((a, c) => a + c.stations, 0);
   const totalClinics = counts.reduce((a, c) => a + c.clinics, 0);
   const totalRegions = counts.reduce((a, c) => a + c.regions, 0);
   const url = `${SITE_URL}/making`;
@@ -24,14 +26,14 @@ export default function Making() {
       <Crumbs items={[{ name: '홈', href: '/' }, { name: '이 사이트를 만든 방법', href: '/making' }]} />
       <h1>이 사이트를 만든 방법</h1>
       <p className="lead">
-        {SITE_NAME}는 공공기관이 공개한 의료기관 데이터 {SOURCE_COUNT}종을 모아, 기관 상세 페이지 {totalClinics.toLocaleString('ko-KR')}개와
-        지역 페이지 {totalRegions.toLocaleString('ko-KR')}개로 정리한 사이트입니다. <a href={MAKER.url}>{MAKER.label}</a>가 만들고 운영합니다.
+        {SITE_NAME}는 공공기관이 공개한 의료기관 데이터 {SOURCE_COUNT}종을 모아, 기관 상세 페이지 {totalClinics.toLocaleString('ko-KR')}개,
+        지역 페이지 {totalRegions.toLocaleString('ko-KR')}개, 지하철역 페이지 {totalStations.toLocaleString('ko-KR')}개로 정리한 사이트입니다. <a href={MAKER.url}>{MAKER.label}</a>가 만들고 운영합니다.
       </p>
       <div className="table-wrap">
         <table>
           <caption>진료과별 페이지 수</caption>
-          <thead><tr><th scope="col">진료과</th><th scope="col">기관 상세 페이지</th><th scope="col">시군구 페이지</th></tr></thead>
-          <tbody>{counts.map((c) => <tr key={c.name}><td>{c.name}</td><td>{c.clinics.toLocaleString('ko-KR')}개</td><td>{c.regions.toLocaleString('ko-KR')}개</td></tr>)}</tbody>
+          <thead><tr><th scope="col">진료과</th><th scope="col">기관 상세 페이지</th><th scope="col">시군구 페이지</th><th scope="col">지하철역 페이지</th></tr></thead>
+          <tbody>{counts.map((c) => <tr key={c.name}><td>{c.name}</td><td>{c.clinics.toLocaleString('ko-KR')}개</td><td>{c.regions.toLocaleString('ko-KR')}개</td><td>{c.stations.toLocaleString('ko-KR')}개</td></tr>)}</tbody>
         </table>
       </div>
 
