@@ -49,7 +49,7 @@ export default function Openings() {
       <JsonLd data={{
         '@context': 'https://schema.org', '@type': 'Dataset', name: '연도별 안과의원 개설 수 (전국·서울)',
         publisher: { '@type': 'Organization', '@id': MAKER.id, name: MAKER.name, url: MAKER.url },
-        description: '건강보험심사평가원 병원정보서비스의 개설일 기준, 현재 운영 중인 안과의원의 연도별 개설 수',
+        description: `건강보험심사평가원 병원정보서비스의 개설일을 기준으로, 현재 운영 중인 안과의원이 ${first}년부터 ${last}년까지 해마다 몇 곳 문을 열었는지 전국과 서울로 나눠 집계한 자료입니다.`,
         url: `${SITE_URL}/eye/stats/openings`, dateModified: FETCHED_AT, inLanguage: 'ko',
         temporalCoverage: `${first}/${last}`, spatialCoverage: '대한민국',
         isBasedOn: 'https://www.data.go.kr/data/15001698/openapi.do', license: 'https://www.kogl.or.kr/info/licenseType1.do',

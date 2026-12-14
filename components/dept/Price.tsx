@@ -65,7 +65,8 @@ export function PriceHub({ k }: { k: DeptKey }) {
 
       <JsonLd data={{
         '@context': 'https://schema.org', '@type': 'Dataset',
-        name: `${c.name} 비급여 진료비`, url: `${SITE_URL}${base(k)}`, dateModified: m.fetchedAt,
+        name: `${c.name} 비급여 진료비`, url: `${SITE_URL}${base(k)}`, dateModified: m.fetchedAt, inLanguage: 'ko',
+        description: `${m.fetchedAt} 기준 건강보험심사평가원 비급여 진료비 공개 자료에서 ${t.scope}이 공개한 ${c.name} 비급여 항목 ${groups.length}개의 금액을 모은 자료입니다. 항목마다 공개 기관 수와 최저, 중간값, 최고 금액을 담았습니다.`,
         creator: { '@type': 'Organization', name: '건강보험심사평가원' }, license: 'https://www.kogl.or.kr/info/licenseType1.do',
         variableMeasured: groups.map((g) => g.label),
       }} />
@@ -153,7 +154,7 @@ export function PriceItem({ k, item }: { k: DeptKey; item: string }) {
       <JsonLd data={{
         '@context': 'https://schema.org', '@type': 'Dataset',
         name: `${g.label} 비급여 가격`, url: `${SITE_URL}${path}`, dateModified: m.fetchedAt,
-        description: `건강보험심사평가원 비급여 진료비 공개 자료. ${s.n}곳, 최저 ${won(s.min)}, 중간값 ${won(s.median)}, 최고 ${won(s.max)}.`,
+        description: `${m.fetchedAt} 기준 건강보험심사평가원 비급여 진료비 공개 자료에서 ${t.scope}이 공개한 ${g.label} 금액을 모은 자료입니다. 공개 기관 ${s.n}곳, 최저 ${won(s.min)}, 중간값 ${won(s.median)}, 최고 ${won(s.max)}입니다.`, inLanguage: 'ko',
         creator: { '@type': 'Organization', name: '건강보험심사평가원' }, license: 'https://www.kogl.or.kr/info/licenseType1.do',
       }} />
     </>

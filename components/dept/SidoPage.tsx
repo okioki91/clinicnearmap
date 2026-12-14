@@ -87,7 +87,7 @@ export default function SidoPage({ k, slug }: { k: DeptKey; slug: string }) {
       </ul>
       <JsonLd data={{
         '@context': 'https://schema.org', '@type': 'Dataset', name: `${s.name} 시군구별 ${c.name} 의료기관 수`,
-        description: `건강보험심사평가원 병원정보서비스 기준 ${s.name}의 ${c.main}, ${c.hosp} 수`,
+        description: `${D.asOfKo()} 기준 건강보험심사평가원 병원정보서비스에 등록된 ${s.name}의 ${c.name} 의료기관을 시군구별로 집계한 자료입니다. ${c.main} ${all.main.length.toLocaleString()}곳과 ${c.hospCaption} ${all.hospital.length}곳을 담았습니다.`,
         url, dateModified: D.FETCHED_AT, inLanguage: 'ko', spatialCoverage: s.name,
         isBasedOn: 'https://www.data.go.kr/data/15001698/openapi.do', license: 'https://www.kogl.or.kr/info/licenseType1.do',
       }} />

@@ -164,7 +164,7 @@ export default function SgguPage({ k, p }: { k: DeptKey; p: { sido: string; sggu
       }} />
       <JsonLd data={{
         '@context': 'https://schema.org', '@type': 'Dataset', name: `${sggu.fullName} ${c.name} 의료기관 목록`,
-        description: `건강보험심사평가원 병원정보서비스 기준 ${sggu.fullName}의 ${c.name} 의료기관`,
+        description: `${D.asOfKo()} 기준 건강보험심사평가원 병원정보서비스에 등록된 ${sggu.fullName}의 ${c.name} 의료기관 목록입니다. ${c.main} ${g.main.length}곳과 ${c.hospCaption} ${g.hospital.length}곳의 주소, 전화, 개설일, 의사 수를 담았습니다.`,
         url, dateModified: D.FETCHED_AT, inLanguage: 'ko', spatialCoverage: sggu.fullName,
         isBasedOn: 'https://www.data.go.kr/data/15001698/openapi.do', license: 'https://www.kogl.or.kr/info/licenseType1.do',
         distribution: { '@type': 'DataDownload', encodingFormat: 'text/csv', contentUrl: `${SITE_URL}${csv}` },

@@ -64,7 +64,7 @@ export default function Hub({ k }: { k: DeptKey }) {
       <Source k={k} />
       <JsonLd data={{
         '@context': 'https://schema.org', '@type': 'Dataset', name: `시도별 ${c.name} 의료기관 수`,
-        description: `건강보험심사평가원 병원정보서비스에서 ${c.name} 의료기관을 시도별로 집계한 표`,
+        description: `${D.asOfKo()} 기준 건강보험심사평가원 병원정보서비스에 등록된 전국 ${c.name} 의료기관을 시도별로 집계한 자료입니다. ${c.main} ${total.main.length.toLocaleString()}곳과 ${c.hospCaption} ${total.hospital.length.toLocaleString()}곳을 담았습니다.`,
         url: `${SITE_URL}/${c.slug}`, dateModified: D.FETCHED_AT, inLanguage: 'ko',
         isBasedOn: 'https://www.data.go.kr/data/15001698/openapi.do', license: 'https://www.kogl.or.kr/info/licenseType1.do',
         spatialCoverage: '대한민국',
