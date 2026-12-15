@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import { SITE_URL } from '../../lib/data';
+import { DATASET_ORG, SITE_URL } from '../../lib/data';
 import { dept, type DeptKey } from '../../lib/dept';
 import { ClinicTable, Crumbs, JsonLd } from '../ui';
 import { Source } from './Hub';
@@ -86,7 +86,7 @@ export default function SidoPage({ k, slug }: { k: DeptKey; slug: string }) {
         {D.sidos().filter((o) => o.slug !== s.slug).map((o) => <li key={o.slug}><Link href={D.sidoPath(o)}>{o.name}</Link></li>)}
       </ul>
       <JsonLd data={{
-        '@context': 'https://schema.org', '@type': 'Dataset', name: `${s.name} 시군구별 ${c.name} 의료기관 수`,
+        '@context': 'https://schema.org', '@type': 'Dataset', ...DATASET_ORG, name: `${s.name} 시군구별 ${c.name} 의료기관 수`,
         description: `${D.asOfKo()} 기준 건강보험심사평가원 병원정보서비스에 등록된 ${s.name}의 ${c.name} 의료기관을 시군구별로 집계한 자료입니다. ${c.main} ${all.main.length.toLocaleString()}곳과 ${c.hospCaption} ${all.hospital.length}곳을 담았습니다.`,
         url, dateModified: D.FETCHED_AT, inLanguage: 'ko', spatialCoverage: s.name,
         isBasedOn: 'https://www.data.go.kr/data/15001698/openapi.do', license: 'https://www.kogl.or.kr/info/licenseType1.do',
