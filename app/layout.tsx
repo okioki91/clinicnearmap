@@ -55,7 +55,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           '@context': 'https://schema.org',
           '@graph': [
             { '@type': 'WebSite', '@id': `${SITE_URL}/#website`, url: SITE_URL, name: SITE_NAME, inLanguage: 'ko', description: '건강보험심사평가원 등 공공데이터로 정리한 지역별 의료기관 정보', publisher: { '@id': MAKER.id }, creator: { '@id': MAKER.id } },
-            { '@type': 'Organization', '@id': MAKER.id, name: MAKER.name, alternateName: [MAKER.brand, MAKER.label], url: MAKER.url, description: '병원 GEO(생성형 AI 검색 최적화) 마케팅 서비스. AI 검색에서 병원이 어떻게 소개되는지 진단하고 병원 정보, 콘텐츠, 홈페이지 개선을 돕는다.', knowsAbout: ['GEO', '생성형 AI 검색 최적화', '구조화 데이터', '공공데이터 활용'] },
+            { '@type': 'Organization', '@id': MAKER.id, name: MAKER.label, alternateName: [MAKER.name, MAKER.brand], url: MAKER.url, description: '병원 GEO(생성형 AI 검색 최적화) 마케팅 서비스. AI 검색에서 병원이 어떻게 소개되는지 진단하고 병원 정보, 콘텐츠, 홈페이지 개선을 돕는다.', knowsAbout: ['GEO', '생성형 AI 검색 최적화', '구조화 데이터', '공공데이터 활용'] },
           ],
         }) }} />
       </body>

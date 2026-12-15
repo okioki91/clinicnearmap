@@ -48,5 +48,5 @@ export const MAKER = { name: 'GEO AI Office', brand: '브랜드픽커', label: '
 /** 데이터세트 구조화 데이터에 공통으로 넣는 값: 원자료를 만든 곳(creator)과 이 사이트에서 정리해 펴낸 곳(publisher) */
 export const DATASET_ORG = {
   creator: { '@type': 'Organization', name: '건강보험심사평가원', url: 'https://www.hira.or.kr' },
-  publisher: { '@type': 'Organization', '@id': MAKER.id, name: MAKER.name, alternateName: MAKER.brand, url: MAKER.url },
+  publisher: { '@type': 'Organization', '@id': MAKER.id, name: MAKER.label, alternateName: [MAKER.name, MAKER.brand], url: MAKER.url },
 };
