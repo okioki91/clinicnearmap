@@ -18,7 +18,16 @@ const BASE = 'https://apis.data.go.kr/B551182/hospInfoServicev2/getHospBasisList
 const ROWS = 500;
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
+// PAGE_CACHE 폴더를 주면 받은 쪽을 저장해 두고, 중간에 끊겨 다시 돌릴 때 그 쪽은 건너뛴다 (심평원 서버가 자주 끊길 때 손으로 돌리는 용도)
+const CACHE = process.env.PAGE_CACHE;
+const cacheFile = (q, pageNo) => `${CACHE}/${dept}-${Object.entries(q).flat().join('-')}-${pageNo}.json`;
 async function getPage(q, pageNo) {
+  if (CACHE) { const hit = await readFile(cacheFile(q, pageNo), 'utf8').then(JSON.parse).catch(() => null); if (hit) return hit; }
+  const body = await fetchPage(q, pageNo);
+  if (CACHE) await writeFile(cacheFile(q, pageNo), JSON.stringify(body));
+  return body;
+}
+async function fetchPage(q, pageNo) {
   const qs = new URLSearchParams({ _type: 'json', numOfRows: String(ROWS), pageNo: String(pageNo), ...q }).toString();
   const url = `${BASE}?serviceKey=${KEY}&${qs}`;
   for (let attempt = 1; attempt <= 8; attempt++) {
