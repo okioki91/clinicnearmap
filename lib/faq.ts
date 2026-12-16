@@ -1,5 +1,5 @@
 import { fmtDate } from './data';
-import { dept, type Clinic, type DeptKey } from './dept';
+import { dept, josa, type Clinic, type DeptKey } from './dept';
 import { hoursFetchedAt, hoursPartial, hoursRaw } from './hours';
 import { priceGroup, pricesFor, won } from './nonpay';
 
@@ -22,7 +22,7 @@ export function lunchSpan(raw?: string): string | null {
   return `${f(a)}~${f(b)}`;
 }
 
-const PRICE_KEYS: Record<DeptKey, string[]> = { dental: ['implant', 'crown'], eye: ['premium-iol', 'lasik', 'lasek'] };
+const PRICE_KEYS: Record<DeptKey, string[]> = { dental: ['implant', 'crown'], eye: ['premium-iol', 'lasik', 'lasek'], ortho: ['manual-therapy', 'eswt'], plastic: [], korean: ['chuna', 'yakchim'] };
 const top = (m: Map<string, number>, n: number) => [...m.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0], 'ko')).slice(0, n);
 const names = (list: Clinic[], n: number, extra: (c: Clinic) => string) =>
   [...list].sort((a, b) => a.name.localeCompare(b.name, 'ko')).slice(0, n).map((c) => `${c.name}(${extra(c)})`).join(', ');
@@ -45,7 +45,7 @@ export function areaFaq(k: DeptKey, place: string, scope: string, list: Clinic[]
   for (const x of g.main) if (x.dong) dong.set(x.dong, (dong.get(x.dong) ?? 0) + 1);
   const dongTop = top(dong, 3);
   out.push({
-    q: `${place} ${c.name}는 몇 곳인가요?`,
+    q: `${place} ${c.name}${josa(c.name, '은', '는')} 몇 곳인가요?`,
     a: `${D.asOfKo()} 기준 ${scope}에 등록된 ${c.main}은 ${g.main.length}곳${g.hospital.length ? `, ${c.hospCaption}은 ${g.hospital.length}곳` : ''}입니다.`
       + (dong.size > 3 && dongTop[0][1] > 1 ? ` ${c.main}이 많은 동은 ${dongTop.map(([n, v]) => `${n}(${v}곳)`).join(', ')} 순입니다.` : ''),
   });
@@ -54,11 +54,12 @@ export function areaFaq(k: DeptKey, place: string, scope: string, list: Clinic[]
   const hs = all.map((x) => ({ x, h: hoursRaw(x.id) })).filter((v) => v.h);
   const reg = hs.filter((v) => Object.keys(v.h!.days ?? {}).length > 0);
   const partial = hoursPartial(k) ? ' 진료시간은 기관이 많아 나눠 받는 중이라 실제보다 적게 집계되었을 수 있습니다.' : '';
-  if (reg.length > 0) {
+  // 진료시간을 등록한 곳이 너무 적으면(3곳 미만이거나 전체의 10% 미만) 대표성이 없어 묻지 않는다
+  if (reg.length >= 3 && reg.length >= all.length * 0.1) {
     const base = `진료시간이 등록된 ${reg.length}곳 가운데`;
     const sun = reg.filter((v) => v.h!.days.sun);
     out.push({
-      q: `${place}에서 일요일에 진료하는 ${c.name}는 어디인가요?`,
+      q: `${place}에서 일요일에 진료하는 ${c.name}${josa(c.name, '은', '는')} 어디인가요?`,
       a: (sun.length
         ? `${base} 일요일 진료를 등록한 곳은 ${sun.length}곳입니다. ${names(sun.map((v) => v.x), 5, (x) => [x.dong, span(hoursRaw(x.id)!.days.sun)].filter(Boolean).join(', '))}${sun.length > 5 ? ' 등입니다' : '입니다'}.`
         : `${base} 일요일 진료를 등록한 곳은 없습니다.`)
@@ -69,7 +70,7 @@ export function areaFaq(k: DeptKey, place: string, scope: string, list: Clinic[]
     const nd = new Map<string, number>();
     for (const v of n19) if (v.x.dong) nd.set(v.x.dong, (nd.get(v.x.dong) ?? 0) + 1);
     out.push({
-      q: `${place}에서 평일 저녁 늦게까지 진료하는 ${c.name}는 몇 곳인가요?`,
+      q: `${place}에서 평일 저녁 늦게까지 진료하는 ${c.name}${josa(c.name, '은', '는')} 몇 곳인가요?`,
       a: n19.length
         ? `${base} 평일 중 하루라도 19시 이후까지 진료하는 곳은 ${n19.length}곳이고, 20시 이후는 ${n20.length}곳, 21시 이후는 ${n21.length}곳입니다.`
           + (nd.size > 3 ? ` 동별로는 ${top(nd, 3).map(([n, v]) => `${n} ${v}곳`).join(', ')} 순입니다.` : '')
@@ -78,7 +79,7 @@ export function areaFaq(k: DeptKey, place: string, scope: string, list: Clinic[]
     });
     const sat = reg.filter((v) => v.h!.days.sat);
     out.push({
-      q: `${place}에서 토요일에 진료하는 ${c.name}는 몇 곳인가요?`,
+      q: `${place}에서 토요일에 진료하는 ${c.name}${josa(c.name, '은', '는')} 몇 곳인가요?`,
       a: sat.length
         ? `${base} 토요일 진료를 등록한 곳은 ${sat.length}곳이고, 이 가운데 15시 이후까지 하는 곳은 ${sat.filter((v) => end(v.h!.days.sat) >= 1500).length}곳입니다.`
         : `${base} 토요일 진료를 등록한 곳은 없습니다.`,
@@ -97,7 +98,7 @@ export function areaFaq(k: DeptKey, place: string, scope: string, list: Clinic[]
   if (park.length >= 3) {
     const ok = park.filter((v) => v.h!.park!.qty > 0);
     out.push({
-      q: `${place}에서 주차할 수 있는 ${c.name}는 몇 곳인가요?`,
+      q: `${place}에서 주차할 수 있는 ${c.name}${josa(c.name, '은', '는')} 몇 곳인가요?`,
       a: `주차 정보를 등록한 ${park.length}곳 가운데 주차 가능 대수가 1대 이상인 곳은 ${ok.length}곳이고, 이 중 ${ok.filter((v) => !v.h!.park!.paid).length}곳은 무료로 등록했습니다. 건물 공용 주차장인 경우가 많으니 방문 전에 확인하세요.`,
     });
   }

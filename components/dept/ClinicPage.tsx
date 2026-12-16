@@ -16,7 +16,8 @@ const DAYS: [string, string][] = [['mon', '월요일'], ['tue', '화요일'], ['
 const SCHEMA_DAY: Record<string, string> = { mon: 'Monday', tue: 'Tuesday', wed: 'Wednesday', thu: 'Thursday', fri: 'Friday', sat: 'Saturday', sun: 'Sunday' };
 const t = (s: string) => `${s.slice(0, 2)}:${s.slice(2)}`;
 const span = (v: string) => { const [a, b] = v.split('-'); return `${t(a)}~${t(b)}`; };
-const HOSP = new Set(['상급종합', '종합병원', '병원', '치과병원']);
+const HOSP = new Set(['상급종합', '종합병원', '병원', '치과병원', '한방병원']);
+const SPECIALTY: Partial<Record<DeptKey, string>> = { eye: 'https://schema.org/Optometric', dental: 'https://schema.org/Dentistry', ortho: 'https://schema.org/Musculoskeletal', plastic: 'https://schema.org/PlasticSurgery' };
 /** 을/를, 은/는 등 받침에 맞는 조사 */
 const josa = (w: string, a: string, b: string) => { const c = w.charCodeAt(w.length - 1); return c >= 0xac00 && c <= 0xd7a3 && (c - 0xac00) % 28 ? a : b; };
 
@@ -30,7 +31,7 @@ function facts(k: DeptKey, c: Clinic) {
   const wk = ['mon', 'tue', 'wed', 'thu', 'fri'].map((x) => days[x]).filter(Boolean);
   const wkSame = wk.length === 5 && new Set(wk).size === 1;
   const night = wk.some((s) => Number(s.split('-')[1]) >= 1900);
-  const mainSdr = d?.sdr?.find((x) => x.n === D.cfg.name) ?? (k === 'dental' ? d?.sdr?.[0] : undefined);
+  const mainSdr = d?.sdr?.find((x) => x.n === D.cfg.name) ?? (k === 'dental' || k === 'korean' ? d?.sdr?.[0] : undefined);
   const openedYear = c.opened ? Number(c.opened.slice(0, 4)) : null;
   const sido = D.sidos().find((s) => s.code === c.sidoCode);
   const sggu = sido?.sggus.find((g) => g.code === c.sgguCode);
@@ -38,7 +39,7 @@ function facts(k: DeptKey, c: Clinic) {
   const areaName = sggu ? sggu.fullName : c.sido;
   const road = c.addr.replace(/\s*\([^)]*\)\s*$/, '');
   // 요약: 있는 사실만 이어 붙인다
-  const s1 = `${c.name}${josa(c.name, '은', '는')} ${areaName}${c.dong ? ` ${c.dong}` : ''}에 있는 ${HOSP.has(c.type) ? `${c.type === '병원' || c.type === '치과병원' ? c.type : c.type + ' 의료기관'}` : D.cfg.main}${openedYear ? `으로, ${openedYear}년 ${Number(c.opened!.slice(4, 6))}월에 문을 열었습니다` : '입니다'}.`;
+  const s1 = `${c.name}${josa(c.name, '은', '는')} ${areaName}${c.dong ? ` ${c.dong}` : ''}에 있는 ${HOSP.has(c.type) ? `${c.type === '병원' || c.type === '치과병원' || c.type === '한방병원' ? c.type : c.type + ' 의료기관'}` : D.cfg.main}${openedYear ? `으로, ${openedYear}년 ${Number(c.opened!.slice(4, 6))}월에 문을 열었습니다` : '입니다'}.`;
   const s2 = c.doctors ? ` 의사는 ${c.doctors}명${mainSdr ? `이고 이 가운데 ${mainSdr.n} 전문의가 ${mainSdr.c}명` : ''}입니다.` : '';
   const s3 = hasHours
     ? ` ${wkSame ? `평일 ${span(wk[0])}` : wk.length ? '평일은 요일별로 시간이 다르고' : ''}${wkSame ? ', ' : wk.length ? ' ' : ''}토요일은 ${days.sat ? span(days.sat) : '휴진'}, 일요일은 ${days.sun ? span(days.sun) : '휴진'}${josa(days.sun ? '1' : '진', '으로', '으로')} 등록되어 있습니다.`
@@ -344,7 +345,7 @@ export default function ClinicPage({ k, slug }: { k: DeptKey; slug: string }) {
       <JsonLd data={{
         '@context': 'https://schema.org', '@type': HOSP.has(c.type) ? 'Hospital' : k === 'dental' ? 'Dentist' : 'MedicalClinic',
         '@id': url, name: c.name, url, sameAs: homeUrl(c.url), telephone: c.tel ?? undefined,
-        medicalSpecialty: k === 'eye' ? 'https://schema.org/Optometric' : 'https://schema.org/Dentistry',
+        medicalSpecialty: SPECIALTY[k],
         foundingDate: c.opened ? fmtDate(c.opened) : undefined,
         address: { '@type': 'PostalAddress', streetAddress: c.addr, addressLocality: c.sggu, addressRegion: c.sido, postalCode: d?.fac?.zip ?? undefined, addressCountry: 'KR' },
         geo: c.x && c.y ? { '@type': 'GeoCoordinates', latitude: c.y, longitude: c.x } : undefined,

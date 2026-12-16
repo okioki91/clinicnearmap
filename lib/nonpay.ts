@@ -8,7 +8,12 @@ type NpData = {
   groups: { key: string; label: string }[];
   hospitals: Record<string, { url: string | null; items: NpItem[] }>;
 };
-const RAW: Record<DeptKey, NpData> = { eye: eyeRaw as NpData, dental: dentalRaw as unknown as NpData };
+/* eslint-disable @typescript-eslint/no-require-imports */
+const RAW: Record<DeptKey, NpData> = {
+  eye: eyeRaw as NpData, dental: dentalRaw as unknown as NpData,
+  ortho: require('../data/nonpay-ortho.json') as NpData, plastic: require('../data/nonpay-plastic.json') as NpData, korean: require('../data/nonpay-korean.json') as NpData,
+};
+/* eslint-enable @typescript-eslint/no-require-imports */
 export const npMeta = (k: DeptKey) => ({ source: RAW[k].source, fetchedAt: RAW[k].fetchedAt, targets: RAW[k].targets });
 export const HIRA_NPAY_URL = 'https://www.hira.or.kr/re/diag/getNpayInfoList.do?pgmid=HIRAA030009000000';
 
@@ -33,6 +38,20 @@ const OFFICIAL: Record<string, { code: string; name: string }> = {
   scaling: { code: '1100Z040', name: '치과 처치·수술료 / 치석제거' },
   'post-core': { code: '1100Z070', name: '치과 처치·수술료 / 보철물 장착을 위한 전단계로 실시하는 Post Core' },
   'tooth-transplant': { code: '1100Z050', name: '치과 처치·수술료 / 자가치아 이식술' },
+  'manual-therapy': { code: '1070Z050', name: '이학요법료 / 도수치료' },
+  eswt: { code: '1091B020', name: '처치 및 수술료(근골) / 체외충격파치료[근골격계질환]' },
+  prolotherapy: { code: '1070Z060', name: '이학요법료 / 증식치료' },
+  neuroplasty: { code: '1091K020', name: '처치 및 수술료(신경) / 경피적 경막외강 신경성형술' },
+  'mri-lumbar': { code: '1032A320', name: '자기공명영상진단료(MRI-기본검사) / 척추-요천추' },
+  'mri-cervical': { code: '1032A300', name: '자기공명영상진단료(MRI-기본검사) / 척추-경추' },
+  'mri-knee': { code: '1032A450', name: '자기공명영상진단료(MRI-기본검사) / 근골격계-슬관절' },
+  'mri-shoulder': { code: '1032A400', name: '자기공명영상진단료(MRI-기본검사) / 근골격계-견관절' },
+  'joint-ultrasound': { code: '1025B600', name: '초음파검사료(진단초음파) / 근골격, 연부-관절 초음파' },
+  chuna: { code: '1140Z020', name: '한방 시술 및 처치료 / 추나요법' },
+  yakchim: { code: '1140Z010', name: '한방 시술 및 처치료 / 약침술' },
+  'hanbang-pt': { code: '1140Z030', name: '한방 시술 및 처치료 / 한방물리요법' },
+  sasang: { code: '1130Z020', name: '한방 검사료 / 사상체질검사' },
+  thermography: { code: '1130Z050', name: '한방 검사료 / 경피온열검사' },
 };
 
 const MSD = 'MSD 매뉴얼 일반인용';

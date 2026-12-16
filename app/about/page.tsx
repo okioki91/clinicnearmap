@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import type { Metadata } from 'next';
 import { FETCHED_AT, MAKER, SOURCE } from '../../lib/data';
+import { DEPTS, hasDept } from '../../lib/dept';
 
 export const metadata: Metadata = { title: '데이터 안내', alternates: { canonical: '/about' } };
 
@@ -26,6 +27,16 @@ export default function About() {
         <li><strong>치과병원·병원급</strong>: 치과병원, 그리고 상급종합병원·종합병원·병원 가운데 치과 진료과목이 등록된 곳</li>
         <li><strong>기타</strong>: 보건소, 요양병원, 의원 등 치과 진료과목이 등록된 그 밖의 기관</li>
       </ul>
+      {(['ortho', 'plastic', 'korean'] as const).filter(hasDept).map((k) => { const c = DEPTS[k]; return (
+        <div key={k}>
+          <h3>{c.name}</h3>
+          <ul>
+            <li><strong>{c.main}</strong>: {c.mainDef}</li>
+            <li><strong>{c.hospCol}</strong>: {c.hospDef}</li>
+            {k !== 'korean' && <li><strong>기타</strong>: 이름에 {c.name}를 표시하지 않았지만 진료과목 목록에 {c.name}가 있는 의원, 요양병원 등</li>}
+          </ul>
+        </div>
+      ); })}
       <h2>지하철역 근처 페이지</h2>
       <p>
         역 위치는 <a href="https://www.data.go.kr/data/15013205/standard.do">전국도시철도역사정보표준데이터</a>(국가철도공단, 2026년 6월 30일 기준)를 씁니다.

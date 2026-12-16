@@ -10,6 +10,9 @@ import { HIRA_NPAY_URL, areaHref, fmtFrom, npMeta, priceGroup, priceGroups, stat
 const TEXT: Record<DeptKey, { scope: string; clinic: string; vary: string; example: string; titleItems: string }> = {
   eye: { scope: '병원·종합병원·상급종합병원', clinic: '동네 안과의원(의원급)', vary: '검사 범위, 장비, 제품, 양안·편안 여부', example: 'lasik', titleItems: '라식·라섹·다초점 인공수정체·드림렌즈' },
   dental: { scope: '치과병원과 병원·종합병원', clinic: '동네 치과의원(의원급)', vary: '재료, 치아 위치, 시술 범위', example: 'implant', titleItems: '임플란트·크라운·레진·스케일링' },
+  ortho: { scope: '병원·종합병원·상급종합병원', clinic: '동네 정형외과의원(의원급)', vary: '치료 부위, 시간, 횟수, 장비', example: 'manual-therapy', titleItems: '도수치료·체외충격파·증식치료' },
+  plastic: { scope: '병원·종합병원·상급종합병원', clinic: '동네 성형외과의원(의원급)', vary: '시술 부위와 범위, 재료', example: '', titleItems: '병원급 공개 항목' },
+  korean: { scope: '한방병원', clinic: '동네 한의원(의원급)', vary: '부위, 횟수, 약재', example: 'chuna', titleItems: '추나요법·약침' },
 };
 const base = (k: DeptKey) => `/${dept(k).cfg.slug}/price`;
 

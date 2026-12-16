@@ -7,6 +7,9 @@ HOSP = {'상급종합', '종합병원', '병원', '치과병원'}
 is_target = {
     'eye': lambda c: (c['type'] == '의원' and '안과' in c['name']) or c['type'] in HOSP,
     'dental': lambda c: c['type'] in HOSP | {'치과의원'},
+    'ortho': lambda c: (c['type'] == '의원' and '정형외과' in c['name']) or c['type'] in {'상급종합', '종합병원', '병원'},
+    'plastic': lambda c: (c['type'] == '의원' and '성형외과' in c['name']) or c['type'] in {'상급종합', '종합병원', '병원'},
+    'korean': lambda c: c['type'] in {'한의원', '한방병원'},
 }[dept]
 items = [c for c in json.load(open(f'data/{dept}.json'))['items'] if is_target(c)]
 regions = json.load(open('lib/regions.json'))

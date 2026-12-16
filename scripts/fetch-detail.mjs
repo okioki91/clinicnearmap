@@ -8,6 +8,7 @@ if (!KEY) { console.error('DATA_GO_KR_KEY 환경변수가 필요합니다.'); pr
 const BASE = 'https://apis.data.go.kr/B551182/MadmDtlInfoService2.8';
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const HOSP = ['상급종합', '종합병원', '병원', '치과병원'];
+const HOSP_ALL = [...HOSP, '한방병원']; // 전문병원 지정을 물어볼 병원급
 
 const TOP5 = 'https://apis.data.go.kr/B551182/hospDiagInfoService1/getClinicTop5List1'; // 병원진료정보조회서비스: 의원의 다빈도 질병 5개
 async function call(op, ykiho) {
@@ -29,12 +30,15 @@ const DEPT = process.argv[2] ?? 'eye';
 const isTarget = {
   eye: (c) => (c.type === '의원' && c.name.includes('안과')) || HOSP.includes(c.type),
   dental: (c) => ['치과의원', ...HOSP].includes(c.type),
+  ortho: (c) => (c.type === '의원' && c.name.includes('정형외과')) || ['상급종합', '종합병원', '병원'].includes(c.type),
+  plastic: (c) => (c.type === '의원' && c.name.includes('성형외과')) || ['상급종합', '종합병원', '병원'].includes(c.type),
+  korean: (c) => ['한의원', '한방병원'].includes(c.type),
 }[DEPT];
-if (!isTarget) { console.error('진료과를 지정하세요: eye, dental'); process.exit(1); }
+if (!isTarget) { console.error('진료과를 지정하세요: eye, dental, ortho, plastic, korean'); process.exit(1); }
 const OUT = `data/detail-${DEPT}.json`;
 const src = JSON.parse(await readFile(`data/${DEPT}.json`, 'utf8'));
 // 병원급을 먼저 받는다 (정보가 많고 수가 적다)
-const all = src.items.filter(isTarget).sort((a, b) => (HOSP.includes(b.type) - HOSP.includes(a.type)) || a.id.localeCompare(b.id));
+const all = src.items.filter(isTarget).sort((a, b) => (HOSP_ALL.includes(b.type) - HOSP_ALL.includes(a.type)) || a.id.localeCompare(b.id));
 const prev = await readFile(OUT, 'utf8').then(JSON.parse).catch(() => null);
 const start = (prev?.cursor ?? 0) % Math.max(all.length, 1);
 const targets = [...all.slice(start), ...all.slice(0, start)];
@@ -46,7 +50,7 @@ async function worker() {
   while (next < targets.length) {
     const c = targets[next++];
     if (Date.now() - started > BUDGET_MS) { skipped++; continue; }
-    const isHosp = HOSP.includes(c.type);
+    const isHosp = HOSP_ALL.includes(c.type);
     const [sdr, fac, eq, spcl, top] = await Promise.all([
       call('getSpcSbjtSdrInfo2.8', c.id), call('getEqpInfo2.8', c.id), call('getMedOftInfo2.8', c.id),
       isHosp ? call('getSpclHospAsgFldList2.8', c.id) : Promise.resolve([]),

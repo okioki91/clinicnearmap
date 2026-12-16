@@ -7,6 +7,9 @@ if (!KEY) { console.error('DATA_GO_KR_KEY 환경변수가 필요합니다.'); pr
 const DEPTS = {
   eye: [{ dgsbjtCd: '12' }],                                   // 안과 진료과목
   dental: [{ clCd: '51' }, { clCd: '41' }, { dgsbjtCd: '49' }], // 치과의원, 치과병원, 치과 진료과목(병원급 등)
+  ortho: [{ dgsbjtCd: '05' }],                                  // 정형외과 진료과목
+  plastic: [{ dgsbjtCd: '08' }],                                // 성형외과 진료과목
+  korean: [{ clCd: '93' }, { clCd: '92' }],                     // 한의원, 한방병원
 };
 const dept = process.argv[2];
 if (!DEPTS[dept]) { console.error(`진료과를 지정하세요: ${Object.keys(DEPTS).join(', ')}`); process.exit(1); }

@@ -19,7 +19,11 @@ const applyOverrides = (list: Clinic[]) => list.map((c) => { const o = ovById.ge
 
 const HOSPITAL_TYPES = new Set(['상급종합', '종합병원', '병원']);
 
-export type DeptKey = 'eye' | 'dental';
+export type DeptKey = 'eye' | 'dental' | 'ortho' | 'plastic' | 'korean';
+/** 메뉴와 목록에 보이는 순서 */
+const ORDER: DeptKey[] = ['eye', 'dental', 'ortho', 'plastic', 'korean'];
+/** 받침에 맞는 조사: josa('한의원', '은', '는') → '은' */
+export const josa = (w: string, a: string, b: string) => { const c = w.charCodeAt(w.length - 1); return c >= 0xac00 && c <= 0xd7a3 && (c - 0xac00) % 28 ? a : b; };
 /** 진료과마다 다른 분류 기준과 문구 */
 export type DeptCfg = {
   key: DeptKey; slug: string; name: string;
@@ -48,8 +52,40 @@ export const DEPTS: Record<DeptKey, DeptCfg> = {
     other: '치과 진료과목을 함께 등록한 기타 기관',
     otherDesc: '보건소, 요양병원, 의원 등 치과 진료과목이 등록된 그 밖의 기관입니다. 치과 진료를 실제로 하는지는 기관에 확인하세요.',
   },
+  ortho: {
+    key: 'ortho', slug: 'orthopedics', name: '정형외과',
+    main: '정형외과의원', mainDef: '의료기관 이름에 전문과목 ‘정형외과’를 표시한 의원',
+    isMain: (c) => c.type === '의원' && c.name.includes('정형외과'),
+    hosp: '정형외과 진료 병원', hospCol: '병원급(정형외과 진료)', hospCaption: '정형외과 진료과목이 있는 병원급 의료기관',
+    hospDef: '상급종합병원, 종합병원, 병원 가운데 정형외과 진료과목이 등록된 곳',
+    isHosp: (c) => HOSPITAL_TYPES.has(c.type),
+    other: '정형외과를 진료과목으로 함께 등록한 기타 기관',
+    otherDesc: '이름에 정형외과를 표시하지 않았지만 진료과목 목록에 정형외과가 들어 있는 의원, 요양병원 등입니다. 정형외과 진료를 실제로 하는지는 기관에 확인하세요.',
+  },
+  plastic: {
+    key: 'plastic', slug: 'plastic-surgery', name: '성형외과',
+    main: '성형외과의원', mainDef: '의료기관 이름에 전문과목 ‘성형외과’를 표시한 의원',
+    isMain: (c) => c.type === '의원' && c.name.includes('성형외과'),
+    hosp: '성형외과 진료 병원', hospCol: '병원급(성형외과 진료)', hospCaption: '성형외과 진료과목이 있는 병원급 의료기관',
+    hospDef: '상급종합병원, 종합병원, 병원 가운데 성형외과 진료과목이 등록된 곳',
+    isHosp: (c) => HOSPITAL_TYPES.has(c.type),
+    other: '성형외과를 진료과목으로 함께 등록한 기타 기관',
+    otherDesc: '이름에 성형외과를 표시하지 않았지만 진료과목 목록에 성형외과가 들어 있는 의원 등입니다. 이름에 ‘성형외과’를 쓸 수 있는 곳은 성형외과 전문의가 개설한 의원입니다. 진료 내용은 기관에 확인하세요.',
+  },
+  korean: {
+    key: 'korean', slug: 'korean-medicine', name: '한의원',
+    main: '한의원', mainDef: '의료법상 종별이 한의원인 곳',
+    isMain: (c) => c.type === '한의원',
+    hosp: '한방병원', hospCol: '한방병원', hospCaption: '한방병원',
+    hospDef: '의료법상 종별이 한방병원인 곳',
+    isHosp: (c) => c.type === '한방병원',
+    other: '기타 기관',
+    otherDesc: '한의원과 한방병원이 아닌 그 밖의 기관입니다.',
+  },
 };
 
+/** '안과 의료기관'처럼 진료과의 기관 전체를 부르는 말 (한의원은 '한방 의료기관') */
+export const orgsOf = (c: DeptCfg) => (c.key === 'korean' ? '한방 의료기관' : `${c.name} 의료기관`);
 export type Group = { main: Clinic[]; hospital: Clinic[]; other: Clinic[] };
 type RegionMap = { sido: Record<string, { slug: string; name: string }>; sggu: Record<string, { slug: string; name: string }> };
 const R = regions as RegionMap;
@@ -66,7 +102,13 @@ const byCode = (list: Clinic[], key: (c: Clinic) => string) => {
   return m;
 };
 
-const RAW: Record<DeptKey, Dataset> = { eye: eyeRaw as Dataset, dental: dentalRaw as Dataset };
+// 새로 더한 진료과의 큰 JSON은 require 로 불러 형태만 지정한다 (import 하면 타입 검사가 매우 느려진다)
+/* eslint-disable @typescript-eslint/no-require-imports */
+const orthoRaw: unknown = require('../data/ortho.json');
+const plasticRaw: unknown = require('../data/plastic.json');
+const koreanRaw: unknown = require('../data/korean.json');
+/* eslint-enable @typescript-eslint/no-require-imports */
+const RAW: Record<DeptKey, Dataset> = { eye: eyeRaw as Dataset, dental: dentalRaw as Dataset, ortho: orthoRaw as Dataset, plastic: plasticRaw as Dataset, korean: koreanRaw as Dataset };
 
 export type Dept = ReturnType<typeof make>;
 function make(cfg: DeptCfg) {
@@ -105,5 +147,5 @@ function make(cfg: DeptCfg) {
 const cacheD = new Map<DeptKey, Dept>();
 export const dept = (k: DeptKey): Dept => { if (!cacheD.has(k)) cacheD.set(k, make(DEPTS[k])); return cacheD.get(k)!; };
 /** 데이터가 들어온 진료과만 (처음 받기 전에는 메뉴·사이트맵에서 숨김) */
-export const DEPT_KEYS: DeptKey[] = (['eye', 'dental'] as DeptKey[]).filter((k) => RAW[k].items.length > 0);
+export const DEPT_KEYS: DeptKey[] = ORDER.filter((k) => RAW[k].items.length > 0);
 export const hasDept = (k: DeptKey) => DEPT_KEYS.includes(k);
