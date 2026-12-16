@@ -139,7 +139,7 @@ td:first-child a:hover { color:var(--accent); border-color:var(--accent); }
 .hero .pill { display:inline-block; margin:0 0 22px; font-size:15px; font-weight:500; color:var(--mint); border:1px solid var(--mint); border-radius:100px; padding:6px 16px; }
 .hero h1 { font-size:52px; line-height:1.2; margin:0 0 18px; color:#fff; }
 .hero .lead { color:#c9c9c9; max-width:720px; margin:0 0 36px; }
-.stats { display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:2px; background:var(--dark-line); border-radius:18px; overflow:hidden; list-style:none; padding:0; margin:0; }
+.stats { max-width:none !important; display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:2px; background:var(--dark-line); border-radius:18px; overflow:hidden; list-style:none; padding:0; margin:0; }
 .stats a { display:block; height:100%; background:var(--dark-2); padding:22px 24px; color:#fff; text-decoration:none; }
 .stats a:hover { background:#15281f; }
 .stats .l { font-size:14px; color:#a3a3a3; }

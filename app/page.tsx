@@ -7,7 +7,7 @@ export default function Home() {
   return (
     <>
       <section className="hero">
-        <p className="pill">건강보험심사평가원 공공데이터 · {rows[0].D.asOfKo()} 기준</p>
+        <p className="pill">심평원 공공데이터 · {rows[0].D.asOfKo()} 기준</p>
         <h1>공공데이터로 보는<br />우리 동네 병원</h1>
         <p className="lead">
           건강보험심사평가원 공공데이터로 진료과별 의료기관을 시도와 시군구 단위로 정리했습니다.
