@@ -1,6 +1,6 @@
 // 심평원 비급여진료비정보조회서비스에서 안과 관련 비급여 가격을 받아 data/nonpay.json 으로 저장한다.
 // 대상: 진료과 데이터의 병원급(상급종합·종합병원·병원, 치과는 치과병원 포함). 2026년 현재 이 API에는 의원급 가격이 없다.
-// 사용: DATA_GO_KR_KEY=... node scripts/fetch-nonpay.mjs eye|dental
+// 사용: DATA_GO_KR_KEY=... node scripts/fetch-nonpay.mjs eye|dental|ortho|korean
 import { readFile, writeFile } from 'node:fs/promises';
 
 const KEY = process.env.DATA_GO_KR_KEY;
@@ -33,12 +33,30 @@ const ALL_GROUPS = {
   { key: 'post-core', label: '포스트 코어', codes: ['1100Z070'] },
   { key: 'tooth-transplant', label: '자가치아 이식술', codes: ['1100Z050'] },
  ],
+ ortho: [
+  { key: 'manual-therapy', label: '도수치료', codes: ['1070Z050'] },
+  { key: 'eswt', label: '체외충격파치료(근골격계)', codes: ['1091B020'] },
+  { key: 'prolotherapy', label: '증식치료(프롤로치료)', codes: ['1070Z060'] },
+  { key: 'neuroplasty', label: '경피적 경막외강 신경성형술', codes: ['1091K020'] },
+  { key: 'mri-lumbar', label: '허리(요천추) MRI', codes: ['1032A320'] },
+  { key: 'mri-cervical', label: '목(경추) MRI', codes: ['1032A300'] },
+  { key: 'mri-knee', label: '무릎(슬관절) MRI', codes: ['1032A450'] },
+  { key: 'mri-shoulder', label: '어깨(견관절) MRI', codes: ['1032A400'] },
+  { key: 'joint-ultrasound', label: '관절 초음파', codes: ['1025B600'] },
+ ],
+ korean: [
+  { key: 'chuna', label: '추나요법', codes: ['1140Z020'] },
+  { key: 'yakchim', label: '약침술', codes: ['1140Z010'] },
+  { key: 'hanbang-pt', label: '한방물리요법', codes: ['1140Z030'] },
+  { key: 'sasang', label: '사상체질검사', codes: ['1130Z020'] },
+  { key: 'thermography', label: '경피온열검사', codes: ['1130Z050'] },
+ ],
 };
 const DEPT = process.argv[2] ?? 'eye';
 const GROUPS = ALL_GROUPS[DEPT];
-if (!GROUPS) { console.error('진료과를 지정하세요: eye, dental'); process.exit(1); }
+if (!GROUPS) { console.error('진료과를 지정하세요: eye, dental, ortho, korean'); process.exit(1); }
 const OUT = DEPT === 'eye' ? 'data/nonpay.json' : `data/nonpay-${DEPT}.json`;
-const TARGET_TYPES = DEPT === 'dental' ? ['상급종합', '종합병원', '병원', '치과병원'] : ['상급종합', '종합병원', '병원'];
+const TARGET_TYPES = DEPT === 'dental' ? ['상급종합', '종합병원', '병원', '치과병원'] : DEPT === 'korean' ? ['한방병원'] : ['상급종합', '종합병원', '병원'];
 
 async function call(op, params, timeoutMs = 60000) {
   const qs = new URLSearchParams({ _type: 'json', ...params }).toString();
@@ -99,7 +117,7 @@ async function worker() {
       from: String(x.adtFrDd),
     })).filter((x) => x.amt > 0).sort((a, b) => a.g.localeCompare(b.g) || a.amt - b.amt);
     if (items.length) hospitals[c.id] = { url: list[0]?.urlAddr ?? null, items };
-    console.log(`${next}/${targets.length} ${c.name}: 전체 ${list.length}, 안과 ${items.length}`);
+    console.log(`${next}/${targets.length} ${c.name}: 전체 ${list.length}, 해당 ${items.length}`);
   }
 }
 await Promise.all(Array.from({ length: 4 }, worker));

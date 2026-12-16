@@ -1,19 +1,16 @@
-import changesEye from '../data/changes-eye.json';
-import changesDental from '../data/changes-dental.json';
 import { OVERRIDES, dept, type Clinic, type DeptKey } from './dept';
 import { hoursChanges } from './hours';
 
 // 큰 JSON은 import 하면 타입 검사기가 내용을 통째로 분석해 빌드가 10분 넘게 걸린다. require 로 불러 형태만 아래에서 지정한다.
 /* eslint-disable @typescript-eslint/no-require-imports */
-const slugsEye: unknown = require('../data/slugs-eye.json');
-const slugsDental: unknown = require('../data/slugs-dental.json');
-const detailEye: unknown = require('../data/detail-eye.json');
-const detailDental: unknown = require('../data/detail-dental.json');
+const J = {
+  slugs: { eye: require('../data/slugs-eye.json'), dental: require('../data/slugs-dental.json'), ortho: require('../data/slugs-ortho.json'), plastic: require('../data/slugs-plastic.json'), korean: require('../data/slugs-korean.json') },
+  detail: { eye: require('../data/detail-eye.json'), dental: require('../data/detail-dental.json'), ortho: require('../data/detail-ortho.json'), plastic: require('../data/detail-plastic.json'), korean: require('../data/detail-korean.json') },
+  pharm: { eye: require('../data/pharmacy-eye.json'), dental: require('../data/pharmacy-dental.json'), ortho: require('../data/pharmacy-ortho.json'), plastic: require('../data/pharmacy-plastic.json'), korean: require('../data/pharmacy-korean.json') },
+  asm: { eye: require('../data/asm-eye.json'), dental: require('../data/asm-dental.json'), ortho: require('../data/asm-ortho.json'), plastic: require('../data/asm-plastic.json'), korean: require('../data/asm-korean.json') },
+  changes: { eye: require('../data/changes-eye.json'), dental: require('../data/changes-dental.json'), ortho: require('../data/changes-ortho.json'), plastic: require('../data/changes-plastic.json'), korean: require('../data/changes-korean.json') },
+} as Record<'slugs' | 'detail' | 'pharm' | 'asm' | 'changes', Record<DeptKey, unknown>>;
 const pharmAll: unknown = require('../data/pharmacy.json');
-const pharmEye: unknown = require('../data/pharmacy-eye.json');
-const pharmDental: unknown = require('../data/pharmacy-dental.json');
-const asmEye: unknown = require('../data/asm-eye.json');
-const asmDental: unknown = require('../data/asm-dental.json');
 /* eslint-enable @typescript-eslint/no-require-imports */
 
 export type Detail = {
@@ -27,12 +24,12 @@ export type Detail = {
 type DetailData = { source: string; fetchedAt: string; targets: number; checked: number; items: Record<string, Detail>; checkedIds: string[] };
 type Change = { id: string; date: string; field: string; from: string | number | null; to: string | number | null };
 
-const SLUGS: Record<DeptKey, Record<string, string>> = { eye: slugsEye as Record<string, string>, dental: slugsDental as Record<string, string> };
-const DETAIL: Record<DeptKey, DetailData> = { eye: detailEye as unknown as DetailData, dental: detailDental as unknown as DetailData };
-const CHANGES: Record<DeptKey, Change[]> = { eye: (changesEye as { items: Change[] }).items, dental: (changesDental as { items: Change[] }).items };
+const SLUGS = J.slugs as Record<DeptKey, Record<string, string>>;
+const DETAIL = J.detail as Record<DeptKey, DetailData>;
+const CHANGES = Object.fromEntries(Object.entries(J.changes).map(([k, v]) => [k, (v as { items: Change[] }).items])) as Record<DeptKey, Change[]>;
 
 /** 상세 페이지 경로(app/<과>/clinic)가 만들어진 진료과 */
-export const HAS_CLINIC_PAGES: DeptKey[] = ['eye', 'dental'];
+export const HAS_CLINIC_PAGES: DeptKey[] = ['eye', 'dental', 'ortho', 'plastic', 'korean'];
 /** 상세 페이지가 있는 기관이면 그 주소 */
 export const clinicPath = (k: DeptKey, c: Clinic) => (HAS_CLINIC_PAGES.includes(k) && SLUGS[k][c.id] ? `/${dept(k).cfg.slug}/clinic/${SLUGS[k][c.id]}` : undefined);
 
@@ -71,7 +68,7 @@ export type Pharmacy = { n: string; a: string | null; t: string | null; d: numbe
 type PharmShared = { fetchedAt: string; radius: number; ph: Record<string, Omit<Pharmacy, 'd'>> };
 type PharmData = { items: Record<string, { total: number; list: [string, number][] }> };
 const PHARM_ALL = pharmAll as unknown as PharmShared;
-const PHARM: Record<DeptKey, PharmData> = { eye: pharmEye as unknown as PharmData, dental: pharmDental as unknown as PharmData };
+const PHARM = J.pharm as Record<DeptKey, PharmData>;
 /** 기관 300m 안 약국 (가까운 순). 아직 받지 않았으면 null */
 export const pharmaciesOf = (k: DeptKey, id: string): { total: number; list: Pharmacy[] } | null => {
   const v = PHARM[k].items[id];
@@ -89,7 +86,7 @@ export const ASM_ITEMS: Record<string, string> = {
   '21': '마취', '22': '정신건강 입원영역', '23': '급성하기도감염 항생제 처방률', '24': '고혈압·당뇨병',
 };
 type AsmData = { source: string; fetchedAt: string; items: Record<string, Record<string, number | string>> };
-const ASM: Record<DeptKey, AsmData> = { eye: asmEye as unknown as AsmData, dental: asmDental as unknown as AsmData };
+const ASM = J.asm as Record<DeptKey, AsmData>;
 /** 이 기관의 평가항목별 등급 (이름표에 있는 항목만). 평가 자료를 아직 받지 않았으면 null, 받았는데 없으면 빈 배열 */
 export const asmOf = (k: DeptKey, id: string) => {
   if (!ASM[k].fetchedAt) return null;

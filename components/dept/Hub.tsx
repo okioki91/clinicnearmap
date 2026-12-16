@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { DATASET_ORG, SITE_URL } from '../../lib/data';
-import { dept, hasDept, type Clinic, type DeptKey } from '../../lib/dept';
+import { dept, hasDept, type Clinic, type DeptKey, orgsOf } from '../../lib/dept';
 import { Crumbs, JsonLd } from '../ui';
 import { priceGroups } from '../../lib/nonpay';
 import { stationPages } from '../../lib/station';
@@ -10,7 +10,7 @@ import { stationPages } from '../../lib/station';
 export function hubMetadata(k: DeptKey): Metadata {
   const D = dept(k); const n = D.cfg.name;
   return {
-    title: `전국 ${n} 의료기관 수 (시도별)`,
+    title: `전국 ${orgsOf(D.cfg)} 수 (시도별)`,
     description: `${D.asOfKo()} 기준 시도별 ${D.cfg.main}과 ${D.cfg.hosp} 수. 건강보험심사평가원 공공데이터.`,
     alternates: { canonical: `/${D.cfg.slug}` },
   };
@@ -35,14 +35,14 @@ export default function Hub({ k }: { k: DeptKey }) {
   return (
     <>
       <Crumbs items={[{ name: '홈', href: '/' }, { name: c.name, href: `/${c.slug}` }]} />
-      <h1>전국 {c.name} 의료기관 수</h1>
+      <h1>전국 {orgsOf(c)} 수</h1>
       <p className="lead">
         {D.asOfKo()} 기준 전국의 {c.main}은 {total.main.length.toLocaleString()}곳이고, 가장 많은 곳은 {rows[0].name}({rows[0].g.main.length.toLocaleString()}곳)입니다.
         {' '}{c.hospCaption}은 {total.hospital.length.toLocaleString()}곳입니다.
       </p>
       <div className="table-wrap">
         <table>
-          <caption>시도별 {c.name} 의료기관 수 ({c.main} 많은 순)</caption>
+          <caption>시도별 {orgsOf(c)} 수 ({c.main} 많은 순)</caption>
           <thead>
             <tr><th scope="col">시도</th><th scope="col" className="num">{c.main}</th><th scope="col" className="num">{c.hospCol}</th><th scope="col" className="num">{c.other}</th></tr>
           </thead>
@@ -63,8 +63,8 @@ export default function Hub({ k }: { k: DeptKey }) {
       <p><Link href={`/${c.slug}/station`}>지하철역 근처 {c.name} 보기 ({stationPages(k).length}개 역) →</Link></p>
       <Source k={k} />
       <JsonLd data={{
-        '@context': 'https://schema.org', '@type': 'Dataset', ...DATASET_ORG, name: `시도별 ${c.name} 의료기관 수`,
-        description: `${D.asOfKo()} 기준 건강보험심사평가원 병원정보서비스에 등록된 전국 ${c.name} 의료기관을 시도별로 집계한 자료입니다. ${c.main} ${total.main.length.toLocaleString()}곳과 ${c.hospCaption} ${total.hospital.length.toLocaleString()}곳을 담았습니다.`,
+        '@context': 'https://schema.org', '@type': 'Dataset', ...DATASET_ORG, name: `시도별 ${orgsOf(c)} 수`,
+        description: `${D.asOfKo()} 기준 건강보험심사평가원 병원정보서비스에 등록된 전국 ${orgsOf(c)}을 시도별로 집계한 자료입니다. ${c.main} ${total.main.length.toLocaleString()}곳과 ${c.hospCaption} ${total.hospital.length.toLocaleString()}곳을 담았습니다.`,
         url: `${SITE_URL}/${c.slug}`, dateModified: D.FETCHED_AT, inLanguage: 'ko',
         isBasedOn: 'https://www.data.go.kr/data/15001698/openapi.do', license: 'https://www.kogl.or.kr/info/licenseType1.do',
         spatialCoverage: '대한민국',

@@ -1,7 +1,7 @@
 // 심평원 의료기관별상세정보서비스(getDtlInfo2.8)에서 진료시간을 받아 data/hours.json 으로 저장한다.
 // 대상: 진료과 데이터의 주력 의원(안과의원·치과의원)과 병원급. 기관이 진료시간을 등록하지 않았으면 빈 값이 온다.
 // 기관이 많으면 한 번에 다 못 받으므로, 시간 예산 안에서 cursor 위치부터 이어서 받고 다음 실행 때 이어 간다.
-// 사용: DATA_GO_KR_KEY=... node scripts/fetch-hours.mjs eye|dental
+// 사용: DATA_GO_KR_KEY=... node scripts/fetch-hours.mjs eye|dental|ortho|plastic|korean
 import { readFile, writeFile } from 'node:fs/promises';
 
 const KEY = process.env.DATA_GO_KR_KEY;
@@ -64,8 +64,11 @@ const OUT = DEPT === 'eye' ? 'data/hours.json' : `data/hours-${DEPT}.json`;
 const isTarget = {
   eye: (c) => (c.type === '의원' && c.name.includes('안과')) || ['상급종합', '종합병원', '병원'].includes(c.type),
   dental: (c) => ['치과의원', '치과병원', '상급종합', '종합병원', '병원'].includes(c.type),
+  ortho: (c) => (c.type === '의원' && c.name.includes('정형외과')) || ['상급종합', '종합병원', '병원'].includes(c.type),
+  plastic: (c) => (c.type === '의원' && c.name.includes('성형외과')) || ['상급종합', '종합병원', '병원'].includes(c.type),
+  korean: (c) => ['한의원', '한방병원'].includes(c.type),
 }[DEPT];
-if (!isTarget) { console.error('진료과를 지정하세요: eye, dental'); process.exit(1); }
+if (!isTarget) { console.error('진료과를 지정하세요: eye, dental, ortho, plastic, korean'); process.exit(1); }
 const src = JSON.parse(await readFile(`data/${DEPT}.json`, 'utf8'));
 const all = src.items.filter(isTarget).sort((a, b) => a.id.localeCompare(b.id));
 const prev = await readFile(OUT, 'utf8').then(JSON.parse).catch(() => null);

@@ -2,7 +2,7 @@
 import json, sys
 from korean_romanizer.romanizer import Romanizer
 import os
-it = [i for f in ('eye', 'dental') if os.path.exists(f'data/{f}.json') for i in json.load(open(f'data/{f}.json'))['items']]
+it = [i for f in ('eye', 'dental', 'ortho', 'plastic', 'korean') if os.path.exists(f'data/{f}.json') for i in json.load(open(f'data/{f}.json'))['items']]
 OLD = json.load(open('lib/regions.json'))['sggu'] if os.path.exists('lib/regions.json') else {}
 SIDO = {'110000':('seoul','서울'),'210000':('busan','부산'),'220000':('incheon','인천'),'230000':('daegu','대구'),
  '250000':('daejeon','대전'),'260000':('ulsan','울산'),'310000':('gyeonggi','경기'),'320000':('gangwon','강원'),

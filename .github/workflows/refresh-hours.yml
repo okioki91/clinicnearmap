@@ -1,8 +1,8 @@
 name: 진료시간 갱신
 on:
   schedule:
-    - cron: '0 19 * * 2'   # 매주 수요일 오전 4시 (한국 시간): 안과·치과
-    - cron: '0 19 * * 0,1,3,4,5,6'   # 나머지 날 오전 4시: 치과만 (기관이 많아 나눠 받음)
+    - cron: '0 19 * * 2'   # 매주 수요일 오전 4시 (한국 시간): 모든 진료과
+    - cron: '0 19 * * 0,1,3,4,5,6'   # 나머지 날 오전 4시: 안과를 뺀 나머지 (기관이 많아 나눠 받음)
   workflow_dispatch:
 permissions:
   contents: write
@@ -11,22 +11,22 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        dept: [eye, dental]
+        dept: [eye, dental, ortho, plastic, korean]
     runs-on: ubuntu-latest
     timeout-minutes: 350
     steps:
       - uses: actions/checkout@v4
-        if: matrix.dept == 'dental' || github.event.schedule != '0 19 * * 0,1,3,4,5,6'
+        if: matrix.dept != 'eye' || github.event.schedule != '0 19 * * 0,1,3,4,5,6'
       - uses: actions/setup-node@v4
-        if: matrix.dept == 'dental' || github.event.schedule != '0 19 * * 0,1,3,4,5,6'
+        if: matrix.dept != 'eye' || github.event.schedule != '0 19 * * 0,1,3,4,5,6'
         with: { node-version: 22 }
       - run: node scripts/fetch-hours.mjs ${{ matrix.dept }}
-        if: matrix.dept == 'dental' || github.event.schedule != '0 19 * * 0,1,3,4,5,6'
+        if: matrix.dept != 'eye' || github.event.schedule != '0 19 * * 0,1,3,4,5,6'
         env:
           DATA_GO_KR_KEY: ${{ secrets.DATA_GO_KR_KEY }}
-          WORKERS: ${{ matrix.dept == 'dental' && '6' || '4' }}
+          WORKERS: ${{ matrix.dept == 'eye' && '4' || '6' }}
       - name: 바뀐 데이터 커밋
-        if: matrix.dept == 'dental' || github.event.schedule != '0 19 * * 0,1,3,4,5,6'
+        if: matrix.dept != 'eye' || github.event.schedule != '0 19 * * 0,1,3,4,5,6'
         run: |
           git add data/hours*.json
           if git diff --cached --quiet; then echo "변경 없음"; exit 0; fi

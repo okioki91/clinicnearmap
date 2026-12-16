@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { SITE_URL, homeUrl } from '../../lib/data';
-import { dept, hasDept, type DeptKey } from '../../lib/dept';
+import { dept, hasDept, josa, type DeptKey, orgsOf } from '../../lib/dept';
 import { areaFaq, type QA } from '../../lib/faq';
 import { hoursFetchedAt, hoursOf, hoursPartial } from '../../lib/hours';
 import { NEAR_M, STATIONS, STATION_AS_OF, STATION_SOURCE, WIDE_M, countNear, fmtM, nearOf, stationBySlug, stationPages, stationPath, stationsAround, type Station } from '../../lib/station';
@@ -57,7 +57,7 @@ export default function StationPage({ k, slug }: { k: DeptKey; slug: string }) {
   const first = inside.slice(0, 3);
   const qa: QA[] = [
     {
-      q: `${s.name}에서 가장 가까운 ${c.name}는 어디인가요?`,
+      q: `${s.name}에서 가장 가까운 ${c.name}${josa(c.name, '은', '는')} 어디인가요?`,
       a: `좌표로 잰 직선거리로는 ${first.map((x) => `${x.c.name}(${fmtM(x.m)})`).join(', ')}${first.length > 1 ? ' 순으로 가깝습니다' : '입니다'}. 같은 건물에 있는 기관은 거리가 같게 나오며, 실제 걷는 거리는 출구와 길에 따라 다릅니다.`,
     },
     ...areaFaq(k, `${s.name} 근처`, `${s.name}에서 직선거리 ${NEAR_M}m 안`, list),
@@ -169,8 +169,8 @@ export function StationIndex({ k }: { k: DeptKey }) {
       <Crumbs items={[{ name: '홈', href: '/' }, { name: c.name, href: `/${c.slug}` }, { name: '지하철역', href: `/${c.slug}/station` }]} />
       <h1>지하철역 근처 {c.name}</h1>
       <p className="lead">
-        {D.asOfKo()} 기준 전국 지하철·전철역 {STATIONS.length}곳 가운데 직선거리 {NEAR_M}m 안에 {c.name} 의료기관({c.main}, {c.hosp})이 한 곳 이상 있는 역은 {pages.length}곳입니다.
-        {' '}{NEAR_M}m 안의 {c.name}가 가장 많은 역은 {most.s.name}({most.n}곳)입니다. 역 이름을 누르면 역에서 가까운 순서로 볼 수 있습니다.
+        {D.asOfKo()} 기준 전국 지하철·전철역 {STATIONS.length}곳 가운데 직선거리 {NEAR_M}m 안에 {orgsOf(c)}({c.main}, {c.hosp})이 한 곳 이상 있는 역은 {pages.length}곳입니다.
+        {' '}{NEAR_M}m 안의 {c.name}{josa(c.name, '이', '가')} 가장 많은 역은 {most.s.name}({most.n}곳)입니다. 역 이름을 누르면 역에서 가까운 순서로 볼 수 있습니다.
       </p>
       <p className="muted">숫자는 역에서 직선거리 {NEAR_M}m 안의 {c.main}과 {c.hosp} 수입니다. 역은 시도별 가나다순이고, 시도는 가까운 의료기관 주소로 나눴습니다.</p>
       {groups.map(([sido, rows]) => (
