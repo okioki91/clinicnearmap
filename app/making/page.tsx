@@ -50,10 +50,8 @@ export default function Making() {
 
       <h2>검색엔진과 AI가 정확히 읽도록 한 것</h2>
       <ul>
-        <li><strong>첫 문단에 답을 둡니다</strong></li>
         <li><strong>숫자마다 기준일과 출처를 붙입니다</strong></li>
         <li><strong>표에는 제목을 답니다</strong></li>
-        <li><strong>구조화 데이터(schema.org)를 넣습니다</strong></li>
         <li><strong>없는 정보는 없다고 씁니다</strong></li>
         <li><strong>추천과 순위를 만들지 않습니다</strong></li>
       </ul>

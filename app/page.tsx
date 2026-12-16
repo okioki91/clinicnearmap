@@ -8,14 +8,15 @@ export default function Home() {
     <>
       <section className="hero">
         <p className="pill">심평원 공공데이터 · {rows[0].D.asOfKo()} 기준</p>
-        <h1>공공데이터로 보는<br />우리 동네 병원</h1>
+        <h1>공공데이터로 보는<br /><span className="hl">우리 동네 병원</span></h1>
         <p className="lead">
           건강보험심사평가원 공공데이터로 진료과별 의료기관을 시도와 시군구 단위로 정리했습니다.
           {' '}{rows.map(({ D, g }) => `${D.cfg.main}은 전국 ${g.main.length.toLocaleString()}곳`).join(', ')}입니다. 추천이나 순위는 매기지 않습니다.
         </p>
-        <ul className="stats">
-          {rows.map(({ D, g }) => (
-            <li key={D.cfg.key}>
+        {/* 숫자가 진료과 순서대로 하나씩 주황으로 켜진다. --n 은 진료과 수, --i 는 순번 */}
+        <ul className="stats" style={{ '--n': rows.length } as React.CSSProperties}>
+          {rows.map(({ D, g }, i) => (
+            <li key={D.cfg.key} style={{ '--i': i } as React.CSSProperties}>
               <Link href={`/${D.cfg.slug}`}>
                 <div className="l">전국 {D.cfg.main}</div>
                 <div className="v">{g.main.length.toLocaleString()}</div>

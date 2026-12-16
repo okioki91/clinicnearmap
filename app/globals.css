@@ -156,3 +156,8 @@ td:first-child a:hover { color:var(--accent); border-color:var(--accent); }
 @media (max-width:640px) { h1 { font-size:28px; } .hero { padding:44px 0 52px; } .hero h1 { font-size:34px; } .stats .v { font-size:30px; } }
 .map-box { background:#ece8e2; }
 @media (max-width:640px) { .stats { grid-template-columns:repeat(2,minmax(0,1fr)); } .stats a { padding:18px; } .hero .pill { font-size:13px; } }
+/* 히어로 강조와 숫자 순차 점등 */
+.hero h1 .hl { color:var(--mint); }
+.stats .v { animation:stat-lit calc(var(--n, 4) * 1.4s) linear infinite; animation-delay:calc(var(--i, 0) * 1.4s); }
+@keyframes stat-lit { 0% { color:#fff; } 2%, 19% { color:var(--mint); } 23%, 100% { color:#fff; } }
+@media (prefers-reduced-motion: reduce) { .stats .v { animation:none; } }
