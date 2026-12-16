@@ -84,3 +84,75 @@ td.hours { font-size:14px; color:var(--muted); }
 .dong-on { font-weight:600; }
 .dong-on button { font:inherit; font-weight:400; margin-left:8px; padding:4px 12px; border:1px solid var(--line); border-radius:999px; background:#fff; color:var(--ink); cursor:pointer; }
 @media (max-width:520px) { .grid button { padding:10px; } }
+
+/* ===== C안 테마: 검정 히어로 + 민트 포인트 (2026-12 디자인 개편) =====
+   위의 기본 규칙을 덮어쓴다. 마크업 구조는 그대로 두고 색, 글꼴, 모서리만 바꾼다. */
+:root { --ink:#111; --muted:#555; --line:#e6e2dc; --bg:#f7f5f2; --accent:#2f8a66; --mint:#85e5ac; --mint-tint:#f3fdf7; --dark:#111; --dark-2:#1c1c1c; --dark-line:#2a2a2a; }
+body { font-family: "Pretendard Variable", Pretendard, "Apple SD Gothic Neo", "Noto Sans KR", system-ui, sans-serif; word-break: keep-all; }
+a:hover { color:#1f6b4e; }
+h1 { font-size:36px; font-weight:800; letter-spacing:-0.03em; line-height:1.25; }
+h2 { font-size:24px; font-weight:800; letter-spacing:-0.02em; margin-top:48px; }
+.lead { color:#333; }
+
+/* 헤더·푸터: 검정 */
+header.site { background:var(--dark); border-bottom:1px solid var(--dark-line); }
+header.site .brand { color:#fff; font-size:24px; font-weight:800; letter-spacing:-0.02em; }
+header.site nav { display:flex; overflow-x:auto; scrollbar-width:none; }
+header.site nav::-webkit-scrollbar { display:none; }
+header.site nav a { color:#bdbdbd; font-size:15px; }
+header.site nav a:hover { color:#fff; }
+footer.site { background:var(--dark); border-top:0; color:#a3a3a3; margin-top:80px; }
+footer.site a { color:#d4d4d4; }
+footer.site a:hover { color:var(--mint); }
+
+/* 표와 카드: 흰 카드, 넉넉한 모서리 */
+.table-wrap, .notice, .fact, .faq, .map-box { border-color:var(--line); border-radius:16px; }
+.table-wrap { background:#fff; }
+caption { font-size:16px; font-weight:700; padding:16px 18px; }
+th { background:var(--bg); color:#555; }
+tbody tr:hover { background:#fafaf8; }
+td:first-child a { border-bottom-color:#cfcfcf; }
+td:first-child a:hover { color:var(--accent); border-color:var(--accent); }
+.grid a, .grid button { border-color:var(--line); border-radius:10px; }
+.grid a:hover, .grid button:hover { border-color:#111; }
+.grid button[aria-pressed="true"] { background:#111; border-color:#111; }
+.grid button[aria-pressed="true"] span { color:var(--mint); }
+
+/* 필터 버튼, 태그: 알약 모양 */
+.hf button, .dong-on button { border-color:#d6d2cc; border-radius:100px; padding:8px 16px; }
+.hf button[aria-pressed="true"] { background:#111; border-color:#111; color:#fff; }
+.tag { border-color:#d6d2cc; color:#333; }
+.tag-on { background:var(--mint-tint); border-color:var(--mint); color:#1f6b4e; }
+.up { color:var(--accent); }
+
+/* 버튼: 주 버튼은 민트 */
+.btn { border-radius:10px; border-color:#d6d2cc; }
+.btn-main { background:var(--mint); border-color:var(--mint); color:#111; font-weight:800; }
+.btn-main:hover { background:#6fdc9c; color:#111; }
+
+/* 병원 상세의 숫자 카드 */
+.fact { background:#fff; }
+.fact-v { font-size:26px; font-weight:800; letter-spacing:-0.02em; }
+
+/* 홈 히어로: 화면 끝까지 검정 띠 (가로 스크롤 없이) */
+.hero { background:var(--dark); color:#fff; box-shadow:0 0 0 100vmax var(--dark); clip-path:inset(0 -100vmax); margin:-28px 0 0; padding:64px 0 72px; }
+.hero .pill { display:inline-block; margin:0 0 22px; font-size:15px; font-weight:500; color:var(--mint); border:1px solid var(--mint); border-radius:100px; padding:6px 16px; }
+.hero h1 { font-size:52px; line-height:1.2; margin:0 0 18px; color:#fff; }
+.hero .lead { color:#c9c9c9; max-width:720px; margin:0 0 36px; }
+.stats { display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:2px; background:var(--dark-line); border-radius:18px; overflow:hidden; list-style:none; padding:0; margin:0; }
+.stats a { display:block; height:100%; background:var(--dark-2); padding:22px 24px; color:#fff; text-decoration:none; }
+.stats a:hover { background:#15281f; }
+.stats .l { font-size:14px; color:#a3a3a3; }
+.stats .v { font-size:38px; font-weight:800; line-height:1.15; letter-spacing:-0.02em; font-variant-numeric:tabular-nums; }
+.stats a:hover .v { color:var(--mint); }
+.stats .s { font-size:14px; color:#a3a3a3; }
+.badge { display:inline-block; font-size:15px; font-weight:500; color:var(--accent); background:var(--mint-tint); border:1px solid var(--mint); border-radius:100px; padding:5px 14px; margin:56px 0 0; }
+.badge + h2 { margin-top:14px; }
+.cards { display:grid; grid-template-columns:repeat(auto-fit,minmax(240px,1fr)); gap:14px; list-style:none; padding:0; margin:20px 0 0; max-width:none !important; }
+.cards li { background:#fff; border:1px solid var(--line); border-radius:16px; padding:22px; }
+.cards .k { font-size:13px; font-weight:700; color:var(--accent); margin:0 0 4px; }
+.cards .t { font-size:17px; font-weight:700; margin:0 0 6px; }
+.cards .d { font-size:14px; color:#555; margin:0; }
+@media (max-width:640px) { h1 { font-size:28px; } .hero { padding:44px 0 52px; } .hero h1 { font-size:34px; } .stats .v { font-size:30px; } }
+.map-box { background:#ece8e2; }
+@media (max-width:640px) { .stats { grid-template-columns:repeat(2,minmax(0,1fr)); } .stats a { padding:18px; } .hero .pill { font-size:13px; } }
