@@ -80,7 +80,7 @@ const SHARED = 'data/pharmacy.json';
 const prevShared = await readFile(SHARED, 'utf8').then(JSON.parse).catch(() => ({ ph: {} }));
 const byId = new Map(all.map((p) => [p.id, p]));
 const ph = {};
-for (const DEPT of ['eye', 'dental']) {
+for (const DEPT of ['eye', 'dental', 'ortho', 'plastic', 'korean']) {
   const d = await readFile(`data/pharmacy-${DEPT}.json`, 'utf8').then(JSON.parse).catch(() => ({ items: {} }));
   for (const v of Object.values(d.items)) for (const [id] of v.list) {
     const p = byId.get(id);
