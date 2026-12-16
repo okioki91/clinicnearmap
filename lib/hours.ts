@@ -20,7 +20,7 @@ const ALL_H = Object.values(BY);
 /** 진료과별 파일을 하나로 합쳐 기관 id로 찾는다 (같은 병원이 여러 진료과에 있으면 어느 쪽 값이든 같다) */
 const data = { source: BY.eye.source, fetchedAt: BY.eye.fetchedAt, registered: ALL_H.reduce((a, d) => a + d.registered, 0), items: Object.assign({}, ...[...ALL_H].reverse().map((d) => d.items)) as Record<string, H> };
 /** 아직 한 바퀴를 다 돌지 못했으면 true (기관이 많아 나눠 받는 경우). 한 번도 받지 않았을 때도 true */
-export const hoursPartial = (k: DeptKey) => { const m = BY[k]; return !m.fetchedAt || (m.checked !== undefined && m.checked < m.targets); };
+export const hoursPartial = (k: DeptKey) => { const m = BY[k]; return !m.fetchedAt || !m.targets || (m.checked !== undefined && m.checked < m.targets); };
 export const hoursFetchedAt = (k: DeptKey) => BY[k].fetchedAt || BY.eye.fetchedAt;
 
 type Manual = H & { name: string; source: string; checked: string };
