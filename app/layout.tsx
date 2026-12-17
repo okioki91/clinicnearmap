@@ -37,10 +37,9 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
               {SITE_NAME}
             </Link>
             <nav>
-              {DEPT_KEYS.map((k) => <Link key={k} href={`/${DEPTS[k].slug}`}>{DEPTS[k].name}</Link>)}
+              <Link href="/departments">진료과</Link>
               <Link href="/disease">질병으로 찾기</Link>
               {priceGroups('eye').length > 0 && <Link href="/eye/price">비급여</Link>}
-              <Link href="/eye/stats/openings">통계</Link>
               <Link href="/about">데이터 안내</Link>
             </nav>
           </div>
@@ -51,6 +50,11 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             <p>이 사이트는 건강보험심사평가원 공공데이터(공공누리 제1유형)를 정리한 것으로, 특정 의료기관을 추천하거나 평가하지 않습니다. 의료기관으로부터 비용을 받고 노출하는 정보는 없습니다.</p>
             <p>
               <Link href="/policy">운영 원칙과 이해관계</Link> · <Link href="/correction">정정 요청</Link> · <Link href="/making">이 사이트를 만든 방법</Link>
+            </p>
+            {/* 진료과 링크는 맨 위 메뉴에서 빠졌으므로 모든 페이지 아래에 글자 링크로 둔다 (검색엔진·AI가 따라오도록) */}
+            <p>
+              진료과: {DEPT_KEYS.map((k, i) => <span key={k}>{i > 0 && ' · '}<Link href={`/${DEPTS[k].slug}`}>{DEPTS[k].name}</Link></span>)}
+              {' · '}<Link href="/eye/stats/openings">개원 통계</Link>
             </p>
           </div>
         </footer>
