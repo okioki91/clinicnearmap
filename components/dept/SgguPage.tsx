@@ -44,7 +44,9 @@ export default function SgguPage({ k, p }: { k: DeptKey; p: { sido: string; sggu
   const url = `${SITE_URL}${path}`;
   const dongAll = new Map<string, number>();
   for (const x of g.main) dongAll.set(x.dong ?? '기타', (dongAll.get(x.dong ?? '기타') ?? 0) + 1);
-  const dongCards = [...dongAll.entries()].map(([name, count]) => ({ name, count })).sort((a, b) => (a.name === '기타' ? 1 : b.name === '기타' ? -1 : a.name.localeCompare(b.name, 'ko')));
+  const dongPins = new Map<string, number>();
+  for (const x of g.main) if (x.x && x.y) dongPins.set(x.dong ?? '기타', (dongPins.get(x.dong ?? '기타') ?? 0) + 1);
+  const dongCards = [...dongAll.entries()].map(([name, count]) => ({ name, count, pins: dongPins.get(name) ?? 0 })).sort((a, b) => (a.name === '기타' ? 1 : b.name === '기타' ? -1 : a.name.localeCompare(b.name, 'ko')));
   const csv = `/data/${D.csvName(sido, sggu)}`;
   const hcount = { sat: 0, sun: 0, night: 0, reg: 0 };
   for (const x of [...g.main, ...g.hospital]) { const h = hoursOf(x.id); if (!h) continue; hcount.reg++; if (h.sat) hcount.sat++; if (h.sun) hcount.sun++; if (h.night) hcount.night++; }
@@ -65,13 +67,16 @@ export default function SgguPage({ k, p }: { k: DeptKey; p: { sido: string; sggu
 
       <KakaoMap
         label={`${sggu.fullName} ${c.name} 위치 지도`}
-        points={[...g.main, ...g.hospital].filter((x) => x.x && x.y).map((x) => ({ id: x.id, name: x.name, lat: x.y!, lng: x.x!, tel: x.tel, addr: x.addr }))}
+        points={[
+          ...g.main.filter((x) => x.x && x.y).map((x) => ({ id: x.id, name: x.name, lat: x.y!, lng: x.x!, tel: x.tel, addr: x.addr, group: x.dong ?? '기타' })),
+          ...g.hospital.filter((x) => x.x && x.y).map((x) => ({ id: x.id, name: x.name, lat: x.y!, lng: x.x!, tel: x.tel, addr: x.addr })),
+        ]}
       />
 
       <h2>{sggu.name} {c.main}</h2>
       {dongCards.length > 1 && (
         <>
-          <p className="muted">동 이름을 누르면 아래 표에 그 동의 {c.main}만 보입니다. 가나다순입니다.</p>
+          <p className="muted">동 이름을 누르면 위 지도와 아래 표에 그 동의 {c.main}만 보입니다. 가나다순입니다.</p>
           <DongFilter dongs={dongCards} unit={c.name} label={`${sggu.fullName} 동별 ${c.main} 수`} />
         </>
       )}

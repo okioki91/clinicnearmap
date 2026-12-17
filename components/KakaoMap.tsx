@@ -1,7 +1,15 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
 
-export type MapPoint = { id: string; name: string; lat: number; lng: number; tel: string | null; addr: string; kind?: 'pharmacy' | 'station' };
+export type MapPoint = { id: string; name: string; lat: number; lng: number; tel: string | null; addr: string; kind?: 'pharmacy' | 'station'; group?: string };
+
+// 동 카드(DongFilter)가 고른 동. 지도가 아직 뜨기 전에 골라도 지도가 뜰 때 반영되도록 모듈에 기억해 둔다.
+let currentGroup: string | null = null;
+export function setMapGroup(g: string | null) {
+  currentGroup = g;
+  window.dispatchEvent(new Event('map-group'));
+}
+export function scrollToMap() { document.querySelector('.map-box')?.scrollIntoView({ behavior: 'smooth', block: 'center' }); }
 
 // 약국 핀: 병원 핀과 구별되는 초록 동그라미 '약'
 const PHARM_PIN = 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="28" height="28"><circle cx="14" cy="14" r="12" fill="#1a8f4c" stroke="#fff" stroke-width="2"/><text x="14" y="19" text-anchor="middle" font-size="13" font-weight="700" fill="#fff" font-family="sans-serif">약</text></svg>');
@@ -42,6 +50,7 @@ export default function KakaoMap({ points, label }: { points: MapPoint[]; label:
     if (!KEY || !ref.current || points.length === 0) return;
     let cancelled = false;
     let onAddr: ((e: MouseEvent) => void) | null = null;
+    let onGroup: (() => void) | null = null;
     loadKakao().then(() => {
       if (cancelled || !ref.current) return;
       const { maps } = window.kakao;
@@ -66,6 +75,7 @@ export default function KakaoMap({ points, label }: { points: MapPoint[]; label:
         const btn = (e.target as HTMLElement).closest<HTMLElement>('[data-map-id]');
         const hit = btn && markers.get(btn.dataset.mapId!);
         if (!hit) return;
+        hit.marker.setMap(map);
         ref.current?.scrollIntoView({ behavior: 'smooth', block: 'center' });
         map.setLevel(3);
         map.panTo(hit.marker.getPosition());
@@ -74,9 +84,27 @@ export default function KakaoMap({ points, label }: { points: MapPoint[]; label:
       };
       document.addEventListener('click', onAddr);
       if (points.length > 1) map.setBounds(bounds);
+      // 동 카드를 누르면 그 동의 핀만 남기고 지도를 그 범위로 맞춘다. 풀면 전체로 돌아간다.
+      let shown: string | null = null;
+      onGroup = () => {
+        if (shown === currentGroup) return;
+        shown = currentGroup;
+        info.close();
+        const b = new maps.LatLngBounds();
+        let n = 0;
+        for (const { marker, p } of markers.values()) {
+          const on = !shown || p.group === shown;
+          marker.setMap(on ? map : null);
+          if (on) { b.extend(marker.getPosition()); n++; }
+        }
+        if (n > 1) map.setBounds(b);
+        else if (n === 1) { map.setLevel(4); map.setCenter(b.getSouthWest()); }
+      };
+      window.addEventListener('map-group', onGroup);
+      onGroup();
       console.info('[map] 지도 그림', points.length);
     }).catch((e) => { console.warn('[map] 실패', e); setError(String(e?.message ?? e)); });
-    return () => { cancelled = true; if (onAddr) document.removeEventListener('click', onAddr); };
+    return () => { cancelled = true; if (onAddr) document.removeEventListener('click', onAddr); if (onGroup) window.removeEventListener('map-group', onGroup); };
   }, [points]);
   if (!KEY || points.length === 0) return null;
   return (
