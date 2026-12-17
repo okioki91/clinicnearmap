@@ -48,6 +48,7 @@ function facts(k: DeptKey, c: Clinic) {
   // 아래 영역(심평원 등 공개 자료)에 실린 내용을 한 문장씩 이어 붙인다. 평가 등급은 값 대신 항목 수만 말한다.
   const more: string[] = [];
   if (d?.spcl?.length) more.push(`보건복지부가 지정한 ${d.spcl.join(', ')} 전문병원입니다.`);
+  if (d?.dgs?.length) more.push(`심평원에 신고된 진료과목은 ${d.dgs.length > 5 ? `${d.dgs.slice(0, 3).join(', ')} 등 ${d.dgs.length}개` : d.dgs.join(', ')}입니다.`);
   if (d?.top?.list.length) more.push(`최근 1년 동안 많이 진료한 질병은 ${d.top.list.join(', ')}입니다(가나다순).`);
   if (!hasHours && hoursFetchedAt(k) && !hoursPartial(k)) more.push('진료시간은 심평원에 등록되어 있지 않습니다.');
   if (d?.fac && (d.fac.beds > 0 || d.fac.op > 0)) more.push(`${[d.fac.beds > 0 ? `병상 ${d.fac.beds}개` : '', d.fac.op > 0 ? `수술실 ${d.fac.op}실` : ''].filter(Boolean).join('와 ')}${d.fac.op > 0 ? '을' : '를'} 갖추고 있습니다.`);
@@ -76,6 +77,7 @@ function faqs(k: DeptKey, c: Clinic, f: ReturnType<typeof facts>) {
   }
   for (const { g, row } of f.prices.slice(0, 2)) out.push({ q: `${c.name}의 ${g.label} 비용은 얼마인가요?`, a: `이 기관이 심평원에 신고한 ${g.label} 금액은 ${row!.min === row!.max ? won(row!.min) : `${won(row!.min)}~${won(row!.max)}`}입니다. 실제 비용은 검사 결과와 시술 범위에 따라 달라질 수 있습니다.` });
   if (f.mainSdr) out.push({ q: `${c.name}의 ${f.mainSdr.n} 전문의는 몇 명인가요?`, a: `${c.doctors ? `의사 ${c.doctors}명 가운데 ` : ''}${f.mainSdr.n} 전문의가 ${f.mainSdr.c}명입니다.` });
+  if (d?.dgs?.length) out.push({ q: `${c.name}의 진료과목은 무엇인가요?`, a: `심평원에 신고된 진료과목은 ${d.dgs.join(', ')}${d.dgs.length > 1 ? ` ${d.dgs.length}개` : ''}입니다. 진료과목은 기관이 신고한 것이며, 그 과목의 전문의가 있다는 뜻은 아닙니다.` });
   if (d?.top) out.push({ q: `${c.name}에서는 어떤 질병을 많이 진료하나요?`, a: `심평원 공개 자료 기준으로 최근 1년 동안 많이 진료한 질병 5개는 ${d.top.list.join(', ')}입니다. 순위가 아니라 가나다순입니다.` });
   if (!h?.near && f.st) out.push({ q: `${c.name}에서 가장 가까운 지하철역은 어디인가요?`, a: `좌표로 계산하면 ${f.st.s.lines.join('·')} ${f.st.s.name}이 직선거리 ${fmtM(f.st.m)}로 가장 가깝습니다. 실제 걷는 거리는 출구와 길에 따라 더 깁니다.` });
   if (h?.near) out.push({ q: `${c.name}에서 가장 가까운 역이나 정류장은 어디인가요?`, a: `${h.near.name}${h.near.dir ? ` ${h.near.dir}` : ''}${h.near.dist ? `에서 ${h.near.dist}` : ''}${h.near.dist ? '입니다' : '입니다'}.` });
@@ -230,6 +232,13 @@ export default function ClinicPage({ k, slug }: { k: DeptKey; slug: string }) {
       <div className="cols">
         <section>
           <h2>진료과목과 의료진</h2>
+          {d?.dgs?.length ? (
+            <>
+              <p>심평원에 신고된 진료과목은 {d.dgs.length}개입니다.</p>
+              <ul className="tags">{d.dgs.map((x) => <li key={x} className="tag">{x}</li>)}</ul>
+              <p className="muted">진료과목은 기관이 신고한 것으로, 그 과목의 전문의가 있다는 뜻은 아닙니다. 전문의 수는 아래에 따로 적었습니다.</p>
+            </>
+          ) : null}
           {d?.sdr?.length ? (
             <div className="table-wrap">
               <table>
@@ -329,7 +338,7 @@ export default function ClinicPage({ k, slug }: { k: DeptKey; slug: string }) {
             <tbody>
               <tr><td>이름, 주소, 전화, 개설일, 의사 수</td><td>심평원 병원정보서비스</td><td>{D.FETCHED_AT}</td><td>매주</td></tr>
               <tr><td>진료시간, 교통, 주차</td><td>심평원 의료기관별상세정보서비스</td><td>{hoursFetchedAt(k) || '받는 중'}</td><td>매주</td></tr>
-              <tr><td>전문의, 시설, 장비, 전문병원 지정{d?.top ? ', 다빈도 질병' : ''}</td><td>심평원 의료기관별상세정보서비스{d?.top ? ', 병원진료정보조회서비스' : ''}</td><td>{checked ? detailFetchedAt(k) : '받는 중'}</td><td>나눠서 순환</td></tr>
+              <tr><td>{d?.dgs ? '진료과목, ' : ''}전문의, 시설, 장비, 전문병원 지정{d?.top ? ', 다빈도 질병' : ''}</td><td>심평원 의료기관별상세정보서비스{d?.top ? ', 병원진료정보조회서비스' : ''}</td><td>{checked ? detailFetchedAt(k) : '받는 중'}</td><td>나눠서 순환</td></tr>
               {asm && asm.length > 0 && <tr><td>평가 등급</td><td>심평원 병원평가정보서비스</td><td>{asmFetchedAt(k)}</td><td>매주</td></tr>}
               {ph && <tr><td>근처 약국</td><td>국립중앙의료원 전국 약국 정보 조회 서비스</td><td>{pm.fetchedAt}</td><td>매주</td></tr>}
               {f.prices.length > 0 && <tr><td>비급여 금액</td><td>심평원 비급여진료비정보조회서비스</td><td>{np.fetchedAt}</td><td>매월</td></tr>}

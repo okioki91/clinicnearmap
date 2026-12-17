@@ -18,6 +18,8 @@ export type Detail = {
   fac?: { beds: number; hi: number; std: number; op: number; er: number; icu: number; org: string | null; zip: string | null };
   eq?: { n: string; c: number }[];
   spcl?: string[];
+  /** 심평원에 신고된 진료과목 이름 목록 (코드 순서). 이 항목을 받기 전에 조회한 기관에는 없다 */
+  dgs?: string[];
   /** 병원진료정보조회서비스: 지난 1년 다빈도 질병 5개 (순위 아님, 가나다순), ym 은 기준년월 YYYYMM */
   top?: { ym: string; subj: string | null; list: string[] };
 };

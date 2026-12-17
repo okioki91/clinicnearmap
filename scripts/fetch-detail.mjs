@@ -1,5 +1,5 @@
-// 심평원 의료기관별상세정보서비스에서 전문의 수, 시설, 의료장비, 전문병원 지정을 받아 data/detail-<dept>.json 으로 저장한다.
-// 기관마다 3~4번 호출하므로 한 번에 다 못 받는다. 시간 예산 안에서 cursor 위치부터 이어서 받는다.
+// 심평원 의료기관별상세정보서비스에서 진료과목, 전문의 수, 시설, 의료장비, 전문병원 지정을 받아 data/detail-<dept>.json 으로 저장한다.
+// 기관마다 4~6번 호출하므로 한 번에 다 못 받는다. 시간 예산 안에서 cursor 위치부터 이어서 받는다.
 // 사용: DATA_GO_KR_KEY=... node scripts/fetch-detail.mjs eye
 import { readFile, writeFile } from 'node:fs/promises';
 
@@ -51,15 +51,18 @@ async function worker() {
     const c = targets[next++];
     if (Date.now() - started > BUDGET_MS) { skipped++; continue; }
     const isHosp = HOSP_ALL.includes(c.type);
-    const [sdr, fac, eq, spcl, top] = await Promise.all([
-      call('getSpcSbjtSdrInfo2.8', c.id), call('getEqpInfo2.8', c.id), call('getMedOftInfo2.8', c.id),
+    const [dgs, sdr, fac, eq, spcl, top] = await Promise.all([
+      call('getDgsbjtInfo2.8', c.id), call('getSpcSbjtSdrInfo2.8', c.id), call('getEqpInfo2.8', c.id), call('getMedOftInfo2.8', c.id),
       isHosp ? call('getSpclHospAsgFldList2.8', c.id) : Promise.resolve([]),
       c.type === '의원' ? call('top5', c.id) : Promise.resolve([]),
     ]);
-    if (!sdr || !fac || !eq || !spcl || !top) { failed++; continue; }
+    if (!dgs || !sdr || !fac || !eq || !spcl || !top) { failed++; continue; }
     const f = fac[0] ?? {};
     const n = (v) => Number(v ?? 0) || 0;
     const out = {};
+    // 진료과목: 심평원 코드 순서 그대로 (기관이 신고한 과목 목록)
+    const g = [...new Set(dgs.map((x) => String(x.dgsbjtCdNm ?? '').trim()).filter(Boolean))];
+    if (g.length) out.dgs = g;
     const s = sdr.map((x) => ({ n: String(x.dgsbjtCdNm), c: n(x.dtlSdrCnt) })).filter((x) => x.c > 0).sort((a, b) => b.c - a.c);
     if (s.length) out.sdr = s;
     const beds = n(f.hghrSickbdCnt) + n(f.stdSickbdCnt);
