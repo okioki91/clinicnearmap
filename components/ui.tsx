@@ -2,7 +2,7 @@ import Link from 'next/link';
 import { clinicPath } from '../lib/clinic';
 import type { DeptKey } from '../lib/dept';
 import { SOURCE, asOfKo, fmtDate, homeUrl, type Clinic } from '../lib/data';
-import { hoursOf } from '../lib/hours';
+import { hoursOf, NMC_HOURS } from '../lib/hours';
 
 /** 표에서는 시도·시군구와 괄호 속 동을 빼고 보여 준다 (원래 주소는 CSV와 스키마에 그대로) */
 export const shortAddr = (c: Clinic) =>
@@ -75,8 +75,8 @@ export function ClinicTable({ list, caption, showType = false, showSggu = false,
               </td>
               <td>{c.tel ? <a href={`tel:${c.tel}`}>{c.tel}</a> : ''}</td>
               {showHours && (
-                <td className="hours" title={[h?.lunch && `점심시간 ${h.lunch}`, h?.manual && `운영자가 ${h.manual.source}에서 확인 (${h.manual.checked})`].filter(Boolean).join(' / ') || undefined}>
-                  {h ? <>{h.text}{h.manual && <span className="up"> (업)</span>}</> : <span className="muted">미등록</span>}
+                <td className="hours" title={[h?.lunch && `점심시간 ${h.lunch}`, h?.manual && `운영자가 ${h.manual.source}에서 확인 (${h.manual.checked})`, h?.nmc && `심평원에 없어 ${NMC_HOURS.source} 자료로 채움 (${NMC_HOURS.fetchedAt})`].filter(Boolean).join(' / ') || undefined}>
+                  {h ? <>{h.text}{h.manual && <span className="up"> (업)</span>}{h.nmc && <span className="up"> (중)</span>}</> : <span className="muted">미등록</span>}
                 </td>
               )}
               {extra && <td>{extra.cell(c)}</td>}

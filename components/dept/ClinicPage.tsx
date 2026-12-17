@@ -4,7 +4,7 @@ import { notFound } from 'next/navigation';
 import { SITE_URL, fmtDate, homeUrl } from '../../lib/data';
 import { dept, type Clinic, type DeptKey } from '../../lib/dept';
 import { asmFetchedAt, asmOf, changesOf, canonicalClinicPath, clinicBySlug, clinicPath, clinicSlugs, detailChecked, detailFetchedAt, detailOf, pharmMeta, pharmaciesOf } from '../../lib/clinic';
-import { hoursFetchedAt, hoursPartial, hoursRaw } from '../../lib/hours';
+import { hiraHoursFetchedAt, hoursFetchedAt, hoursPartial, hoursRaw, NMC_HOURS } from '../../lib/hours';
 import { npMeta, priceGroups, won } from '../../lib/nonpay';
 import { fmtM, nearestStation } from '../../lib/station';
 import { diseaseLink } from '../../lib/disease';
@@ -43,7 +43,7 @@ function facts(k: DeptKey, c: Clinic) {
   const s1 = `${c.name}${josa(c.name, '은', '는')} ${areaName}${c.dong ? ` ${c.dong}` : ''}에 있는 ${HOSP.has(c.type) ? `${c.type === '병원' || c.type === '치과병원' || c.type === '한방병원' ? c.type : c.type + ' 의료기관'}` : D.cfg.main}${openedYear ? `으로, ${openedYear}년 ${Number(c.opened!.slice(4, 6))}월에 문을 열었습니다` : '입니다'}.`;
   const s2 = c.doctors ? ` 의사는 ${c.doctors}명${mainSdr ? `이고 이 가운데 ${mainSdr.n} 전문의가 ${mainSdr.c}명` : ''}입니다.` : '';
   const s3 = hasHours
-    ? ` ${wkSame ? `평일 ${span(wk[0])}` : wk.length ? '평일은 요일별로 시간이 다르고' : ''}${wkSame ? ', ' : wk.length ? ' ' : ''}토요일은 ${days.sat ? span(days.sat) : '휴진'}, 일요일은 ${days.sun ? span(days.sun) : '휴진'}${josa(days.sun ? '1' : '진', '으로', '으로')} 등록되어 있습니다.`
+    ? ` ${wkSame ? `평일 ${span(wk[0])}` : wk.length ? '평일은 요일별로 시간이 다르고' : ''}${wkSame ? ', ' : wk.length ? ' ' : ''}토요일은 ${days.sat ? span(days.sat) : '휴진'}, 일요일은 ${days.sun ? span(days.sun) : '휴진'}${josa(days.sun ? '1' : '진', '으로', '으로')} ${h?.nmc ? '국립중앙의료원 자료에 ' : ''}등록되어 있습니다.`
     : '';
   const s4 = h?.near ? ` 가까운 곳은 ${h.near.name}${h.near.dir ? ` ${h.near.dir}` : ''}${h.near.dist ? `(${h.near.dist})` : ''}입니다.` : '';
   // 아래 영역(심평원 등 공개 자료)에 실린 내용을 한 문장씩 이어 붙인다. 평가 등급은 값 대신 항목 수만 말한다.
@@ -51,7 +51,7 @@ function facts(k: DeptKey, c: Clinic) {
   if (d?.spcl?.length) more.push(`보건복지부가 지정한 ${d.spcl.join(', ')} 전문병원입니다.`);
   if (d?.dgs?.length) more.push(`심평원에 신고된 진료과목은 ${d.dgs.length > 5 ? `${d.dgs.slice(0, 3).join(', ')} 등 ${d.dgs.length}개` : d.dgs.join(', ')}입니다.`);
   if (d?.top?.list.length) more.push(`최근 1년 동안 많이 진료한 질병은 ${d.top.list.join(', ')}입니다(가나다순).`);
-  if (!hasHours && hoursFetchedAt(k) && !hoursPartial(k)) more.push('진료시간은 심평원에 등록되어 있지 않습니다.');
+  if (!hasHours && hoursFetchedAt(k) && !hoursPartial(k)) more.push(NMC_HOURS.has ? '진료시간은 심평원과 국립중앙의료원 자료 어디에도 등록되어 있지 않습니다.' : '진료시간은 심평원에 등록되어 있지 않습니다.');
   if (d?.fac && (d.fac.beds > 0 || d.fac.op > 0)) more.push(`${[d.fac.beds > 0 ? `병상 ${d.fac.beds}개` : '', d.fac.op > 0 ? `수술실 ${d.fac.op}실` : ''].filter(Boolean).join('와 ')}${d.fac.op > 0 ? '을' : '를'} 갖추고 있습니다.`);
   if (d?.eq?.length) more.push(`심평원에 신고된 장비는 ${d.eq.slice(0, 3).map((x) => `${x.n} ${x.c}대`).join(', ')}${d.eq.length > 3 ? ` 등 ${d.eq.length}종` : ''}입니다.`);
   if (prices.length) more.push(`${prices.slice(0, 2).map((x) => x.g.label).join(', ')}${prices.length > 2 ? ` 등 ${prices.length}개 항목` : ''}의 비급여 금액을 공개하고 있습니다.`);
@@ -182,10 +182,10 @@ export default function ClinicPage({ k, slug }: { k: DeptKey; slug: string }) {
                 <span className={`tag ${f.night ? 'tag-on' : ''}`}>{f.night ? '평일 19시 이후 진료' : '평일 야간 없음'}</span>
                 {h?.emy && <span className="tag tag-on">응급실 {[h.emy.day && '주간', h.emy.night && '야간'].filter(Boolean).join('·')} 운영</span>}
               </p>
-              <p className="muted">{h?.manual ? `(업) 심평원에 등록되지 않아 운영자가 ${h.manual.source}에서 확인한 시간입니다 (${h.manual.checked}).` : `심평원 등록 시간입니다 (${hoursFetchedAt(k)} 기준).`} 방문 전 기관에 확인하세요.</p>
+              <p className="muted">{h?.manual ? `(업) 심평원에 등록되지 않아 운영자가 ${h.manual.source}에서 확인한 시간입니다 (${h.manual.checked}).` : h?.nmc ? `(중) 심평원에 등록된 시간이 없어 ${NMC_HOURS.source} 자료로 채운 시간입니다 (${NMC_HOURS.fetchedAt} 기준). 두 기관 자료는 서로 다를 수 있습니다.` : `심평원 등록 시간입니다 (${hoursFetchedAt(k)} 기준).`} 방문 전 기관에 확인하세요.</p>
             </>
           ) : (
-            <p className="muted">{!hoursFetchedAt(k) || hoursPartial(k) ? '진료시간 자료를 나눠서 받는 중이라 아직 이 기관의 시간이 없거나, 심평원에 등록되지 않았습니다.' : '이 기관은 심평원에 진료시간을 등록하지 않았습니다.'}{' '}{c.tel ? <>전화 <a href={`tel:${c.tel}`}>{c.tel}</a>로 확인하세요.</> : '기관에 직접 확인하세요.'}</p>
+            <p className="muted">{NMC_HOURS.has ? '심평원과 국립중앙의료원 자료 어디에도 이 기관의 진료시간이 없습니다.' : !hoursFetchedAt(k) || hoursPartial(k) ? '진료시간 자료를 나눠서 받는 중이라 아직 이 기관의 시간이 없거나, 심평원에 등록되지 않았습니다.' : '이 기관은 심평원에 진료시간을 등록하지 않았습니다.'}{' '}{c.tel ? <>전화 <a href={`tel:${c.tel}`}>{c.tel}</a>로 확인하세요.</> : '기관에 직접 확인하세요.'}</p>
           )}
         </section>
         <section>
@@ -346,7 +346,8 @@ export default function ClinicPage({ k, slug }: { k: DeptKey; slug: string }) {
             <thead><tr><th scope="col">정보</th><th scope="col">출처</th><th scope="col">받은 날</th><th scope="col">갱신 주기</th></tr></thead>
             <tbody>
               <tr><td>이름, 주소, 전화, 개설일, 의사 수</td><td>심평원 병원정보서비스</td><td>{D.FETCHED_AT}</td><td>매주</td></tr>
-              <tr><td>진료시간, 교통, 주차</td><td>심평원 의료기관별상세정보서비스</td><td>{hoursFetchedAt(k) || '받는 중'}</td><td>매주</td></tr>
+              <tr><td>진료시간, 교통, 주차</td><td>심평원 의료기관별상세정보서비스</td><td>{hiraHoursFetchedAt(k) || '받는 중'}</td><td>매주</td></tr>
+              {h?.nmc && <tr><td>진료시간 (심평원에 없을 때)</td><td>{NMC_HOURS.source}</td><td>{NMC_HOURS.fetchedAt}</td><td>매주</td></tr>}
               <tr><td>{d?.dgs ? '진료과목, ' : ''}전문의, 시설, 장비, 전문병원 지정{d?.top ? ', 다빈도 질병' : ''}</td><td>심평원 의료기관별상세정보서비스{d?.top ? ', 병원진료정보조회서비스' : ''}</td><td>{checked ? detailFetchedAt(k) : '받는 중'}</td><td>나눠서 순환</td></tr>
               {asm && asm.length > 0 && <tr><td>평가 등급</td><td>심평원 병원평가정보서비스</td><td>{asmFetchedAt(k)}</td><td>매주</td></tr>}
               {ph && <tr><td>근처 약국</td><td>국립중앙의료원 전국 약국 정보 조회 서비스</td><td>{pm.fetchedAt}</td><td>매주</td></tr>}

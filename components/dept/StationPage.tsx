@@ -92,7 +92,7 @@ export default function StationPage({ k, slug }: { k: DeptKey; slug: string }) {
         <>
           <p className="muted">
             진료시간 정보가 있는 곳은 {list.length}곳 중 {hcount.reg}곳이며, 이 가운데 토요일 진료 {hcount.sat}곳, 일요일 진료 {hcount.sun}곳, 평일 19시 이후 진료 {hcount.night}곳입니다 ({hoursFetchedAt(k)} 기준).
-            {' '}*는 요일마다 끝나는 시간이 다르다는 뜻입니다.{hoursPartial(k) ? ' 진료시간은 기관이 많아 며칠에 걸쳐 나눠 받고 있어 아직 일부만 반영되었습니다.' : ''}
+            {' '}*는 요일마다 끝나는 시간이 다르다는 뜻이고, (중)은 심평원에 없어 국립중앙의료원 병·의원 찾기 자료로 채운 시간입니다.{hoursPartial(k) ? ' 진료시간은 기관이 많아 며칠에 걸쳐 나눠 받고 있어 아직 일부만 반영되었습니다.' : ''}
           </p>
           <HoursFilter counts={hcount} />
         </>
