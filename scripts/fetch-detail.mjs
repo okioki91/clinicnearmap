@@ -73,7 +73,7 @@ async function worker() {
     const sp = spcl.map((x) => String(x.srchCdNm)).filter(Boolean);
     if (sp.length) out.spcl = sp;
     const t = top[0];
-    const names = t ? [1, 2, 3, 4, 5].map((i) => t[`mfrnIntrsIlnsCdNm${i}`]).filter(Boolean).map(String) : [];
+    const names = t ? [1, 2, 3, 4, 5].map((i) => t[`mfrnIntrsIlnsCdNm${i}`]).filter(Boolean).map((x) => String(x).trim()) : [];
     if (names.length) out.top = { ym: String(t.crtrYm ?? ''), subj: t.shwSbjtCdNm ? String(t.shwSbjtCdNm) : null, list: names };
     if (Object.keys(out).length) items[c.id] = out; else delete items[c.id];
     checkedNow.push(c.id);

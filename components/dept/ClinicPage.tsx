@@ -78,7 +78,7 @@ function faqs(k: DeptKey, c: Clinic, f: ReturnType<typeof facts>) {
   for (const { g, row } of f.prices.slice(0, 2)) out.push({ q: `${c.name}의 ${g.label} 비용은 얼마인가요?`, a: `이 기관이 심평원에 신고한 ${g.label} 금액은 ${row!.min === row!.max ? won(row!.min) : `${won(row!.min)}~${won(row!.max)}`}입니다. 실제 비용은 검사 결과와 시술 범위에 따라 달라질 수 있습니다.` });
   if (f.mainSdr) out.push({ q: `${c.name}의 ${f.mainSdr.n} 전문의는 몇 명인가요?`, a: `${c.doctors ? `의사 ${c.doctors}명 가운데 ` : ''}${f.mainSdr.n} 전문의가 ${f.mainSdr.c}명입니다.` });
   if (d?.dgs?.length) out.push({ q: `${c.name}의 진료과목은 무엇인가요?`, a: `심평원에 신고된 진료과목은 ${d.dgs.join(', ')}${d.dgs.length > 1 ? ` ${d.dgs.length}개` : ''}입니다. 진료과목은 기관이 신고한 것이며, 그 과목의 전문의가 있다는 뜻은 아닙니다.` });
-  if (d?.top) out.push({ q: `${c.name}에서는 어떤 질병을 많이 진료하나요?`, a: `심평원 공개 자료 기준으로 최근 1년 동안 많이 진료한 질병 5개는 ${d.top.list.join(', ')}입니다. 순위가 아니라 가나다순입니다.` });
+  if (d?.top) out.push({ q: `${c.name}에서는 어떤 질병을 많이 진료하나요?`, a: `심평원 공개 자료 기준으로 최근 1년 동안 많이 진료한 질병 ${d.top.list.length}개는 ${d.top.list.join(', ')}입니다. 순위가 아니라 가나다순입니다.` });
   if (!h?.near && f.st) out.push({ q: `${c.name}에서 가장 가까운 지하철역은 어디인가요?`, a: `좌표로 계산하면 ${f.st.s.lines.join('·')} ${f.st.s.name}이 직선거리 ${fmtM(f.st.m)}로 가장 가깝습니다. 실제 걷는 거리는 출구와 길에 따라 더 깁니다.` });
   if (h?.near) out.push({ q: `${c.name}에서 가장 가까운 역이나 정류장은 어디인가요?`, a: `${h.near.name}${h.near.dir ? ` ${h.near.dir}` : ''}${h.near.dist ? `에서 ${h.near.dist}` : ''}${h.near.dist ? '입니다' : '입니다'}.` });
   if (h?.park) out.push({ q: `${c.name}에 주차할 수 있나요?`, a: h.park.qty > 0 ? `주차 가능 대수는 ${h.park.qty}대이고 ${h.park.paid ? '유료' : '무료'}로 등록되어 있습니다.${h.park.note ? ` ${h.park.note}` : ''}` : '주차 가능 대수가 0대로 등록되어 있습니다.' });
@@ -102,6 +102,9 @@ export function clinicMetadata(k: DeptKey, slug: string): Metadata {
 const Card = ({ label, value, sub }: { label: string; value: string; sub?: string }) => (
   <div className="fact"><div className="fact-l">{label}</div><div className="fact-v">{value}</div>{sub && <div className="fact-s">{sub}</div>}</div>
 );
+
+/** 다빈도 질병 집계에서 빠지는 비급여 진료의 예 */
+const NONPAY_EX: Partial<Record<DeptKey, string>> = { eye: '시력교정술', ortho: '도수치료', plastic: '미용 목적 수술' };
 
 export default function ClinicPage({ k, slug }: { k: DeptKey; slug: string }) {
   const c = clinicBySlug(k, slug);
@@ -223,9 +226,9 @@ export default function ClinicPage({ k, slug }: { k: DeptKey; slug: string }) {
       {d?.top && (
         <section>
           <h2>이 의원에서 많이 진료한 질병</h2>
-          <p>{c.name}{josa(c.name, '이', '가')} 최근 1년 동안 많이 진료한 질병 5개는 {d.top.list.join(', ')}입니다{d.top.ym.length === 6 ? ` (${d.top.ym.slice(0, 4)}년 ${Number(d.top.ym.slice(4))}월 기준)` : ''}.</p>
+          <p>{c.name}{josa(c.name, '이', '가')} 최근 1년 동안 많이 진료한 질병 {d.top.list.length}개는 {d.top.list.join(', ')}입니다{d.top.ym.length === 6 ? ` (${d.top.ym.slice(0, 4)}년 ${Number(d.top.ym.slice(4))}월 기준)` : ''}.</p>
           <ul className="tags">{d.top.list.map((x) => <li key={x} className="tag">{x}</li>)}</ul>
-          <p className="muted">건강보험심사평가원이 건강보험 청구 자료로 집계해 공개한 것입니다. 5개는 순위가 아니라 가나다순이고, 비급여 진료(예: 시력교정술)는 집계에 들어가지 않습니다. 출처: 심평원 병원진료정보조회서비스.</p>
+          <p className="muted">건강보험심사평가원이 건강보험 청구 자료로 집계해 공개한 것입니다. 순위가 아니라 가나다순이고, 비급여 진료{NONPAY_EX[k] ? `(예: ${NONPAY_EX[k]})` : ''}는 집계에 들어가지 않습니다. 출처: 심평원 병원진료정보조회서비스.</p>
         </section>
       )}
 

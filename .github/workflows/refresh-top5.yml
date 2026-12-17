@@ -1,0 +1,39 @@
+name: 다빈도 질병 먼저 받기
+# 새 진료과를 열었을 때 의원의 다빈도 질병 5개만 먼저 채운다. 평소 갱신은 "기관 상세정보 갱신"이 맡는다.
+# 이 파일이나 스크립트를 고쳐 올리면 한 번 돌고, 필요하면 Run workflow 로 다시 돌린다.
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/refresh-top5.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  refresh:
+    strategy:
+      fail-fast: false
+      matrix:
+        dept: [ortho, plastic]
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - name: 25분씩 받아서 그때마다 올리기
+        env:
+          DATA_GO_KR_KEY: ${{ secrets.DATA_GO_KR_KEY }}
+          TIME_BUDGET_MIN: '25'
+          WORKERS: '8'
+        run: |
+          git config user.name "data-bot"
+          git config user.email "data-bot@users.noreply.github.com"
+          for round in $(seq 1 12); do
+            node scripts/fetch-top5.mjs ${{ matrix.dept }} | tee out.log
+            git add data/top5-${{ matrix.dept }}.json
+            if ! git diff --cached --quiet; then
+              git commit -m "data: ${{ matrix.dept }} 다빈도 질병 $(date +%F) ${round}회차"
+              for i in 1 2 3; do git pull --rebase && git push && break; sleep 5; done
+            fi
+            if grep -qE "REMAINING=0 |DONE=0$" out.log; then break; fi
+          done

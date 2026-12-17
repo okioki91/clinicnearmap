@@ -47,7 +47,16 @@ function index(k: DeptKey) {
 export const clinicSlugs = (k: DeptKey) => [...index(k).keys()];
 export const clinicBySlug = (k: DeptKey, slug: string) => index(k).get(slug);
 
-export const detailOf = (k: DeptKey, id: string): Detail | null => DETAIL[k].items[id] ?? null;
+// 다빈도 질병만 먼저 받아 둔 파일 (scripts/fetch-top5.mjs). 상세정보 갱신이 그 기관까지 오면 그쪽 값을 쓴다.
+const TOP5: Partial<Record<DeptKey, { items: Record<string, NonNullable<Detail['top']>> }>> = {
+  ortho: require('../data/top5-ortho.json'),
+  plastic: require('../data/top5-plastic.json'),
+};
+export const detailOf = (k: DeptKey, id: string): Detail | null => {
+  const d = DETAIL[k].items[id] ?? null;
+  const t = TOP5[k]?.items[id];
+  return t && !d?.top ? { ...d, top: t } : d;
+};
 /** 상세 자료를 이 기관에 대해 조회해 봤는지 (안 했으면 '수집 중'으로 표시) */
 const checkedSet = new Map<DeptKey, Set<string>>();
 export const detailChecked = (k: DeptKey, id: string) => {
