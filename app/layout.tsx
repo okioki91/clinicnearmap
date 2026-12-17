@@ -38,6 +38,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             </Link>
             <nav>
               {DEPT_KEYS.map((k) => <Link key={k} href={`/${DEPTS[k].slug}`}>{DEPTS[k].name}</Link>)}
+              <Link href="/disease">질병으로 찾기</Link>
               {priceGroups('eye').length > 0 && <Link href="/eye/price">비급여</Link>}
               <Link href="/eye/stats/openings">통계</Link>
               <Link href="/about">데이터 안내</Link>

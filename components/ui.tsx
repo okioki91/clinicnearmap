@@ -37,7 +37,7 @@ export function SourceNote() {
 }
 
 /** dist 를 주면 '역에서' 거리 열이 생기고, 목록은 받은 순서(가까운 순) 그대로 보여 준다 */
-export function ClinicTable({ list, caption, showType = false, showSggu = false, mapLinked = false, showHours = false, k, dist, hideOpened = false }: { k?: DeptKey; list: Clinic[]; caption: string; showType?: boolean; showSggu?: boolean; mapLinked?: boolean; showHours?: boolean; dist?: Record<string, string>; hideOpened?: boolean }) {
+export function ClinicTable({ list, caption, showType = false, showSggu = false, mapLinked = false, showHours = false, k, dist, hideOpened = false, extra }: { k?: DeptKey; list: Clinic[]; caption: string; showType?: boolean; showSggu?: boolean; mapLinked?: boolean; showHours?: boolean; dist?: Record<string, string>; hideOpened?: boolean; extra?: { head: string; cell: (c: Clinic) => React.ReactNode } }) {
   if (list.length === 0) return <p className="muted">{caption}: 해당 기관이 없습니다.</p>;
   return (
     <div className="table-wrap">
@@ -53,6 +53,7 @@ export function ClinicTable({ list, caption, showType = false, showSggu = false,
             <th scope="col">주소</th>
             <th scope="col">전화</th>
             {showHours && <th scope="col">진료시간</th>}
+            {extra && <th scope="col">{extra.head}</th>}
             {!hideOpened && <th scope="col">개설일</th>}
           </tr>
         </thead>
@@ -78,6 +79,7 @@ export function ClinicTable({ list, caption, showType = false, showSggu = false,
                   {h ? <>{h.text}{h.manual && <span className="up"> (업)</span>}</> : <span className="muted">미등록</span>}
                 </td>
               )}
+              {extra && <td>{extra.cell(c)}</td>}
               {!hideOpened && <td>{fmtDate(c.opened)}</td>}
             </tr>
           ); })}

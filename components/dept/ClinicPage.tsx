@@ -7,6 +7,7 @@ import { asmFetchedAt, asmOf, changesOf, canonicalClinicPath, clinicBySlug, clin
 import { hoursFetchedAt, hoursPartial, hoursRaw } from '../../lib/hours';
 import { npMeta, priceGroups, won } from '../../lib/nonpay';
 import { fmtM, nearestStation } from '../../lib/station';
+import { diseaseLink } from '../../lib/disease';
 import { Crumbs, JsonLd, naverMap } from '../ui';
 import KakaoMap from '../KakaoMap';
 
@@ -232,7 +233,7 @@ export default function ClinicPage({ k, slug }: { k: DeptKey; slug: string }) {
         <section>
           <h2>이 의원에서 많이 진료한 질병</h2>
           <p>{c.name}{josa(c.name, '이', '가')} 최근 1년 동안 많이 진료한 질병 {d.top.list.length}개는 {d.top.list.join(', ')}입니다{d.top.ym.length === 6 ? ` (${d.top.ym.slice(0, 4)}년 ${Number(d.top.ym.slice(4))}월 기준)` : ''}.</p>
-          <ul className="tags">{d.top.list.map((x) => <li key={x} className="tag">{x}</li>)}</ul>
+          <ul className="tags">{d.top.list.map((x) => { const href = diseaseLink(k, c, x); return <li key={x} className="tag">{href ? <Link href={href} prefetch={false}>{x}</Link> : x}</li>; })}</ul>
           <p className="muted">건강보험심사평가원이 건강보험 청구 자료로 집계해 공개한 것입니다. 순위가 아니라 가나다순이고, 비급여 진료{NONPAY_EX[k] ? `(예: ${NONPAY_EX[k]})` : ''}는 집계에 들어가지 않습니다. 출처: 심평원 병원진료정보조회서비스.</p>
         </section>
       )}

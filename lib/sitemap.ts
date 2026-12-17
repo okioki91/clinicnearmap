@@ -2,6 +2,7 @@ import { HAS_CLINIC_PAGES, primaryClinicSlugs } from './clinic';
 import { DEPT_KEYS, dept, type DeptKey } from './dept';
 import { priceGroups } from './nonpay';
 import { stationPages } from './station';
+import { diseasePaths } from './disease';
 
 /** 한 진료과의 모든 페이지 경로 */
 function deptPaths(k: DeptKey): string[] {
@@ -12,6 +13,7 @@ function deptPaths(k: DeptKey): string[] {
     ...D.sidos().map((s) => D.sidoPath(s)),
     ...D.sgguPages().map(({ sido, sggu }) => D.sgguPath(sido, sggu)),
     `${base}/station`, ...stationPages(k).map((s) => `${base}/station/${s.slug}`),
+    ...diseasePaths(k),
     ...(HAS_CLINIC_PAGES.includes(k) ? primaryClinicSlugs(k).map((x) => `${base}/clinic/${x}`) : []),
   ];
 }
@@ -19,7 +21,7 @@ function deptPaths(k: DeptKey): string[] {
 /** 사이트맵 묶음: 한 파일에 5만 주소를 넘지 않도록 공통 페이지와 진료과별로 나눈다 */
 export const sitemapNames = (): string[] => ['main', ...DEPT_KEYS];
 export function sitemapPaths(name: string): string[] | null {
-  if (name === 'main') return ['/', '/eye/stats/openings', '/about', '/making', '/policy', '/correction'];
+  if (name === 'main') return ['/', '/disease', '/eye/stats/openings', '/about', '/making', '/policy', '/correction'];
   return (DEPT_KEYS as string[]).includes(name) ? deptPaths(name as DeptKey) : null;
 }
 export const sitemapModified = () => dept('eye').FETCHED_AT;

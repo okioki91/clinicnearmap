@@ -8,6 +8,7 @@ import { pricesFor, won } from '../../lib/nonpay';
 import { hoursFetchedAt, hoursOf, hoursPartial } from '../../lib/hours';
 import { areaFaq } from '../../lib/faq';
 import { countNear, stationPath, stationsOf } from '../../lib/station';
+import { diseaseIndexPath, localPath, localsInSggu } from '../../lib/disease';
 import DongFilter from '../DongFilter';
 import Faq from '../Faq';
 import HoursFilter from '../HoursFilter';
@@ -53,6 +54,7 @@ export default function SgguPage({ k, p }: { k: DeptKey; p: { sido: string; sggu
   const withHours = hcount.reg > 0;
   const prices = pricesFor(k, new Set(g.hospital.map((x) => x.id)));
   const qa = areaFaq(k, sggu.fullName, sggu.fullName, sggu.items);
+  const dz = localsInSggu(k, sggu.code);
   const stations = stationsOf(k, new Set([...g.main, ...g.hospital].map((x) => x.id)));
 
   return (
@@ -128,6 +130,16 @@ export default function SgguPage({ k, p }: { k: DeptKey; p: { sido: string; sggu
       <Source k={k} />
 
       <Faq qa={qa} />
+
+      {dz.length > 0 && (
+        <>
+          <h2>{sggu.name} {c.name} 질병으로 찾기</h2>
+          <p className="muted">심평원이 공개한 의원별 다빈도 질병 5개에 그 질병이 들어간 {c.main} 수입니다. 순위나 추천이 아닙니다. <Link href={diseaseIndexPath(k)}>질병으로 찾기 안내</Link></p>
+          <ul className="grid">
+            {dz.map(({ d, l }) => <li key={d.slug}><Link href={localPath(k, d, l)} prefetch={false}>{d.name} <span>{l.clinics.length}곳</span></Link></li>)}
+          </ul>
+        </>
+      )}
 
       {stations.length > 0 && (
         <>

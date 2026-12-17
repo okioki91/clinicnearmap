@@ -6,6 +6,7 @@ import { dept, hasDept, type Clinic, type DeptKey, orgsOf } from '../../lib/dept
 import { Crumbs, JsonLd } from '../ui';
 import { priceGroups } from '../../lib/nonpay';
 import { stationPages } from '../../lib/station';
+import { diseaseIndexPath, diseasesOf, hasDiseases } from '../../lib/disease';
 
 export function hubMetadata(k: DeptKey): Metadata {
   const D = dept(k); const n = D.cfg.name;
@@ -60,6 +61,7 @@ export default function Hub({ k }: { k: DeptKey }) {
       </div>
       <p className="muted">{c.main}은 {c.mainDef}입니다. {c.hospCol}은 {c.hospDef}입니다.</p>
       {priceGroups(k).length > 0 && <p><Link href={`/${c.slug}/price`}>{c.name} 비급여 진료비 보기 →</Link></p>}
+      {hasDiseases(k) && <p><Link href={diseaseIndexPath(k)}>질병으로 {c.name} 찾기 ({diseasesOf(k).slice(0, 3).map((d) => d.name.replace(/\s*\([^)]*\)/g, '')).join(', ')} 등) →</Link></p>}
       <p><Link href={`/${c.slug}/station`}>지하철역 근처 {c.name} 보기 ({stationPages(k).length}개 역) →</Link></p>
       <Source k={k} />
       <JsonLd data={{
