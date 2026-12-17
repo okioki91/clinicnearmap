@@ -18,7 +18,7 @@ const SCHEMA_DAY: Record<string, string> = { mon: 'Monday', tue: 'Tuesday', wed:
 const t = (s: string) => `${s.slice(0, 2)}:${s.slice(2)}`;
 const span = (v: string) => { const [a, b] = v.split('-'); return `${t(a)}~${t(b)}`; };
 const HOSP = new Set(['상급종합', '종합병원', '병원', '치과병원', '한방병원']);
-const SPECIALTY: Partial<Record<DeptKey, string>> = { eye: 'https://schema.org/Optometric', dental: 'https://schema.org/Dentistry', ortho: 'https://schema.org/Musculoskeletal', plastic: 'https://schema.org/PlasticSurgery' };
+const SPECIALTY: Partial<Record<DeptKey, string>> = { eye: 'https://schema.org/Optometric', dental: 'https://schema.org/Dentistry', ortho: 'https://schema.org/Musculoskeletal', plastic: 'https://schema.org/PlasticSurgery', internal: 'https://schema.org/InternalMedicine', peds: 'https://schema.org/Pediatric', ent: 'https://schema.org/Otolaryngologic', derm: 'https://schema.org/Dermatology' };
 /** 을/를, 은/는 등 받침에 맞는 조사 */
 const josa = (w: string, a: string, b: string) => { const c = w.charCodeAt(w.length - 1); return c >= 0xac00 && c <= 0xd7a3 && (c - 0xac00) % 28 ? a : b; };
 

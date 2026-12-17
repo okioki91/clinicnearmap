@@ -10,7 +10,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        dept: [eye, dental, ortho, plastic, korean]
+        dept: [eye, dental, ortho, plastic, korean, internal, peds, ent, derm]
     runs-on: ubuntu-latest
     timeout-minutes: 350
     steps:

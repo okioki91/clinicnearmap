@@ -10,6 +10,10 @@ const DEPTS = {
   ortho: [{ dgsbjtCd: '05' }],                                  // 정형외과 진료과목
   plastic: [{ dgsbjtCd: '08' }],                                // 성형외과 진료과목
   korean: [{ clCd: '93' }, { clCd: '92' }],                     // 한의원, 한방병원
+  internal: [{ dgsbjtCd: '01' }],                                   // 내과 진료과목
+  peds: [{ dgsbjtCd: '11' }],                                       // 소아청소년과 진료과목
+  ent: [{ dgsbjtCd: '13' }],                                        // 이비인후과 진료과목
+  derm: [{ dgsbjtCd: '14' }],                                       // 피부과 진료과목
 };
 const dept = process.argv[2];
 if (!DEPTS[dept]) { console.error(`진료과를 지정하세요: ${Object.keys(DEPTS).join(', ')}`); process.exit(1); }

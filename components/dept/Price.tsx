@@ -12,6 +12,10 @@ const TEXT: Record<DeptKey, { scope: string; clinic: string; vary: string; examp
   dental: { scope: '치과병원과 병원·종합병원', clinic: '동네 치과의원(의원급)', vary: '재료, 치아 위치, 시술 범위', example: 'implant', titleItems: '임플란트·크라운·레진·스케일링' },
   ortho: { scope: '병원·종합병원·상급종합병원', clinic: '동네 정형외과의원(의원급)', vary: '치료 부위, 시간, 횟수, 장비', example: 'manual-therapy', titleItems: '도수치료·체외충격파·증식치료' },
   plastic: { scope: '병원·종합병원·상급종합병원', clinic: '동네 성형외과의원(의원급)', vary: '시술 부위와 범위, 재료', example: '', titleItems: '병원급 공개 항목' },
+  internal: { scope: '병원급 의료기관', clinic: '동네 내과(의원급)', vary: '검사와 처치 범위', example: '', titleItems: '내과' },
+  peds: { scope: '병원급 의료기관', clinic: '동네 소아청소년과(의원급)', vary: '검사와 처치 범위', example: '', titleItems: '소아청소년과' },
+  ent: { scope: '병원급 의료기관', clinic: '동네 이비인후과(의원급)', vary: '검사와 처치 범위', example: '', titleItems: '이비인후과' },
+  derm: { scope: '병원급 의료기관', clinic: '동네 피부과(의원급)', vary: '검사와 처치 범위', example: '', titleItems: '피부과' },
   korean: { scope: '한방병원', clinic: '동네 한의원(의원급)', vary: '부위, 횟수, 약재', example: 'chuna', titleItems: '추나요법·약침' },
 };
 const base = (k: DeptKey) => `/${dept(k).cfg.slug}/price`;

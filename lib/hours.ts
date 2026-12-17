@@ -14,8 +14,12 @@ type HData = { source: string; fetchedAt: string; targets: number; registered: n
 const orthoRaw: unknown = require('../data/hours-ortho.json');
 const plasticRaw: unknown = require('../data/hours-plastic.json');
 const koreanRaw: unknown = require('../data/hours-korean.json');
+const internalRaw: unknown = require('../data/hours-internal.json');
+const pedsRaw: unknown = require('../data/hours-peds.json');
+const entRaw: unknown = require('../data/hours-ent.json');
+const dermRaw: unknown = require('../data/hours-derm.json');
 /* eslint-enable @typescript-eslint/no-require-imports */
-const BY: Record<DeptKey, HData> = { eye: raw as HData, dental: dentalRaw as unknown as HData, ortho: orthoRaw as HData, plastic: plasticRaw as HData, korean: koreanRaw as HData };
+const BY: Record<DeptKey, HData> = { eye: raw as HData, dental: dentalRaw as unknown as HData, ortho: orthoRaw as HData, plastic: plasticRaw as HData, korean: koreanRaw as HData, internal: internalRaw as HData, peds: pedsRaw as HData, ent: entRaw as HData, derm: dermRaw as HData };
 const ALL_H = Object.values(BY);
 /** 진료과별 파일을 하나로 합쳐 기관 id로 찾는다 (같은 병원이 여러 진료과에 있으면 어느 쪽 값이든 같다) */
 const data = { source: BY.eye.source, fetchedAt: BY.eye.fetchedAt, registered: ALL_H.reduce((a, d) => a + d.registered, 0), items: Object.assign({}, ...[...ALL_H].reverse().map((d) => d.items)) as Record<string, H> };

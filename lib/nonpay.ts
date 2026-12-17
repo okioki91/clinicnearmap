@@ -12,6 +12,7 @@ type NpData = {
 const RAW: Record<DeptKey, NpData> = {
   eye: eyeRaw as NpData, dental: dentalRaw as unknown as NpData,
   ortho: require('../data/nonpay-ortho.json') as NpData, plastic: require('../data/nonpay-plastic.json') as NpData, korean: require('../data/nonpay-korean.json') as NpData,
+  internal: require('../data/nonpay-internal.json') as NpData, peds: require('../data/nonpay-peds.json') as NpData, ent: require('../data/nonpay-ent.json') as NpData, derm: require('../data/nonpay-derm.json') as NpData,
 };
 /* eslint-enable @typescript-eslint/no-require-imports */
 export const npMeta = (k: DeptKey) => ({ source: RAW[k].source, fetchedAt: RAW[k].fetchedAt, targets: RAW[k].targets });

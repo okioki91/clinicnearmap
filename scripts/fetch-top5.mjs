@@ -9,7 +9,7 @@ if (!KEY) { console.error('DATA_GO_KR_KEY 환경변수가 필요합니다.'); pr
 const URL5 = 'https://apis.data.go.kr/B551182/hospDiagInfoService1/getClinicTop5List1';
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const DEPT = process.argv[2];
-const word = { eye: '안과', ortho: '정형외과', plastic: '성형외과' }[DEPT];
+const word = { eye: '안과', ortho: '정형외과', plastic: '성형외과', internal: '내과', peds: '소아', ent: '이비인후과', derm: '피부과' }[DEPT];
 if (!word) { console.error('진료과를 지정하세요: eye, ortho, plastic (치과·한의원은 심평원이 이 자료를 제공하지 않습니다)'); process.exit(1); }
 
 async function call(ykiho) {

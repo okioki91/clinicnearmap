@@ -30,15 +30,31 @@ jobs:
         continue-on-error: true
         env:
           DATA_GO_KR_KEY: ${{ secrets.DATA_GO_KR_KEY }}
+      - run: node scripts/fetch-dept.mjs internal
+        continue-on-error: true
+        env:
+          DATA_GO_KR_KEY: ${{ secrets.DATA_GO_KR_KEY }}
+      - run: node scripts/fetch-dept.mjs peds
+        continue-on-error: true
+        env:
+          DATA_GO_KR_KEY: ${{ secrets.DATA_GO_KR_KEY }}
+      - run: node scripts/fetch-dept.mjs ent
+        continue-on-error: true
+        env:
+          DATA_GO_KR_KEY: ${{ secrets.DATA_GO_KR_KEY }}
+      - run: node scripts/fetch-dept.mjs derm
+        continue-on-error: true
+        env:
+          DATA_GO_KR_KEY: ${{ secrets.DATA_GO_KR_KEY }}
       - name: 새 시군구 주소 추가
-        run: pip install korean-romanizer==0.28.0 && python3 scripts/make-regions.py && for d in eye dental ortho plastic korean; do python3 scripts/make-slugs.py $d; done
+        run: pip install korean-romanizer==0.28.0 && python3 scripts/make-regions.py && for d in eye dental ortho plastic korean internal peds ent derm; do python3 scripts/make-slugs.py $d; done
       - name: 근처 약국 갱신
-        run: node scripts/fetch-pharmacy.mjs eye dental ortho plastic korean
+        run: node scripts/fetch-pharmacy.mjs eye dental ortho plastic korean internal peds ent derm
         continue-on-error: true
         env:
           DATA_GO_KR_KEY: ${{ secrets.DATA_GO_KR_KEY }}
       - name: 심평원 평가 등급 갱신
-        run: node scripts/fetch-asm.mjs eye dental ortho plastic korean
+        run: node scripts/fetch-asm.mjs eye dental ortho plastic korean internal peds ent derm
         continue-on-error: true
         env:
           DATA_GO_KR_KEY: ${{ secrets.DATA_GO_KR_KEY }}
@@ -47,6 +63,6 @@ jobs:
           if git diff --quiet data/ lib/regions.json; then echo "변경 없음"; exit 0; fi
           git config user.name "data-bot"
           git config user.email "data-bot@users.noreply.github.com"
-          git add data/eye.json data/dental.json data/ortho.json data/plastic.json data/korean.json data/changes-*.json data/slugs-*.json data/pharmacy*.json data/asm-*.json lib/regions.json
+          git add data/eye.json data/dental.json data/ortho.json data/plastic.json data/korean.json data/internal.json data/peds.json data/ent.json data/derm.json data/changes-*.json data/slugs-*.json data/pharmacy*.json data/asm-*.json lib/regions.json
           git commit -m "data: 심평원 진료과 데이터 갱신 $(date +%F)"
           git pull --rebase && git push

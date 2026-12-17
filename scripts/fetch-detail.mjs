@@ -33,8 +33,12 @@ const isTarget = {
   ortho: (c) => (c.type === '의원' && c.name.includes('정형외과')) || ['상급종합', '종합병원', '병원'].includes(c.type),
   plastic: (c) => (c.type === '의원' && c.name.includes('성형외과')) || ['상급종합', '종합병원', '병원'].includes(c.type),
   korean: (c) => ['한의원', '한방병원'].includes(c.type),
+  internal: (c) => (c.type === '의원' && c.name.includes('내과')) || ['상급종합', '종합병원', '병원'].includes(c.type),
+  peds: (c) => (c.type === '의원' && (c.name.includes('소아청소년과') || c.name.includes('소아과'))) || ['상급종합', '종합병원', '병원'].includes(c.type),
+  ent: (c) => (c.type === '의원' && c.name.includes('이비인후과')) || ['상급종합', '종합병원', '병원'].includes(c.type),
+  derm: (c) => (c.type === '의원' && c.name.includes('피부과')) || ['상급종합', '종합병원', '병원'].includes(c.type),
 }[DEPT];
-if (!isTarget) { console.error('진료과를 지정하세요: eye, dental, ortho, plastic, korean'); process.exit(1); }
+if (!isTarget) { console.error('진료과를 지정하세요: eye, dental, ortho, plastic, korean, internal, peds, ent, derm'); process.exit(1); }
 const OUT = `data/detail-${DEPT}.json`;
 const src = JSON.parse(await readFile(`data/${DEPT}.json`, 'utf8'));
 // 병원급을 먼저 받는다 (정보가 많고 수가 적다)

@@ -1,0 +1,46 @@
+name: 새 진료과 목록 받기
+# 내과·소아청소년과·이비인후과·피부과를 처음 열 때 한 번 돌린다. 이 파일을 올리면 실행되고, Run workflow 로 다시 돌릴 수 있다.
+# 진료과마다 따로 받아 그때마다 올리므로, 하나가 실패해도 나머지는 열린다. 실패한 진료과는 다시 돌리면 받은 쪽부터 이어서 받는다.
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/new-depts.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency: new-depts
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - run: pip install korean-romanizer==0.28.0
+      - uses: actions/cache@v4
+        with:
+          path: .page-cache
+          key: new-depts-pages-${{ github.run_id }}
+          restore-keys: new-depts-pages-
+      - name: 진료과마다 목록 받고 주소·약국 붙여 올리기
+        env:
+          DATA_GO_KR_KEY: ${{ secrets.DATA_GO_KR_KEY }}
+          PAGE_CACHE: .page-cache
+        run: |
+          mkdir -p .page-cache
+          git config user.name "data-bot"
+          git config user.email "data-bot@users.noreply.github.com"
+          for d in peds ent derm internal; do
+            ok=0
+            for try in 1 2 3; do node scripts/fetch-dept.mjs $d && ok=1 && break; sleep 60; done
+            if [ $ok = 0 ]; then echo "::warning::$d 목록을 받지 못함"; continue; fi
+            python3 scripts/make-regions.py
+            python3 scripts/make-slugs.py $d
+            node scripts/fetch-pharmacy.mjs $d || echo "::warning::$d 약국 실패"
+            git add data/$d.json data/slugs-$d.json data/pharmacy*.json data/changes-$d.json lib/regions.json
+            git commit -m "data: $d 진료과 목록 처음 받기 $(date +%F)" || true
+            for i in 1 2 3; do git pull --rebase && git push && break; sleep 5; done
+          done

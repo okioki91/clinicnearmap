@@ -31,7 +31,7 @@ export default function About() {
         <li><strong>치과병원·병원급</strong>: 치과병원, 그리고 상급종합병원·종합병원·병원 가운데 치과 진료과목이 등록된 곳</li>
         <li><strong>기타</strong>: 보건소, 요양병원, 의원 등 치과 진료과목이 등록된 그 밖의 기관</li>
       </ul>
-      {(['ortho', 'plastic', 'korean'] as const).filter(hasDept).map((k) => { const c = DEPTS[k]; return (
+      {(['ortho', 'plastic', 'korean', 'internal', 'peds', 'ent', 'derm'] as const).filter(hasDept).map((k) => { const c = DEPTS[k]; return (
         <div key={k}>
           <h3>{c.name}</h3>
           <ul>

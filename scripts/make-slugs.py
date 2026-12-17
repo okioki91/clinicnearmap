@@ -10,6 +10,10 @@ is_target = {
     'ortho': lambda c: (c['type'] == '의원' and '정형외과' in c['name']) or c['type'] in {'상급종합', '종합병원', '병원'},
     'plastic': lambda c: (c['type'] == '의원' and '성형외과' in c['name']) or c['type'] in {'상급종합', '종합병원', '병원'},
     'korean': lambda c: c['type'] in {'한의원', '한방병원'},
+    'internal': lambda c: (c['type'] == '의원' and '내과' in c['name']) or c['type'] in {'상급종합', '종합병원', '병원'},
+    'peds': lambda c: (c['type'] == '의원' and ('소아청소년과' in c['name'] or '소아과' in c['name'])) or c['type'] in {'상급종합', '종합병원', '병원'},
+    'ent': lambda c: (c['type'] == '의원' and '이비인후과' in c['name']) or c['type'] in {'상급종합', '종합병원', '병원'},
+    'derm': lambda c: (c['type'] == '의원' and '피부과' in c['name']) or c['type'] in {'상급종합', '종합병원', '병원'},
 }[dept]
 items = [c for c in json.load(open(f'data/{dept}.json'))['items'] if is_target(c)]
 regions = json.load(open('lib/regions.json'))

@@ -22,7 +22,7 @@ export function lunchSpan(raw?: string): string | null {
   return `${f(a)}~${f(b)}`;
 }
 
-const PRICE_KEYS: Record<DeptKey, string[]> = { dental: ['implant', 'crown'], eye: ['premium-iol', 'lasik', 'lasek'], ortho: ['manual-therapy', 'eswt'], plastic: [], korean: ['chuna', 'yakchim'] };
+const PRICE_KEYS: Record<DeptKey, string[]> = { dental: ['implant', 'crown'], eye: ['premium-iol', 'lasik', 'lasek'], ortho: ['manual-therapy', 'eswt'], plastic: [], korean: ['chuna', 'yakchim'], internal: [], peds: [], ent: [], derm: [] };
 const top = (m: Map<string, number>, n: number) => [...m.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0], 'ko')).slice(0, n);
 const names = (list: Clinic[], n: number, extra: (c: Clinic) => string) =>
   [...list].sort((a, b) => a.name.localeCompare(b.name, 'ko')).slice(0, n).map((c) => `${c.name}(${extra(c)})`).join(', ');

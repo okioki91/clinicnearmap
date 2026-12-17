@@ -4,11 +4,11 @@ import { hoursChanges } from './hours';
 // 큰 JSON은 import 하면 타입 검사기가 내용을 통째로 분석해 빌드가 10분 넘게 걸린다. require 로 불러 형태만 아래에서 지정한다.
 /* eslint-disable @typescript-eslint/no-require-imports */
 const J = {
-  slugs: { eye: require('../data/slugs-eye.json'), dental: require('../data/slugs-dental.json'), ortho: require('../data/slugs-ortho.json'), plastic: require('../data/slugs-plastic.json'), korean: require('../data/slugs-korean.json') },
-  detail: { eye: require('../data/detail-eye.json'), dental: require('../data/detail-dental.json'), ortho: require('../data/detail-ortho.json'), plastic: require('../data/detail-plastic.json'), korean: require('../data/detail-korean.json') },
-  pharm: { eye: require('../data/pharmacy-eye.json'), dental: require('../data/pharmacy-dental.json'), ortho: require('../data/pharmacy-ortho.json'), plastic: require('../data/pharmacy-plastic.json'), korean: require('../data/pharmacy-korean.json') },
-  asm: { eye: require('../data/asm-eye.json'), dental: require('../data/asm-dental.json'), ortho: require('../data/asm-ortho.json'), plastic: require('../data/asm-plastic.json'), korean: require('../data/asm-korean.json') },
-  changes: { eye: require('../data/changes-eye.json'), dental: require('../data/changes-dental.json'), ortho: require('../data/changes-ortho.json'), plastic: require('../data/changes-plastic.json'), korean: require('../data/changes-korean.json') },
+  slugs: { eye: require('../data/slugs-eye.json'), dental: require('../data/slugs-dental.json'), ortho: require('../data/slugs-ortho.json'), plastic: require('../data/slugs-plastic.json'), korean: require('../data/slugs-korean.json'), internal: require('../data/slugs-internal.json'), peds: require('../data/slugs-peds.json'), ent: require('../data/slugs-ent.json'), derm: require('../data/slugs-derm.json') },
+  detail: { eye: require('../data/detail-eye.json'), dental: require('../data/detail-dental.json'), ortho: require('../data/detail-ortho.json'), plastic: require('../data/detail-plastic.json'), korean: require('../data/detail-korean.json'), internal: require('../data/detail-internal.json'), peds: require('../data/detail-peds.json'), ent: require('../data/detail-ent.json'), derm: require('../data/detail-derm.json') },
+  pharm: { eye: require('../data/pharmacy-eye.json'), dental: require('../data/pharmacy-dental.json'), ortho: require('../data/pharmacy-ortho.json'), plastic: require('../data/pharmacy-plastic.json'), korean: require('../data/pharmacy-korean.json'), internal: require('../data/pharmacy-internal.json'), peds: require('../data/pharmacy-peds.json'), ent: require('../data/pharmacy-ent.json'), derm: require('../data/pharmacy-derm.json') },
+  asm: { eye: require('../data/asm-eye.json'), dental: require('../data/asm-dental.json'), ortho: require('../data/asm-ortho.json'), plastic: require('../data/asm-plastic.json'), korean: require('../data/asm-korean.json'), internal: require('../data/asm-internal.json'), peds: require('../data/asm-peds.json'), ent: require('../data/asm-ent.json'), derm: require('../data/asm-derm.json') },
+  changes: { eye: require('../data/changes-eye.json'), dental: require('../data/changes-dental.json'), ortho: require('../data/changes-ortho.json'), plastic: require('../data/changes-plastic.json'), korean: require('../data/changes-korean.json'), internal: require('../data/changes-internal.json'), peds: require('../data/changes-peds.json'), ent: require('../data/changes-ent.json'), derm: require('../data/changes-derm.json') },
 } as Record<'slugs' | 'detail' | 'pharm' | 'asm' | 'changes', Record<DeptKey, unknown>>;
 const pharmAll: unknown = require('../data/pharmacy.json');
 /* eslint-enable @typescript-eslint/no-require-imports */
@@ -31,7 +31,7 @@ const DETAIL = J.detail as Record<DeptKey, DetailData>;
 const CHANGES = Object.fromEntries(Object.entries(J.changes).map(([k, v]) => [k, (v as { items: Change[] }).items])) as Record<DeptKey, Change[]>;
 
 /** 상세 페이지 경로(app/<과>/clinic)가 만들어진 진료과 */
-export const HAS_CLINIC_PAGES: DeptKey[] = ['eye', 'dental', 'ortho', 'plastic', 'korean'];
+export const HAS_CLINIC_PAGES: DeptKey[] = ['eye', 'dental', 'ortho', 'plastic', 'korean', 'internal', 'peds', 'ent', 'derm'];
 /** 여러 진료과에 함께 나오는 병원(종합병원 등)은 HAS_CLINIC_PAGES 순서로 처음 나오는 진료과의 페이지를 대표 주소로 삼는다.
  *  나머지 진료과 페이지는 사용자에게는 그대로 보이고, 검색엔진에는 대표 주소만 알린다 (canonical, 사이트맵). */
 export const primaryKey = (k: DeptKey, id: string): DeptKey => HAS_CLINIC_PAGES.find((x) => SLUGS[x][id]) ?? k;

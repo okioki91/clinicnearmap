@@ -19,9 +19,9 @@ const applyOverrides = (list: Clinic[]) => list.map((c) => { const o = ovById.ge
 
 const HOSPITAL_TYPES = new Set(['상급종합', '종합병원', '병원']);
 
-export type DeptKey = 'eye' | 'dental' | 'ortho' | 'plastic' | 'korean';
+export type DeptKey = 'eye' | 'dental' | 'ortho' | 'plastic' | 'korean' | 'internal' | 'peds' | 'ent' | 'derm';
 /** 메뉴와 목록에 보이는 순서 */
-const ORDER: DeptKey[] = ['eye', 'dental', 'ortho', 'plastic', 'korean'];
+const ORDER: DeptKey[] = ['eye', 'dental', 'ortho', 'plastic', 'korean', 'internal', 'peds', 'ent', 'derm'];
 /** 받침에 맞는 조사: josa('한의원', '은', '는') → '은' */
 export const josa = (w: string, a: string, b: string) => { const c = w.charCodeAt(w.length - 1); return c >= 0xac00 && c <= 0xd7a3 && (c - 0xac00) % 28 ? a : b; };
 /** 진료과마다 다른 분류 기준과 문구 */
@@ -82,6 +82,46 @@ export const DEPTS: Record<DeptKey, DeptCfg> = {
     other: '기타 기관',
     otherDesc: '한의원과 한방병원이 아닌 그 밖의 기관입니다.',
   },
+  internal: {
+    key: 'internal', slug: 'internal-medicine', name: '내과',
+    main: '내과의원', mainDef: '의료기관 이름에 전문과목 ‘내과’를 표시한 의원',
+    isMain: (c) => c.type === '의원' && c.name.includes('내과'),
+    hosp: '내과 진료 병원', hospCol: '병원급(내과 진료)', hospCaption: '내과 진료과목이 있는 병원급 의료기관',
+    hospDef: '상급종합병원, 종합병원, 병원 가운데 내과 진료과목이 등록된 곳',
+    isHosp: (c) => HOSPITAL_TYPES.has(c.type),
+    other: '내과를 진료과목으로 함께 등록한 기타 기관',
+    otherDesc: '이름에 내과를 표시하지 않았지만 진료과목 목록에 내과가 들어 있는 의원, 요양병원 등입니다. 내과 진료를 실제로 하는지는 기관에 확인하세요.',
+  },
+  peds: {
+    key: 'peds', slug: 'pediatrics', name: '소아청소년과',
+    main: '소아청소년과의원', mainDef: '의료기관 이름에 전문과목 ‘소아청소년과’(예전 이름 ‘소아과’ 포함)를 표시한 의원',
+    isMain: (c) => c.type === '의원' && (c.name.includes('소아청소년과') || c.name.includes('소아과')),
+    hosp: '소아청소년과 진료 병원', hospCol: '병원급(소아청소년과 진료)', hospCaption: '소아청소년과 진료과목이 있는 병원급 의료기관',
+    hospDef: '상급종합병원, 종합병원, 병원 가운데 소아청소년과 진료과목이 등록된 곳',
+    isHosp: (c) => HOSPITAL_TYPES.has(c.type),
+    other: '소아청소년과를 진료과목으로 함께 등록한 기타 기관',
+    otherDesc: '이름에 소아청소년과를 표시하지 않았지만 진료과목 목록에 소아청소년과가 들어 있는 의원, 요양병원 등입니다. 소아청소년과 진료를 실제로 하는지는 기관에 확인하세요.',
+  },
+  ent: {
+    key: 'ent', slug: 'ent', name: '이비인후과',
+    main: '이비인후과의원', mainDef: '의료기관 이름에 전문과목 ‘이비인후과’를 표시한 의원',
+    isMain: (c) => c.type === '의원' && c.name.includes('이비인후과'),
+    hosp: '이비인후과 진료 병원', hospCol: '병원급(이비인후과 진료)', hospCaption: '이비인후과 진료과목이 있는 병원급 의료기관',
+    hospDef: '상급종합병원, 종합병원, 병원 가운데 이비인후과 진료과목이 등록된 곳',
+    isHosp: (c) => HOSPITAL_TYPES.has(c.type),
+    other: '이비인후과를 진료과목으로 함께 등록한 기타 기관',
+    otherDesc: '이름에 이비인후과를 표시하지 않았지만 진료과목 목록에 이비인후과가 들어 있는 의원, 요양병원 등입니다. 이비인후과 진료를 실제로 하는지는 기관에 확인하세요.',
+  },
+  derm: {
+    key: 'derm', slug: 'dermatology', name: '피부과',
+    main: '피부과의원', mainDef: '의료기관 이름에 전문과목 ‘피부과’를 표시한 의원',
+    isMain: (c) => c.type === '의원' && c.name.includes('피부과'),
+    hosp: '피부과 진료 병원', hospCol: '병원급(피부과 진료)', hospCaption: '피부과 진료과목이 있는 병원급 의료기관',
+    hospDef: '상급종합병원, 종합병원, 병원 가운데 피부과 진료과목이 등록된 곳',
+    isHosp: (c) => HOSPITAL_TYPES.has(c.type),
+    other: '피부과를 진료과목으로 함께 등록한 기타 기관',
+    otherDesc: '이름에 피부과를 표시하지 않았지만 진료과목 목록에 피부과가 들어 있는 의원, 요양병원 등입니다. 피부과 진료를 실제로 하는지는 기관에 확인하세요.',
+  },
 };
 
 /** '안과 의료기관'처럼 진료과의 기관 전체를 부르는 말 (한의원은 '한방 의료기관') */
@@ -107,8 +147,12 @@ const byCode = (list: Clinic[], key: (c: Clinic) => string) => {
 const orthoRaw: unknown = require('../data/ortho.json');
 const plasticRaw: unknown = require('../data/plastic.json');
 const koreanRaw: unknown = require('../data/korean.json');
+const internalRaw: unknown = require('../data/internal.json');
+const pedsRaw: unknown = require('../data/peds.json');
+const entRaw: unknown = require('../data/ent.json');
+const dermRaw: unknown = require('../data/derm.json');
 /* eslint-enable @typescript-eslint/no-require-imports */
-const RAW: Record<DeptKey, Dataset> = { eye: eyeRaw as Dataset, dental: dentalRaw as Dataset, ortho: orthoRaw as Dataset, plastic: plasticRaw as Dataset, korean: koreanRaw as Dataset };
+const RAW: Record<DeptKey, Dataset> = { eye: eyeRaw as Dataset, dental: dentalRaw as Dataset, ortho: orthoRaw as Dataset, plastic: plasticRaw as Dataset, korean: koreanRaw as Dataset, internal: internalRaw as Dataset, peds: pedsRaw as Dataset, ent: entRaw as Dataset, derm: dermRaw as Dataset };
 
 export type Dept = ReturnType<typeof make>;
 function make(cfg: DeptCfg) {
