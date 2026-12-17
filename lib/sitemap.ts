@@ -1,4 +1,4 @@
-import { HAS_CLINIC_PAGES, clinicSlugs } from './clinic';
+import { HAS_CLINIC_PAGES, primaryClinicSlugs } from './clinic';
 import { DEPT_KEYS, dept, type DeptKey } from './dept';
 import { priceGroups } from './nonpay';
 import { stationPages } from './station';
@@ -12,7 +12,7 @@ function deptPaths(k: DeptKey): string[] {
     ...D.sidos().map((s) => D.sidoPath(s)),
     ...D.sgguPages().map(({ sido, sggu }) => D.sgguPath(sido, sggu)),
     `${base}/station`, ...stationPages(k).map((s) => `${base}/station/${s.slug}`),
-    ...(HAS_CLINIC_PAGES.includes(k) ? clinicSlugs(k).map((x) => `${base}/clinic/${x}`) : []),
+    ...(HAS_CLINIC_PAGES.includes(k) ? primaryClinicSlugs(k).map((x) => `${base}/clinic/${x}`) : []),
   ];
 }
 

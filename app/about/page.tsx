@@ -3,7 +3,11 @@ import type { Metadata } from 'next';
 import { FETCHED_AT, MAKER, SOURCE } from '../../lib/data';
 import { DEPTS, hasDept } from '../../lib/dept';
 
-export const metadata: Metadata = { title: '데이터 안내', alternates: { canonical: '/about' } };
+export const metadata: Metadata = {
+  title: '데이터 안내',
+  description: '근처 병원 찾기가 쓰는 공공데이터의 출처와 기준일, 진료과별 분류 기준, 갱신 주기, 지하철역 거리와 다빈도 질병 같은 항목을 어떻게 계산하는지 설명합니다.',
+  alternates: { canonical: '/about' },
+};
 
 export default function About() {
   return (

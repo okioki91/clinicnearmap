@@ -1,6 +1,9 @@
+import type { Metadata } from 'next';
 import Link from 'next/link';
 import { DEPT_KEYS, dept } from '../lib/dept';
 import { SourceNote } from '../components/ui';
+
+export const metadata: Metadata = { alternates: { canonical: '/' } };
 
 export default function Home() {
   const rows = DEPT_KEYS.map((k) => { const D = dept(k); return { D, g: D.group(D.ALL) }; });

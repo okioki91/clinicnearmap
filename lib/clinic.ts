@@ -32,6 +32,9 @@ const CHANGES = Object.fromEntries(Object.entries(J.changes).map(([k, v]) => [k,
 
 /** 상세 페이지 경로(app/<과>/clinic)가 만들어진 진료과 */
 export const HAS_CLINIC_PAGES: DeptKey[] = ['eye', 'dental', 'ortho', 'plastic', 'korean'];
+/** 여러 진료과에 함께 나오는 병원(종합병원 등)은 HAS_CLINIC_PAGES 순서로 처음 나오는 진료과의 페이지를 대표 주소로 삼는다.
+ *  나머지 진료과 페이지는 사용자에게는 그대로 보이고, 검색엔진에는 대표 주소만 알린다 (canonical, 사이트맵). */
+export const primaryKey = (k: DeptKey, id: string): DeptKey => HAS_CLINIC_PAGES.find((x) => SLUGS[x][id]) ?? k;
 /** 상세 페이지가 있는 기관이면 그 주소 */
 export const clinicPath = (k: DeptKey, c: Clinic) => (HAS_CLINIC_PAGES.includes(k) && SLUGS[k][c.id] ? `/${dept(k).cfg.slug}/clinic/${SLUGS[k][c.id]}` : undefined);
 
@@ -45,6 +48,10 @@ function index(k: DeptKey) {
   return bySlug.get(k)!;
 }
 export const clinicSlugs = (k: DeptKey) => [...index(k).keys()];
+/** 사이트맵에 넣을 상세 페이지: 이 진료과가 대표 주소인 기관만 */
+export const primaryClinicSlugs = (k: DeptKey) => [...index(k).entries()].filter(([, c]) => primaryKey(k, c.id) === k).map(([slug]) => slug);
+/** 대표 상세 페이지 주소 */
+export const canonicalClinicPath = (k: DeptKey, c: Clinic) => clinicPath(primaryKey(k, c.id), c) ?? clinicPath(k, c);
 export const clinicBySlug = (k: DeptKey, slug: string) => index(k).get(slug);
 
 // 다빈도 질병만 먼저 받아 둔 파일 (scripts/fetch-top5.mjs). 상세정보 갱신이 그 기관까지 오면 그쪽 값을 쓴다.

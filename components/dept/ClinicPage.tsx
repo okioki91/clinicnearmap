@@ -3,7 +3,7 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { SITE_URL, fmtDate, homeUrl } from '../../lib/data';
 import { dept, type Clinic, type DeptKey } from '../../lib/dept';
-import { asmFetchedAt, asmOf, changesOf, clinicBySlug, clinicPath, clinicSlugs, detailChecked, detailFetchedAt, detailOf, pharmMeta, pharmaciesOf } from '../../lib/clinic';
+import { asmFetchedAt, asmOf, changesOf, canonicalClinicPath, clinicBySlug, clinicPath, clinicSlugs, detailChecked, detailFetchedAt, detailOf, pharmMeta, pharmaciesOf } from '../../lib/clinic';
 import { hoursFetchedAt, hoursPartial, hoursRaw } from '../../lib/hours';
 import { npMeta, priceGroups, won } from '../../lib/nonpay';
 import { fmtM, nearestStation } from '../../lib/station';
@@ -92,10 +92,14 @@ export function clinicMetadata(k: DeptKey, slug: string): Metadata {
   const c = clinicBySlug(k, slug);
   if (!c) return {};
   const f = facts(k, c);
+  // 같은 시군구에 이름이 같은 다른 기관이 있으면(주소 끝이 -2, -3) 제목에 동과 도로명을 더해 구분한다
+  const twin = /-\d+$/.test(slug) || !!clinicBySlug(k, `${slug}-2`);
+  const road = c.addr.replace(/\s*\([^)]*\)\s*$/, '').split(',')[0].split(' ').slice(-2).join(' ');
+  const place = twin ? `${f.areaName}${c.dong ? ` ${c.dong}` : ''} ${road}` : f.areaName;
   return {
-    title: `${c.name} (${f.areaName}) 진료시간·위치·전화`,
+    title: `${c.name} (${place}) 진료시간·위치·전화`,
     description: f.short.length <= 160 ? f.short : f.short.slice(0, 157) + "…",
-    alternates: { canonical: clinicPath(k, c) },
+    alternates: { canonical: canonicalClinicPath(k, c) },
   };
 }
 
@@ -113,7 +117,8 @@ export default function ClinicPage({ k, slug }: { k: DeptKey; slug: string }) {
   const { D, h, d, days, sido, sggu } = f;
   const cfg = D.cfg;
   const path = clinicPath(k, c)!;
-  const url = `${SITE_URL}${path}`;
+  // 구조화 데이터의 @id/url 은 대표 주소로 맞춘다 (여러 진료과 페이지가 같은 기관을 가리킴)
+  const url = `${SITE_URL}${canonicalClinicPath(k, c)}`;
   const sgguHref = sido && sggu?.hasPage ? D.sgguPath(sido, sggu) : sido ? D.sidoPath(sido) : `/${cfg.slug}`;
   const g = sggu ? D.group(sggu.items) : null;
   const sameDong = sggu && c.dong ? [...g!.main, ...g!.hospital].filter((x) => x.dong === c.dong && x.id !== c.id).sort((a, b) => a.name.localeCompare(b.name, 'ko')) : [];

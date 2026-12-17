@@ -8,7 +8,7 @@ import { DEPTS, DEPT_KEYS } from '../lib/dept';
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: { default: `${SITE_NAME} | 공공데이터로 보는 우리 동네 병원`, template: `%s | ${SITE_NAME}` },
-  description: '건강보험심사평가원 공공데이터로 정리한 지역별 안과·치과 의료기관 목록과 통계. 추천이나 순위 없이 등록 정보만 보여 줍니다.',
+  description: '건강보험심사평가원 공공데이터로 정리한 지역별 안과, 치과, 정형외과, 성형외과, 한의원 목록. 진료시간, 지하철역 거리, 근처 약국, 비급여 가격을 추천이나 순위 없이 등록 정보 그대로 보여 줍니다.',
   authors: [{ name: MAKER.label, url: MAKER.url }],
   creator: MAKER.label,
   publisher: MAKER.label,
