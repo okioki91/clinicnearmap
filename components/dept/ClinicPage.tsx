@@ -345,19 +345,19 @@ export default function ClinicPage({ k, slug }: { k: DeptKey; slug: string }) {
           <table>
             <thead><tr><th scope="col">정보</th><th scope="col">출처</th><th scope="col">받은 날</th><th scope="col">갱신 주기</th></tr></thead>
             <tbody>
-              <tr><td>이름, 주소, 전화, 개설일, 의사 수</td><td>심평원 병원정보서비스</td><td>{D.FETCHED_AT}</td><td>매주</td></tr>
-              <tr><td>진료시간, 교통, 주차</td><td>심평원 의료기관별상세정보서비스</td><td>{hiraHoursFetchedAt(k) || '받는 중'}</td><td>매주</td></tr>
-              {h?.nmc && <tr><td>진료시간 (심평원에 없을 때)</td><td>{NMC_HOURS.source}</td><td>{NMC_HOURS.fetchedAt}</td><td>매주</td></tr>}
+              <tr><td>이름, 주소, 전화, 개설일, 의사 수</td><td>심평원 병원정보서비스</td><td>{D.FETCHED_AT}</td><td>매월 1일</td></tr>
+              <tr><td>진료시간, 교통, 주차</td><td>심평원 의료기관별상세정보서비스</td><td>{hiraHoursFetchedAt(k) || '받는 중'}</td><td>나눠서 순환</td></tr>
+              {h?.nmc && <tr><td>진료시간 (심평원에 없을 때)</td><td>{NMC_HOURS.source}</td><td>{NMC_HOURS.fetchedAt}</td><td>매월 1일</td></tr>}
               <tr><td>{d?.dgs ? '진료과목, ' : ''}전문의, 시설, 장비, 전문병원 지정{d?.top ? ', 다빈도 질병' : ''}</td><td>심평원 의료기관별상세정보서비스{d?.top ? ', 병원진료정보조회서비스' : ''}</td><td>{checked ? detailFetchedAt(k) : '받는 중'}</td><td>나눠서 순환</td></tr>
-              {asm && asm.length > 0 && <tr><td>평가 등급</td><td>심평원 병원평가정보서비스</td><td>{asmFetchedAt(k)}</td><td>매주</td></tr>}
-              {ph && <tr><td>근처 약국</td><td>국립중앙의료원 전국 약국 정보 조회 서비스</td><td>{pm.fetchedAt}</td><td>매주</td></tr>}
+              {asm && asm.length > 0 && <tr><td>평가 등급</td><td>심평원 병원평가정보서비스</td><td>{asmFetchedAt(k)}</td><td>매월 1일</td></tr>}
+              {ph && <tr><td>근처 약국</td><td>국립중앙의료원 전국 약국 정보 조회 서비스</td><td>{pm.fetchedAt}</td><td>매월 1일</td></tr>}
               {f.prices.length > 0 && <tr><td>비급여 금액</td><td>심평원 비급여진료비정보조회서비스</td><td>{np.fetchedAt}</td><td>매월</td></tr>}
             </tbody>
           </table>
         </div>
         {changes.length > 0 ? (
           <ul>{changes.map((x, i) => <li key={i}>{x.date}: {x.text}</li>)}</ul>
-        ) : <p className="muted">이 기관의 변경·정정 기록은 아직 없습니다. 매주 갱신 때 이름, 주소, 전화, 의사 수, 진료시간이 바뀌면 날짜와 함께 여기에 남습니다.</p>}
+        ) : <p className="muted">이 기관의 변경·정정 기록은 아직 없습니다. 갱신 때 이름, 주소, 전화, 의사 수, 진료시간이 바뀌면 날짜와 함께 여기에 남습니다.</p>}
         <p className="muted">정보가 다르면 <Link href="/correction">정정 요청</Link>으로 알려 주세요.</p>
       </section>
 

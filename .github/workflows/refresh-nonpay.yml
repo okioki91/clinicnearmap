@@ -1,7 +1,7 @@
 name: 비급여 가격 갱신
 on:
   schedule:
-    - cron: '0 19 1 * *'   # 매월 1일 오전 4시 (한국 시간)
+    - cron: '0 3 1 * *'   # 매월 1일 낮 12시 (한국 시간). 목록 갱신(오전 9시)과 겹치지 않게
   workflow_dispatch:
 permissions:
   contents: write

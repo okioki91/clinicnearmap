@@ -16,7 +16,7 @@ export default function About() {
       <h2>출처</h2>
       <p>
         <a href="https://www.data.go.kr/data/15001698/openapi.do">{SOURCE}</a>의 공개 데이터를 그대로 정리했습니다.
-        공공누리 제1유형(출처표시) 조건으로 이용합니다. 마지막으로 받은 날짜는 {FETCHED_AT}이며, 매주 다시 받아 갱신합니다.
+        공공누리 제1유형(출처표시) 조건으로 이용합니다. 마지막으로 받은 날짜는 {FETCHED_AT}이며, 매월 1일에 다시 받아 갱신합니다.
       </p>
       <h2>분류 기준</h2>
       <h3>안과</h3>
