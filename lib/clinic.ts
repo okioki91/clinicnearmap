@@ -54,6 +54,24 @@ export const primaryClinicSlugs = (k: DeptKey) => [...index(k).entries()].filter
 export const canonicalClinicPath = (k: DeptKey, c: Clinic) => clinicPath(primaryKey(k, c.id), c) ?? clinicPath(k, c);
 export const clinicBySlug = (k: DeptKey, slug: string) => index(k).get(slug);
 
+/** 예전에 상세 페이지가 있었지만 이번 심평원 목록에서 빠진 기관(폐업, 이전 등)의 주소면, 그 기관이 있던 시군구 목록 주소를 돌려준다.
+ *  주소(slug)는 '시도-시군구-이름' 꼴이라 앞부분으로 시군구를 찾는다. 처음 보는 주소면 undefined (그대로 404). */
+const knownSlugs = new Map<DeptKey, Set<string>>();
+export function goneClinicPath(k: DeptKey, slug: string): string | undefined {
+  if (!knownSlugs.has(k)) knownSlugs.set(k, new Set(Object.values(SLUGS[k])));
+  if (!knownSlugs.get(k)!.has(slug) || index(k).has(slug)) return undefined;
+  const D = dept(k); const base = `/${D.cfg.slug}`;
+  let best: { path: string; len: number } | undefined;
+  for (const s of D.sidos()) {
+    if (slug.startsWith(`${s.slug}-`) && (!best || best.len < s.slug.length + 1)) best = { path: `${base}/${s.slug}`, len: s.slug.length + 1 };
+    for (const g of s.sggus) {
+      const pre = `${s.slug}-${g.slug}-`;
+      if (slug.startsWith(pre) && (!best || best.len < pre.length)) best = { path: g.hasPage ? `${base}/${s.slug}/${g.slug}` : `${base}/${s.slug}`, len: pre.length };
+    }
+  }
+  return best?.path ?? base;
+}
+
 // 다빈도 질병만 먼저 받아 둔 파일 (scripts/fetch-top5.mjs). 상세정보 갱신이 그 기관까지 오면 그쪽 값을 쓴다.
 const TOP5: Partial<Record<DeptKey, { items: Record<string, NonNullable<Detail['top']>> }>> = {
   ortho: require('../data/top5-ortho.json'),

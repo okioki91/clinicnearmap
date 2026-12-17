@@ -1,9 +1,9 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { notFound } from 'next/navigation';
+import { notFound, permanentRedirect } from 'next/navigation';
 import { SITE_URL, fmtDate, homeUrl } from '../../lib/data';
 import { dept, type Clinic, type DeptKey } from '../../lib/dept';
-import { asmFetchedAt, asmOf, changesOf, canonicalClinicPath, clinicBySlug, clinicPath, clinicSlugs, detailChecked, detailFetchedAt, detailOf, pharmMeta, pharmaciesOf } from '../../lib/clinic';
+import { asmFetchedAt, asmOf, changesOf, canonicalClinicPath, clinicBySlug, clinicPath, clinicSlugs, goneClinicPath, detailChecked, detailFetchedAt, detailOf, pharmMeta, pharmaciesOf } from '../../lib/clinic';
 import { hiraHoursFetchedAt, hoursFetchedAt, hoursPartial, hoursRaw, NMC_HOURS } from '../../lib/hours';
 import { npMeta, priceGroups, won } from '../../lib/nonpay';
 import { fmtM, nearestStation } from '../../lib/station';
@@ -113,7 +113,7 @@ const NONPAY_EX: Partial<Record<DeptKey, string>> = { eye: '시력교정술', or
 
 export default function ClinicPage({ k, slug }: { k: DeptKey; slug: string }) {
   const c = clinicBySlug(k, slug);
-  if (!c) notFound();
+  if (!c) { const gone = goneClinicPath(k, slug); if (gone) permanentRedirect(gone); notFound(); }
   const f = facts(k, c);
   const { D, h, d, days, sido, sggu } = f;
   const cfg = D.cfg;
