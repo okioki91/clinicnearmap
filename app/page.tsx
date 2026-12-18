@@ -2,6 +2,8 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { DEPT_KEYS, dept } from '../lib/dept';
 import { SourceNote } from '../components/ui';
+import HomeSearch from '../components/HomeSearch';
+import { searchDepts } from '../lib/search';
 
 export const metadata: Metadata = { alternates: { canonical: '/' } };
 
@@ -16,6 +18,7 @@ export default function Home() {
           건강보험심사평가원 공공데이터로 진료과별 의료기관을 시도와 시군구 단위로 정리했습니다.
           {' '}{rows.map(({ D, g }) => `${D.cfg.main}은 전국 ${g.main.length.toLocaleString()}곳`).join(', ')}입니다. 추천이나 순위는 매기지 않습니다.
         </p>
+        <HomeSearch depts={searchDepts()} />
         {/* 숫자가 진료과 순서대로 하나씩 주황으로 켜진다. --n 은 진료과 수, --i 는 순번 */}
         <ul className="stats" style={{ '--n': rows.length } as React.CSSProperties}>
           {rows.map(({ D, g }, i) => (

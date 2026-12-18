@@ -10,6 +10,11 @@ export default function DongFilter({ dongs, unit, label }: { dongs: { name: stri
   const mapped = dongs.some((d) => d.pins);
   useEffect(() => { if (mapped) setMapGroup(on); }, [on, mapped]);
   useEffect(() => () => setMapGroup(null), []);
+  // 메인 검색창에서 동을 골라 들어오면(?dong=) 그 동을 눌러 둔 상태로 연다
+  useEffect(() => {
+    const q = new URLSearchParams(window.location.search).get('dong');
+    if (q && dongs.some((d) => d.name === q)) setOn(q);
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
   const missing = picked && mapped ? picked.count - (picked.pins ?? 0) : 0;
   return (
     <>
