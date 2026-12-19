@@ -4,7 +4,7 @@ import { notFound } from 'next/navigation';
 import { DATASET_ORG, SITE_URL, homeUrl, year } from '../../lib/data';
 import { dept, type DeptKey, orgsOf } from '../../lib/dept';
 import { ClinicTable, Crumbs, JsonLd } from '../ui';
-import { pricesFor, won } from '../../lib/nonpay';
+import { priceSido, priceSidoPath, pricesFor, won } from '../../lib/nonpay';
 import { hoursFetchedAt, hoursOf, hoursPartial } from '../../lib/hours';
 import { areaFaq } from '../../lib/faq';
 import { countNear, stationPath, stationsOf } from '../../lib/station';
@@ -116,6 +116,10 @@ export default function SgguPage({ k, p }: { k: DeptKey; p: { sido: string; sggu
             </table>
           </div>
         </>
+      )}
+
+      {priceSido(k, sido.slug) && (
+        <p><Link href={priceSidoPath(k, sido.slug)}>{sido.name} {c.name} 비급여 진료비 모아 보기 ({c.hosp} {priceSido(k, sido.slug)!.hospitals}곳) →</Link></p>
       )}
 
       {g.other.length > 0 && (

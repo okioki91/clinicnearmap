@@ -1,6 +1,6 @@
 import { HAS_CLINIC_PAGES, primaryClinicSlugs } from './clinic';
 import { DEPT_KEYS, dept, type DeptKey } from './dept';
-import { priceGroups } from './nonpay';
+import { priceGroups, priceSidoPath, priceSidos } from './nonpay';
 import { stationPages } from './station';
 import { diseasePaths } from './disease';
 
@@ -9,7 +9,7 @@ function deptPaths(k: DeptKey): string[] {
   const D = dept(k); const base = `/${D.cfg.slug}`; const pg = priceGroups(k);
   return [
     base,
-    ...(pg.length ? [`${base}/price`, ...pg.map((g) => `${base}/price/${g.key}`)] : []),
+    ...(pg.length ? [`${base}/price`, ...pg.map((g) => `${base}/price/${g.key}`), ...priceSidos(k).map((x) => priceSidoPath(k, x.sido.slug))] : []),
     ...D.sidos().map((s) => D.sidoPath(s)),
     ...D.sgguPages().map(({ sido, sggu }) => D.sgguPath(sido, sggu)),
     `${base}/station`, ...stationPages(k).map((s) => `${base}/station/${s.slug}`),

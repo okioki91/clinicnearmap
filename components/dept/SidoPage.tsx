@@ -5,6 +5,8 @@ import { DATASET_ORG, SITE_URL } from '../../lib/data';
 import { dept, type DeptKey, orgsOf } from '../../lib/dept';
 import { ClinicTable, Crumbs, JsonLd } from '../ui';
 import { Source } from './Hub';
+import { priceSido, priceSidoPath } from '../../lib/nonpay';
+import { diseaseIndexPath, sidoDiseasePath, sidoDiseasesIn } from '../../lib/disease';
 
 export const sidoParams = (k: DeptKey) => dept(k).sidos().map((s) => ({ sido: s.slug }));
 
@@ -30,6 +32,8 @@ export default function SidoPage({ k, slug }: { k: DeptKey; slug: string }) {
   const small = rows.filter((x) => !x.hasPage);
   const smallList = small.flatMap((x) => [...x.g.main, ...x.g.hospital]);
   const url = `${SITE_URL}${D.sidoPath(s)}`;
+  const ps = priceSido(k, s.slug);
+  const dz = sidoDiseasesIn(k, s.slug);
   return (
     <>
       <Crumbs items={[{ name: '홈', href: '/' }, { name: c.name, href: `/${c.slug}` }, { name: s.name, href: D.sidoPath(s) }]} />
@@ -75,6 +79,21 @@ export default function SidoPage({ k, slug }: { k: DeptKey; slug: string }) {
               <h2>{c.main}이 3곳 미만인 지역의 {c.name}</h2>
               <p className="muted">{small.map((x) => x.name).join(', ')}은 따로 페이지를 두지 않고 여기에 모았습니다.</p>
               <ClinicTable k={k} list={smallList} caption={`${s.name} 소규모 지역 ${orgsOf(c)}`} showType showSggu />
+            </>
+          )}
+        </>
+      )}
+
+      {(ps || dz.length > 0) && (
+        <>
+          <h2>{s.name} {c.name} 비용과 질병으로 찾기</h2>
+          {ps && <p><Link href={priceSidoPath(k, s.slug)}>{s.name} {c.name} 비급여 진료비 ({c.hosp} {ps.hospitals}곳 공개) →</Link> <span className="muted">{c.main}(의원급) 금액은 공개 자료에 없습니다.</span></p>}
+          {dz.length > 0 && (
+            <>
+              <p className="muted">심평원이 공개한 의원별 다빈도 질병 5개에 그 질병이 들어간 {c.main} 수입니다. 순위나 추천이 아닙니다. <Link href={diseaseIndexPath(k)}>질병으로 찾기 안내</Link></p>
+              <ul className="grid">
+                {dz.map(({ d, x }) => <li key={d.slug}><Link href={sidoDiseasePath(k, d, s)} prefetch={false}>{d.name} <span>{x.clinics.length}곳</span></Link></li>)}
+              </ul>
             </>
           )}
         </>

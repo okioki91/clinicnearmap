@@ -116,3 +116,21 @@ export const pricesFor = (k: DeptKey, ids: Set<string>) =>
 
 export const won = (n: number) => `${n.toLocaleString('ko-KR')}원`;
 export const fmtFrom = (d: string) => (d.length === 8 ? `${d.slice(0, 4)}-${d.slice(4, 6)}-${d.slice(6)}` : d);
+
+/** 시도별 비급여 페이지: 금액을 공개한 기관이 이 수 이상인 시도만 만든다 (얇은 페이지 방지) */
+export const MIN_PRICE_SIDO = 5;
+/** 시도별 비급여 페이지를 여는 진료과 */
+export const PRICE_SIDO_DEPTS: DeptKey[] = ['eye'];
+export function priceSidos(k: DeptKey) {
+  if (!PRICE_SIDO_DEPTS.includes(k)) return [];
+  const keys = new Set(priceGroups(k).map((g) => g.key));
+  return dept(k).sidos().flatMap((s) => {
+    if (keys.has(s.slug)) return []; // 항목 주소와 겹치면 만들지 않는다
+    const groups = priceGroups(k).map((g) => ({ ...g, rows: g.rows.filter((r) => r.clinic.sidoCode === s.code) }))
+      .filter((g) => g.rows.length > 0).map((g) => ({ ...g, national: g.stat!, stat: statOf(g.rows) }));
+    const ids = new Set(groups.flatMap((g) => g.rows.map((r) => r.clinic.id)));
+    return ids.size >= MIN_PRICE_SIDO ? [{ sido: s, groups, hospitals: ids.size }] : [];
+  });
+}
+export const priceSido = (k: DeptKey, slug: string) => priceSidos(k).find((x) => x.sido.slug === slug);
+export const priceSidoPath = (k: DeptKey, slug: string) => `/${dept(k).cfg.slug}/price/${slug}`;

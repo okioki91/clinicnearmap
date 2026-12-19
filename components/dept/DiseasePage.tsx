@@ -4,7 +4,7 @@ import { notFound } from 'next/navigation';
 import { SITE_URL, homeUrl } from '../../lib/data';
 import { dept, type Clinic, type DeptKey } from '../../lib/dept';
 import { detailOf } from '../../lib/clinic';
-import { MIN_LOCAL, MIN_NATIONAL, clinicsWithData, diseaseAsOf, diseaseBySlug, diseaseIndexPath, diseasePath, diseasesOf, hasDiseases, jo, localOf, localPath, withDataIn, type Disease, type Local } from '../../lib/disease';
+import { MIN_LOCAL, MIN_NATIONAL, MIN_SIDO_LOCALS, clinicsWithData, sidoDiseaseEntry, sidoDiseasePath, sidoDiseases, diseaseAsOf, diseaseBySlug, diseaseIndexPath, diseasePath, diseasesOf, hasDiseases, jo, localOf, localPath, withDataIn, type Disease, type Local } from '../../lib/disease';
 import type { QA } from '../../lib/faq';
 import { hoursFetchedAt, hoursOf, hoursPartial } from '../../lib/hours';
 import Faq from '../Faq';
@@ -134,7 +134,7 @@ export function DiseaseNational({ k, slug }: { k: DeptKey; slug: string }) {
       <p className="muted">한 시군구에 {MIN_LOCAL}곳 이상인 곳만 지역 페이지를 만들었습니다 ({d.locals.length}개 지역, {inLocals.toLocaleString()}곳). 시도는 가나다순입니다.</p>
       {[...bySido.entries()].map(([sido, ls]) => (
         <section key={sido}>
-          <h3>{sido}</h3>
+          <h3>{(() => { const x = sidoDiseases(k, d).find((y) => y.sido.name === sido); return x ? <Link href={sidoDiseasePath(k, d, x.sido)}>{sido} <span className="muted">({x.clinics.length}곳)</span></Link> : sido; })()}</h3>
           <ul className="grid">
             {ls.map((l) => <li key={l.sggu.code}><Link href={localPath(k, d, l)} prefetch={false}>{l.sggu.name} <span>{l.clinics.length}곳</span></Link></li>)}
           </ul>
@@ -223,11 +223,91 @@ export default function DiseaseLocal({ k, p }: { k: DeptKey; p: { disease: strin
           <ul className="grid">{sameSido.map((x) => <li key={x.sggu.code}><Link href={localPath(k, d, x)} prefetch={false}>{x.sggu.name} <span>{x.clinics.length}곳</span></Link></li>)}</ul>
         </>
       )}
+      {sidoDiseaseEntry(k, d, l.sido.slug) && <p><Link href={sidoDiseasePath(k, d, l.sido)}>{l.sido.name} 전체 {d.name} {c.main} 보기 ({sidoDiseaseEntry(k, d, l.sido.slug)!.clinics.length}곳) →</Link></p>}
       <p><Link href={diseasePath(k, d)}>전국 {d.name} {c.main} 보기 ({d.clinics.length.toLocaleString()}곳) →</Link></p>
       <DiseaseSource k={k} />
       <Source k={k} />
       <JsonLd data={ld(crumbs)} />
       <JsonLd data={itemList(k, `${l.sggu.fullName} ${d.name} ${c.main}`, url, list)} />
+    </>
+  );
+}
+
+/* ───────── 질병 하나, 시도 (/eye/disease/cataract/daejeon) ───────── */
+
+export function sidoDiseaseMetadata(k: DeptKey, p: { disease: string; sido: string }): Metadata {
+  const d = diseaseBySlug(k, p.disease); const x = d && sidoDiseaseEntry(k, d, p.sido);
+  if (!d || !x) return {};
+  const c = dept(k).cfg;
+  return {
+    title: `${x.sido.name} ${d.name} ${c.name} ${x.clinics.length}곳 (시군구별, 심평원 다빈도 질병 기준)`,
+    description: `${x.sido.name} ${c.main} 가운데 ${d.name}${jo(d.name, '이', '가')} 최근 1년 많이 진료한 질병 5개 안에 들어간 ${x.clinics.length}곳. ${x.locals.map((l) => `${l.sggu.name} ${l.clinics.length}곳`).join(', ')}. 주소, 전화, 진료시간. 심평원 ${diseaseAsOf(k)} 기준, 순위나 추천이 아닙니다.`,
+    alternates: { canonical: sidoDiseasePath(k, d, x.sido) },
+  };
+}
+
+export function DiseaseSido({ k, p }: { k: DeptKey; p: { disease: string; sido: string } }) {
+  const d = diseaseBySlug(k, p.disease); const x = d && sidoDiseaseEntry(k, d, p.sido);
+  if (!d || !x) notFound();
+  const D = dept(k); const c = D.cfg; const s = x.sido;
+  const path = sidoDiseasePath(k, d, s); const url = `${SITE_URL}${path}`;
+  const total = s.items.filter(c.isMain).length;
+  const list = [...x.clinics].sort((a, b) => a.sggu.localeCompare(b.sggu, 'ko') || a.name.localeCompare(b.name, 'ko'));
+  const bySggu = new Map<string, number>();
+  for (const y of list) bySggu.set(y.sggu, (bySggu.get(y.sggu) ?? 0) + 1);
+  const sgguList = [...bySggu.entries()].sort((a, b) => b[1] - a[1]);
+  const hcount = { sat: 0, sun: 0, night: 0, reg: 0 };
+  for (const y of list) { const h = hoursOf(y.id); if (!h) continue; hcount.reg++; if (h.sat) hcount.sat++; if (h.sun) hcount.sun++; if (h.night) hcount.night++; }
+  const withHours = hcount.reg > 0;
+  const otherHere = diseasesOf(k).flatMap((o) => { if (o.slug === d.slug) return []; const y = sidoDiseaseEntry(k, o, s.slug); return y ? [{ o, y }] : []; });
+  const crumbs = [...crumbsBase(k), { name: d.name, href: diseasePath(k, d) }, { name: s.name, href: path }];
+  const qa: QA[] = [
+    { q: `${s.name}에서 ${d.name}${jo(d.name, '을', '를')} 많이 진료한 ${c.main}${jo(c.main, '은', '는')} 몇 곳인가요?`, a: `${s.name} ${c.main} ${total}곳 가운데 심평원이 다빈도 질병을 공개한 곳은 ${x.withData}곳이고, 이 중 ${d.name}${jo(d.name, '이', '가')} 5개 안에 들어간 곳은 ${list.length}곳입니다(${diseaseAsOf(k)} 기준). 시군구별로는 ${sgguList.map(([n, v]) => `${n} ${v}곳`).join(', ')}입니다.` },
+    { q: `이 목록의 ${c.main}에서 ${d.name} 수술도 하나요?`, a: `이 자료로는 알 수 없습니다. 심평원 다빈도 질병은 진료한 질병 이름만 알려 주고, 수술이나 특정 치료를 했는지는 담고 있지 않습니다. 수술 여부와 일정은 의원에 직접 확인하세요.` },
+    ...(withHours ? [{ q: '이 가운데 토요일이나 저녁에 진료하는 곳이 있나요?', a: `진료시간이 등록된 ${hcount.reg}곳 가운데 토요일 진료 ${hcount.sat}곳, 평일 19시 이후 진료 ${hcount.night}곳, 일요일 진료 ${hcount.sun}곳입니다(${hoursFetchedAt(k)} 기준). 등록하지 않은 곳은 세지 못했으니 전화로 확인하세요.` }] : []),
+    { q: '목록에 없는 의원은 이 질병을 진료하지 않나요?', a: '아닙니다. 심평원은 의원마다 많이 진료한 질병 5개만 공개하므로, 5개 밖의 질병은 알 수 없습니다. 진료 여부는 의원에 직접 확인하세요.' },
+  ];
+  return (
+    <>
+      <Crumbs items={crumbs} />
+      <h1>{s.name} {d.name} {c.name}</h1>
+      <p className="lead">
+        {s.name}에 등록된 {c.main} {total}곳 가운데 심평원이 다빈도 질병을 공개한 곳은 {x.withData}곳이고, 이 중 {d.name}{jo(d.name, '이', '가')} 최근 1년 동안 많이 진료한 질병 5개 안에 들어간 곳은 {list.length}곳입니다({diseaseAsOf(k)} 기준).
+        {' '}시군구별로는 {sgguList.slice(0, 3).map(([n, v]) => `${n} ${v}곳`).join(', ')} 순입니다.
+      </p>
+      <p className="muted">{NOTE} 수술이나 특정 치료를 하는지도 이 자료로는 알 수 없습니다.</p>
+
+      <KakaoMap label={`${s.name} ${d.name} ${c.name} 위치 지도`} points={list.filter((y) => y.x && y.y).map((y) => ({ id: y.id, name: y.name, lat: y.y!, lng: y.x!, tel: y.tel, addr: y.addr }))} />
+
+      <h2>시군구별 {d.name} {c.main}</h2>
+      <ul className="grid">
+        {x.locals.map((l) => <li key={l.sggu.code}><Link href={localPath(k, d, l)} prefetch={false}>{l.sggu.name} <span>{l.clinics.length}곳</span></Link></li>)}
+      </ul>
+      <p className="muted">한 시군구에 {MIN_LOCAL}곳 이상인 곳만 지역 페이지가 있습니다. 시도 페이지는 시군구 페이지가 {MIN_SIDO_LOCALS}개 이상인 시도에만 만듭니다.</p>
+
+      <h2>{s.name} {d.name} {c.main} {list.length}곳</h2>
+      {withHours && (
+        <>
+          <p className="muted">진료시간 정보가 있는 곳은 {list.length}곳 중 {hcount.reg}곳입니다 ({hoursFetchedAt(k)} 기준). *는 요일마다 끝나는 시간이 다르다는 뜻이고, (중)은 심평원에 없어 국립중앙의료원 병·의원 찾기 자료로 채운 시간입니다.{hoursPartial(k) ? ' 진료시간은 며칠에 걸쳐 나눠 받고 있어 아직 일부만 반영되었습니다.' : ''}</p>
+          <HoursFilter counts={hcount} />
+        </>
+      )}
+      <div className="hf-scope"><ClinicTable k={k} list={list} caption={`${s.name} ${d.name} ${c.main} (시군구·가나다순)`} showSggu mapLinked showHours={withHours} hideOpened extra={topCell(k, d.name)} /></div>
+      <p><Link href={D.sidoPath(s)}>{s.name} {c.name} 전체 목록 ({total}곳) →</Link></p>
+
+      <Faq qa={qa} />
+
+      {otherHere.length > 0 && (
+        <>
+          <h2>{s.name}에서 다른 질병으로 찾기</h2>
+          <ul className="grid">{otherHere.map(({ o, y }) => <li key={o.slug}><Link href={sidoDiseasePath(k, o, s)} prefetch={false}>{o.name} <span>{y.clinics.length}곳</span></Link></li>)}</ul>
+        </>
+      )}
+      <p><Link href={diseasePath(k, d)}>전국 {d.name} {c.main} 보기 ({d.clinics.length.toLocaleString()}곳) →</Link></p>
+      <DiseaseSource k={k} />
+      <Source k={k} />
+      <JsonLd data={ld(crumbs)} />
+      <JsonLd data={itemList(k, `${s.name} ${d.name} ${c.main}`, url, list)} />
     </>
   );
 }

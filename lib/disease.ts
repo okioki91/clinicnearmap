@@ -105,7 +105,34 @@ export function diseaseLink(k: DeptKey, c: Clinic, rawName: string): string | nu
   return l ? localPath(k, d, l) : diseasePath(k, d);
 }
 
+/* 시도 질병 페이지: 그 시도에 시군구 질병 페이지가 이 수 이상일 때만 만든다 (시군구 페이지 하나와 겹치는 페이지 방지) */
+export const MIN_SIDO_LOCALS = 2;
+/** 시도 질병 페이지를 여는 진료과 (라우트가 있는 곳만) */
+export const SIDO_DISEASE_DEPTS: DeptKey[] = ['eye'];
+export type SidoDisease = { sido: Sido; clinics: Clinic[]; locals: Local[]; withData: number };
+const sidoCache = new Map<string, SidoDisease[]>();
+export function sidoDiseases(k: DeptKey, d: Disease): SidoDisease[] {
+  const key = `${k}:${d.slug}`;
+  const hit = sidoCache.get(key); if (hit) return hit;
+  if (!SIDO_DISEASE_DEPTS.includes(k)) return [];
+  const out = dept(k).sidos().flatMap((s) => {
+    const locals = d.locals.filter((l) => l.sido.code === s.code);
+    if (locals.length < MIN_SIDO_LOCALS) return [];
+    const clinics = d.clinics.filter((c) => c.sidoCode === s.code);
+    const withData = model(k).withData.filter((c) => c.sidoCode === s.code).length;
+    return [{ sido: s, clinics, locals, withData }];
+  });
+  sidoCache.set(key, out);
+  return out;
+}
+export const sidoDiseaseOf = (k: DeptKey, d: Disease, sidoSlug: string) => sidoDiseases(k, d).find((x) => x.sido.slug === sidoSlug)?.clinics;
+export const sidoDiseaseEntry = (k: DeptKey, d: Disease, sidoSlug: string) => sidoDiseases(k, d).find((x) => x.sido.slug === sidoSlug);
+export const sidoDiseasePath = (k: DeptKey, d: Disease, s: { slug: string }) => `/${dept(k).cfg.slug}/disease/${d.slug}/${s.slug}`;
+/** 한 시도에서 볼 수 있는 시도 질병 페이지들 (시도 목록 페이지에 붙인다) */
+export const sidoDiseasesIn = (k: DeptKey, sidoSlug: string) =>
+  diseasesOf(k).flatMap((d) => { const x = sidoDiseaseEntry(k, d, sidoSlug); return x ? [{ d, x }] : []; });
+
 /** 사이트맵용 */
 export const diseasePaths = (k: DeptKey) => (hasDiseases(k)
-  ? [diseaseIndexPath(k), ...diseasesOf(k).flatMap((d) => [diseasePath(k, d), ...d.locals.map((l) => localPath(k, d, l))])]
+  ? [diseaseIndexPath(k), ...diseasesOf(k).flatMap((d) => [diseasePath(k, d), ...sidoDiseases(k, d).map((x) => sidoDiseasePath(k, d, x.sido)), ...d.locals.map((l) => localPath(k, d, l))])]
   : []);
