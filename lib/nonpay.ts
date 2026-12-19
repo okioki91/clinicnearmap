@@ -16,7 +16,9 @@ const RAW: Record<DeptKey, NpData> = {
 };
 /* eslint-enable @typescript-eslint/no-require-imports */
 export const npMeta = (k: DeptKey) => ({ source: RAW[k].source, fetchedAt: RAW[k].fetchedAt, targets: RAW[k].targets });
-export const HIRA_NPAY_URL = 'https://www.hira.or.kr/re/diag/getNpayInfoList.do?pgmid=HIRAA030009000000';
+/** 심평원 누리집의 깊은 주소는 세션이 없으면 오류가 나서 첫 화면으로 연결하고 메뉴 경로를 글로 적는다 */
+export const HIRA_NPAY_URL = 'https://www.hira.or.kr/';
+export const HIRA_NPAY_PATH = '조회·신청 > 비급여 진료비 정보';
 
 /** 심평원 비급여 항목코드상의 공식 분류명 (getNonPaymentItemCodeList2 기준) */
 const OFFICIAL: Record<string, { code: string; name: string }> = {

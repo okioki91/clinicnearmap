@@ -8,7 +8,7 @@ import { clinicPath } from '../../lib/clinic';
 import { diseaseBySlug, sidoDiseaseOf, sidoDiseasePath } from '../../lib/disease';
 import { DATASET_ORG, SITE_URL, homeUrl } from '../../lib/data';
 import { dept, type DeptKey } from '../../lib/dept';
-import { HIRA_NPAY_URL, MIN_PRICE_SIDO, areaHref, fmtFrom, npMeta, priceGroup, priceGroups, priceSido, priceSidoPath, priceSidos, statOf, won } from '../../lib/nonpay';
+import { HIRA_NPAY_PATH, HIRA_NPAY_URL, MIN_PRICE_SIDO, areaHref, fmtFrom, npMeta, priceGroup, priceGroups, priceSido, priceSidoPath, priceSidos, statOf, won } from '../../lib/nonpay';
 
 /** 진료과별 비급여 안내 문구 */
 const TEXT: Record<DeptKey, { scope: string; clinic: string; vary: string; example: string; titleItems: string }> = {
@@ -81,7 +81,7 @@ export function PriceHub({ k }: { k: DeptKey }) {
       <ul>
         <li>출처: {m.source} (공공데이터포털 오픈API). {c.name} 진료가 있는 {t.scope} {m.targets}곳을 조회했습니다.</li>
         <li>중간값은 기관마다 해당 항목의 가장 낮은 금액 하나를 골라 계산했습니다. 제품이 여러 개인 기관이 통계를 끌고 가지 않게 하기 위해서입니다.</li>
-        <li>매월 1일 다시 받습니다. 최신 금액과 의원급 금액은 <a href={HIRA_NPAY_URL} rel="nofollow noopener" target="_blank">심평원 비급여 진료비 정보</a>에서 확인할 수 있습니다.</li>
+        <li>매월 1일 다시 받습니다. 최신 금액과 의원급 금액은 <a href={HIRA_NPAY_URL} rel="nofollow noopener" target="_blank">심평원 누리집</a>의 {HIRA_NPAY_PATH} 메뉴에서 확인할 수 있습니다.</li>
       </ul>
 
       <JsonLd data={{
@@ -152,7 +152,7 @@ export function PriceItem({ k, item }: { k: DeptKey; item: string }) {
       <div className="table-wrap">
         <table>
           <caption>{g.label} 기관별 금액 ({s.n}곳, 시도·가나다순)</caption>
-          <thead><tr><th>기관명</th><th>지역</th><th>종별</th><th>금액</th>{multi && <th>세부 항목</th>}<th>적용일</th><th>원문</th></tr></thead>
+          <thead><tr><th>기관명</th><th>지역</th><th>종별</th><th>금액</th>{multi && <th>세부 항목</th>}<th>적용일</th><th>기관 누리집</th></tr></thead>
           <tbody>
             {g.rows.map((r) => (
               <tr key={r.clinic.id}>
@@ -162,14 +162,14 @@ export function PriceItem({ k, item }: { k: DeptKey; item: string }) {
                 <td>{r.min === r.max ? won(r.min) : `${won(r.min)} ~ ${won(r.max)}`}</td>
                 {multi && <td>{r.items.length > 1 ? `${r.items.length}개 제품·항목` : r.items[0].name}</td>}
                 <td>{fmtFrom(r.items.map((x) => x.from).sort().at(-1)!)}</td>
-                <td>{r.url ? <a href={r.url} rel="nofollow noopener" target="_blank">심평원</a> : ''}</td>
+                <td>{r.url ? <a href={r.url} rel="nofollow noopener" target="_blank">바로가기</a> : ''}</td>
               </tr>
             ))}
           </tbody>
         </table>
       </div>
 
-      <p className="source">출처: {m.source}. 기준일 {m.fetchedAt}. 최신 금액은 <a href={HIRA_NPAY_URL} rel="nofollow noopener" target="_blank">심평원 비급여 진료비 정보</a>에서 확인하세요.</p>
+      <p className="source">출처: {m.source}. 기준일 {m.fetchedAt}. 최신 금액은 <a href={HIRA_NPAY_URL} rel="nofollow noopener" target="_blank">심평원 누리집</a>의 {HIRA_NPAY_PATH} 메뉴에서 확인하세요.</p>
       <p><Link href={base(k)}>← {c.name} 비급여 항목 전체 보기</Link></p>
 
       <JsonLd data={{
@@ -226,7 +226,7 @@ export function PriceSido({ k, slug }: { k: DeptKey; slug: string }) {
         {' '}항목별로는 {x.groups.slice(0, 4).map((g) => `${g.label.replace(/\([^)]*\)/g, '')} ${g.rows.length}곳`).join(', ')}이 금액을 공개했습니다.
       </p>
       <div className="notice">
-        <p>{s.name}의 {c.main} {main.length}곳(의원급) 금액은 이 공개 자료에 들어 있지 않습니다. 의원급 금액은 <a href={HIRA_NPAY_URL} rel="nofollow noopener" target="_blank">심평원 비급여 진료비 정보</a>에서 기관별로 찾아볼 수 있습니다.</p>
+        <p>{s.name}의 {c.main} {main.length}곳(의원급) 금액은 이 공개 자료에 들어 있지 않습니다. 의원급 금액은 <a href={HIRA_NPAY_URL} rel="nofollow noopener" target="_blank">심평원 누리집</a>의 {HIRA_NPAY_PATH} 메뉴에서 기관별로 찾아볼 수 있습니다.</p>
         <p>같은 항목이라도 {t.vary}에 따라 금액이 다를 수 있습니다. 금액이 낮거나 높다는 것이 진료의 질을 뜻하지는 않으며, 순위나 추천이 아닙니다.</p>
       </div>
 
@@ -256,7 +256,7 @@ export function PriceSido({ k, slug }: { k: DeptKey; slug: string }) {
             <div className="table-wrap">
               <table>
                 <caption>{s.name} {g.label} 기관별 금액 ({g.rows.length}곳, 가나다순)</caption>
-                <thead><tr><th>기관명</th><th>지역</th><th>종별</th><th>금액</th>{multi && <th>세부 항목</th>}<th>적용일</th><th>원문</th></tr></thead>
+                <thead><tr><th>기관명</th><th>지역</th><th>종별</th><th>금액</th>{multi && <th>세부 항목</th>}<th>적용일</th><th>기관 누리집</th></tr></thead>
                 <tbody>
                   {g.rows.map((r) => (
                     <tr key={r.clinic.id}>
@@ -266,7 +266,7 @@ export function PriceSido({ k, slug }: { k: DeptKey; slug: string }) {
                       <td>{r.min === r.max ? won(r.min) : `${won(r.min)} ~ ${won(r.max)}`}</td>
                       {multi && <td>{r.items.length > 1 ? `${r.items.length}개 제품·항목` : r.items[0].name}</td>}
                       <td>{fmtFrom(r.items.map((y) => y.from).sort().at(-1)!)}</td>
-                      <td>{r.url ? <a href={r.url} rel="nofollow noopener" target="_blank">심평원</a> : ''}</td>
+                      <td>{r.url ? <a href={r.url} rel="nofollow noopener" target="_blank">바로가기</a> : ''}</td>
                     </tr>
                   ))}
                 </tbody>
