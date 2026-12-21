@@ -225,7 +225,7 @@ export default function ClinicPage({ k, slug }: { k: DeptKey; slug: string }) {
               </tbody>
             </table>
           </div>
-          <p className="muted">중간값은 기관마다 가장 낮은 금액 하나를 골라 계산했습니다.{f.prices[0].row!.url ? <> <a href={f.prices[0].row!.url!} target="_blank" rel="nofollow noopener">심평원 원문 보기</a></> : null}</p>
+          <p className="muted">중간값은 기관마다 가장 낮은 금액 하나를 골라 계산했습니다.{homeUrl(f.prices[0].row!.url) ? <> <a href={homeUrl(f.prices[0].row!.url)} target="_blank" rel="nofollow noopener">기관 누리집</a></> : null}</p>
         </section>
       )}
 

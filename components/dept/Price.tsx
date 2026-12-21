@@ -162,7 +162,7 @@ export function PriceItem({ k, item }: { k: DeptKey; item: string }) {
                 <td>{r.min === r.max ? won(r.min) : `${won(r.min)} ~ ${won(r.max)}`}</td>
                 {multi && <td>{r.items.length > 1 ? `${r.items.length}개 제품·항목` : r.items[0].name}</td>}
                 <td>{fmtFrom(r.items.map((x) => x.from).sort().at(-1)!)}</td>
-                <td>{r.url ? <a href={r.url} rel="nofollow noopener" target="_blank">바로가기</a> : ''}</td>
+                <td>{homeUrl(r.url) ? <a href={homeUrl(r.url)} rel="nofollow noopener" target="_blank">바로가기</a> : ''}</td>
               </tr>
             ))}
           </tbody>
@@ -266,7 +266,7 @@ export function PriceSido({ k, slug }: { k: DeptKey; slug: string }) {
                       <td>{r.min === r.max ? won(r.min) : `${won(r.min)} ~ ${won(r.max)}`}</td>
                       {multi && <td>{r.items.length > 1 ? `${r.items.length}개 제품·항목` : r.items[0].name}</td>}
                       <td>{fmtFrom(r.items.map((y) => y.from).sort().at(-1)!)}</td>
-                      <td>{r.url ? <a href={r.url} rel="nofollow noopener" target="_blank">바로가기</a> : ''}</td>
+                      <td>{homeUrl(r.url) ? <a href={homeUrl(r.url)} rel="nofollow noopener" target="_blank">바로가기</a> : ''}</td>
                     </tr>
                   ))}
                 </tbody>
