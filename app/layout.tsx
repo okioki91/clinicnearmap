@@ -1,3 +1,5 @@
+// 글꼴: Pretendard (SIL OFL). 쓰는 글자만 나눠 받는 동적 서브셋을 외부 CDN 대신 이 사이트에서 직접 내보낸다
+import 'pretendard/dist/web/variable/pretendardvariable-dynamic-subset.css';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import './globals.css';
@@ -19,11 +21,6 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="ko">
-      <head>
-        {/* 글꼴: Pretendard (SIL OFL). 쓰는 글자만 나눠 받는 동적 서브셋 */}
-        <link rel="preconnect" href="https://cdn.jsdelivr.net" crossOrigin="" />
-        <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
-      </head>
       <body>
         <header className="site">
           <div className="wrap">
