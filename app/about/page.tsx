@@ -2,6 +2,7 @@ import Link from 'next/link';
 import type { Metadata } from 'next';
 import { FETCHED_AT, MAKER, SOURCE } from '../../lib/data';
 import { DEPTS, hasDept } from '../../lib/dept';
+import SourceTable from '../../components/SourceTable';
 
 export const metadata: Metadata = {
   title: '데이터 안내',
@@ -15,9 +16,11 @@ export default function About() {
       <h1>데이터 안내</h1>
       <h2>출처</h2>
       <p>
-        <a href="https://www.data.go.kr/data/15001698/openapi.do">{SOURCE}</a>의 공개 데이터를 그대로 정리했습니다.
-        공공누리 제1유형(출처표시) 조건으로 이용합니다. 마지막으로 받은 날짜는 {FETCHED_AT}이며, 매월 1일에 다시 받아 갱신합니다.
+        기본 자료는 <a href="https://www.data.go.kr/data/15001698/openapi.do">{SOURCE}</a>의 공개 데이터입니다.
+        진료시간, 비급여 금액, 약국, 지하철역 같은 항목은 아래 표처럼 출처가 따로 있습니다. 공공데이터는 공공누리 제1유형(출처표시) 조건으로 이용합니다.
+        기본 자료를 마지막으로 받은 날짜는 {FETCHED_AT}이며, 매월 1일에 다시 받아 갱신합니다.
       </p>
+      <SourceTable />
       <h2>분류 기준</h2>
       <h3>안과</h3>
       <ul>
@@ -64,7 +67,7 @@ export default function About() {
       </p>
       <h2>하지 않는 것</h2>
       <div className="notice">
-        <p>이 사이트는 의료기관을 추천하거나 순위를 매기지 않습니다. 목록은 가나다순이며, 후기, 평점, 가격, 시술 효과는 싣지 않습니다.</p>
+        <p>이 사이트는 의료기관을 추천하거나 순위를 매기지 않습니다. 목록은 가나다순이며, 후기, 평점, 시술 효과는 싣지 않습니다. 비급여 금액은 심평원이 공개한 병원급 신고 금액만 옮기며, 금액 순으로 줄 세우지 않습니다.</p>
         <p>의료기관으로부터 비용을 받고 노출하거나 예약을 연결하지 않습니다.</p>
         <p>정보가 다르거나 바뀌었다면 <Link href="/correction">정정 요청</Link>으로 알려 주세요. 운영 방식은 <Link href="/policy">운영 원칙과 이해관계</Link>에 있습니다.</p>
       </div>

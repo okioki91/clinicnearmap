@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { FETCHED_AT, SOURCE } from '../../lib/data';
 import { Crumbs } from '../../components/ui';
+import SourceTable from '../../components/SourceTable';
 
 export const metadata: Metadata = {
   title: '운영 원칙과 이해관계',
@@ -32,11 +33,14 @@ export default function Policy() {
 
       <h2>정보를 싣는 기준</h2>
       <ul>
-        <li>출처는 {SOURCE} 한 곳입니다. 마지막으로 받은 날짜는 {FETCHED_AT}이며 매월 1일에 다시 받습니다.</li>
-        <li>목록은 가나다순입니다. 추천, 순위, 평점, 후기, 가격, 시술 효과는 싣지 않습니다.</li>
-        <li>안과의원, 병원급, 기타로 나누는 기준은 <Link href="/about">데이터 안내</Link>에 공개되어 있습니다.</li>
-        <li>지도 위치는 공공데이터의 좌표를 그대로 씁니다. 홈페이지 링크는 공공데이터에 등록된 주소만 겁니다.</li>
+        <li>기본 자료는 {SOURCE}입니다. 진료시간, 비급여 금액, 약국, 지하철역 같은 항목은 출처가 따로 있으며 아래 표에 모두 적었습니다. 기본 자료를 마지막으로 받은 날짜는 {FETCHED_AT}이며 매월 1일에 다시 받습니다.</li>
+        <li>목록은 가나다순입니다. 추천, 순위, 평점, 후기, 시술 효과는 싣지 않습니다.</li>
+        <li>비급여 금액은 심평원이 공개한 병원급 의료기관의 신고 금액을 그대로 옮깁니다. 싼 순서나 비싼 순서로 줄 세우지 않고, 금액이 진료의 질을 뜻하지 않는다고 함께 밝힙니다.</li>
+        <li>운영자가 직접 확인해 넣은 값은 화면에 표시하고(진료시간의 (업)), 홈페이지 주소처럼 공공데이터를 고친 내용은 <Link href="/correction">정정 요청</Link> 페이지에 날짜와 함께 기록합니다.</li>
+        <li>안과의원, 병원급, 기타로 나누는 기준과 계산 방법은 <Link href="/about">데이터 안내</Link>에 공개되어 있습니다.</li>
+        <li>지도 위치는 공공데이터의 좌표를 그대로 씁니다.</li>
       </ul>
+      <SourceTable />
 
       <h2>틀린 정보를 발견했다면</h2>
       <p>

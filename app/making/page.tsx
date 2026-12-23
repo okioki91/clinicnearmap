@@ -12,8 +12,8 @@ export const metadata: Metadata = {
   alternates: { canonical: '/making' },
 };
 
-/** 쓰는 공공데이터 종류 수: 병원정보, 의료기관별상세정보, 비급여진료비정보, 병원평가정보, 병원진료정보(이상 심평원), 전국 약국 정보(국립중앙의료원), 전국도시철도역사정보(국가철도공단) */
-const SOURCE_COUNT = 7;
+/** 쓰는 공공데이터 종류 수: 병원정보, 의료기관별상세정보, 비급여진료비정보, 병원평가정보, 병원진료정보(이상 심평원), 전국 병·의원 찾기·전국 약국 정보(이상 국립중앙의료원), 전국도시철도역사정보(국가철도공단) */
+const SOURCE_COUNT = 8;
 
 export default function Making() {
   const counts = DEPT_KEYS.map((k) => { const D = dept(k); return { name: D.cfg.name, clinics: clinicSlugs(k).length, regions: D.sgguPages().length, stations: stationPages(k).length }; });
