@@ -8,6 +8,7 @@ import { hiraHoursFetchedAt, hoursFetchedAt, hoursPartial, hoursRaw, NMC_HOURS }
 import { npMeta, priceGroups, won } from '../../lib/nonpay';
 import { fmtM, nearestStation } from '../../lib/station';
 import { diseaseLink } from '../../lib/disease';
+import { isThinClinic } from '../../lib/thin';
 import { Crumbs, JsonLd, naverMap } from '../ui';
 import KakaoMap from '../KakaoMap';
 
@@ -101,6 +102,7 @@ export function clinicMetadata(k: DeptKey, slug: string): Metadata {
     title: `${c.name} (${place}) 진료시간·위치·전화`,
     description: f.short.length <= 160 ? f.short : f.short.slice(0, 157) + "…",
     alternates: { canonical: canonicalClinicPath(k, c) },
+    ...(isThinClinic(k, c) ? { robots: { index: false, follow: true } } : {}),
   };
 }
 
