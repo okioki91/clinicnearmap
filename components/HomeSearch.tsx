@@ -111,7 +111,7 @@ export default function HomeSearch({ depts }: { depts: Dept[] }) {
             placeholder={idx ? '이름 일부만 넣어도 됩니다' : '진료과를 먼저 고르세요'}
             onChange={(e) => { setQ(e.target.value); setOpen(true); setResults(null); }}
             onFocus={() => setOpen(true)} onBlur={() => setTimeout(() => setOpen(false), 150)}
-            aria-autocomplete="list" aria-controls="hs-suggest"
+            role="combobox" aria-autocomplete="list" aria-expanded={suggest.length > 0} aria-controls={suggest.length > 0 ? 'hs-suggest' : undefined}
           />
           {suggest.length > 0 && (
             <ul className="hs-suggest" id="hs-suggest" role="listbox">
